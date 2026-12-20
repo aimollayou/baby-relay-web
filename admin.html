@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>아기 릴레이 · 운영 관리자</title>
+<style>
+  :root { --bg:#FAF3E9; --card:#fff; --fill:#F4ECE1; --line:#EADFD1; --ink:#2B241E; --sub:#6B5F53; --faint:#9A8D7F; --accent:#B4522A; --accent-bg:#FBEADF; --sage:#3F6B3A; --sage-bg:#E7F1E3; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family: Pretendard, system-ui, -apple-system, sans-serif; font-size:14px; line-height:1.5; word-break:keep-all; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 22px 16px 60px; }
+  h1 { font-size: 22px; margin: 0; }
+  h2 { font-size: 16px; margin: 26px 0 8px; }
+  p.sub { color: var(--sub); margin: 4px 0 0; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+  .stat { background: var(--card); border-radius: 16px; padding: 12px 14px; box-shadow: 0 1px 2px rgba(70,45,20,.05), 0 10px 24px -16px rgba(70,45,20,.2); }
+  .stat span { display: block; font-size: 12px; color: var(--sub); font-weight: 700; }
+  .stat b { display: block; font-size: 26px; font-weight: 800; line-height: 1.2; margin-top: 2px; }
+  .card { background: var(--card); border-radius: 16px; padding: 12px 14px; margin-top: 12px; overflow-x: auto; box-shadow: 0 1px 2px rgba(70,45,20,.05), 0 10px 24px -16px rgba(70,45,20,.2); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 8px; border-top: 1px solid var(--line); white-space: nowrap; }
+  th { border-top: 0; color: var(--sub); font-size: 12px; }
+  .chip { display: inline-block; padding: 1px 7px; border-radius: 99px; background: var(--fill); color: var(--sub); font-size: 11px; font-weight: 700; }
+  .chip.ok { background: var(--sage-bg); color: var(--sage); }
+  .chip.warn { background: var(--accent-bg); color: var(--accent); }
+  .empty { color: var(--faint); padding: 10px 0; }
+  .bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:14px; }
+  button { min-height: 40px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 13.5px; }
+  button.ghost { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+  .note { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--fill); color: var(--sub); font-size: 12.5px; line-height: 1.55; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>아기 릴레이 · 운영 관리자</h1>
+  <p class="sub">닉네임만 보여요 — 실명·주소·전화번호·이메일은 수집하지 않습니다. 브랜드에 나가는 것은 비식별 집계 숫자뿐입니다.</p>
+  <div class="grid" id="stats"></div>
+  <div class="bar">
+    <button type="button" id="reload">새로고침</button>
+    <button type="button" class="ghost" id="logoutAdmin">관리자 로그아웃</button>
+    <a href="/" style="margin-left:auto">사이트로 →</a>
+  </div>
+  <div class="note" id="flags"></div>
+
+  <h2>월령·성별 분포 (가입 프로필)</h2>
+  <div class="card" id="byMonth"></div>
+
+  <h2>이용자 목록 (닉네임만)</h2>
+  <div class="card" id="users"></div>
+
+  <h2>알림 발송함 (이메일 발송 자리 — 아직 안 나감)</h2>
+  <div class="card" id="outbox"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function el(id) { return document.getElementById(id); }
+  async function get(path, opts) {
+    var res = await fetch(path, Object.assign({ credentials: 'same-origin', headers: { 'Accept': 'application/json' } }, opts || {}));
+    var data = await res.json().catch(function () { return {}; });
+    if (!res.ok || data.ok === false) throw new Error(data.error || ('HTTP ' + res.status));
+    return data;
+  }
+  async function load() {
+    try {
+      var s = await get('api/admin/summary');
+      var cards = [
+        ['이용자(계정)', s.users], ['프로필 완성', s.profiles], ['등록 옷·용품', s.userItems],
+        ['받음 인증', s.certs], ['넘김 후기', s.passes], ['매칭', s.matches],
+        ['후배 인증 완료', s.matchesCertified], ['넘김 완료', s.matchesPassed],
+        ['샘플 신청', s.samplesApplied], ['샘플 수령', s.samplesReceived],
+        ['브랜드 동의(선택)', s.brandConsent], ['알림', s.notifications]
+      ];
+      el('stats').innerHTML = cards.map(function (c) {
+        return '<div class="stat"><span>' + esc(c[0]) + '</span><b>' + c[1] + '</b></div>';
+      }).join('');
+      el('flags').innerHTML = '예시 데이터: <span class="chip ' + (s.seedEnabled ? 'warn' : 'ok') + '">' + (s.seedEnabled ? '켜짐 (RELAY_SEED_EXAMPLES=1)' : '꺼짐') + '</span> · ' +
+        '카카오 로그인: <span class="chip ' + (s.kakaoEnabled ? 'ok' : 'warn') + '">' + (s.kakaoEnabled ? '켜짐' : '키 없음 (준비 중 화면)') + '</span> · ' +
+        '스키마 버전: ' + s.schemaVersion + ' · 이메일 발송함(대기): ' + s.emailOutbox + '건';
+
+      var bm = s.byMonthSex || [];
+      el('byMonth').innerHTML = bm.length
+        ? '<table><thead><tr><th>출생 연·월</th><th>성별</th><th>인원</th></tr></thead><tbody>' +
+          bm.map(function (r) { return '<tr><td>' + esc(r.birthYm) + '</td><td>' + esc(r.sex) + '</td><td>' + r.count + '</td></tr>'; }).join('') +
+          '</tbody></table>'
+        : '<div class="empty">아직 가입 프로필이 없어요.</div>';
+
+      var u = await get('api/admin/users');
+      var list = u.users || [];
+      el('users').innerHTML = list.length
+        ? '<table><thead><tr><th>키(앞 6자)</th><th>보호자 닉네임</th><th>아이 태명</th><th>생년월</th><th>성별</th><th>로그인</th><th>동의(필수/선택)</th><th>등록</th><th>넘김</th><th>가입일</th></tr></thead><tbody>' +
+          list.map(function (r) {
+            return '<tr><td>' + esc(r.keyPrefix) + '</td><td>' + esc(r.guardian) + '</td><td>' + esc(r.baby) + '</td><td>' + esc(r.birthYm) + '</td><td>' + esc(r.sex) + '</td><td>' +
+              esc(r.provider) + '</td><td>' + (r.privacy ? '✓' : '—') + ' / ' + (r.brand ? '✓' : '—') + '</td><td>' + r.items + '</td><td>' + r.passes + '</td><td>' + esc(r.createdAt) + '</td></tr>';
+          }).join('') + '</tbody></table>'
+        : '<div class="empty">아직 가입자가 없어요.</div>';
+
+      var ob = u.outbox || [];
+      el('outbox').innerHTML = ob.length
+        ? '<table><thead><tr><th>시각</th><th>받는 사람 키</th><th>제목</th><th>내용</th></tr></thead><tbody>' +
+          ob.map(function (o) { return '<tr><td>' + esc(o.createdAt) + '</td><td>' + esc(o.keyPrefix) + '</td><td>' + esc(o.subject) + '</td><td style="white-space:normal">' + esc(o.body) + '</td></tr>'; }).join('') +
+          '</tbody></table>'
+        : '<div class="empty">아직 쌓인 알림이 없어요.</div>';
+    } catch (e) {
+      el('stats').innerHTML = '<div class="note" style="grid-column:1/-1">불러오지 못했어요: ' + esc(e.message) + ' — /admin?key=관리자키 로 다시 열어 주세요.</div>';
+    }
+  }
+  el('reload').addEventListener('click', load);
+  el('logoutAdmin').addEventListener('click', async function () {
+    await fetch('api/auth/logout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    location.href = '/';
+  });
+  load();
+})();
+</script>
+</body>
+</html>

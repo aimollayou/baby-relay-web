@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>아기 릴레이 · 브랜드 캠페인</title>
+<style>
+  :root { --bg:#FAF3E9; --card:#fff; --fill:#F4ECE1; --line:#EADFD1; --ink:#2B241E; --sub:#6B5F53; --faint:#9A8D7F; --accent:#B4522A; --accent-bg:#FBEADF; --sage:#3F6B3A; --sage-bg:#E7F1E3; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family: Pretendard, system-ui, -apple-system, sans-serif; font-size:14px; line-height:1.5; word-break:keep-all; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 22px 16px 60px; }
+  h1 { font-size: 21px; margin: 0; }
+  h2 { font-size: 16px; margin: 24px 0 8px; }
+  p.sub { color: var(--sub); margin: 4px 0 0; font-size: 13px; }
+  .card { background: var(--card); border-radius: 16px; padding: 14px 16px; margin-top: 10px; box-shadow: 0 1px 2px rgba(70,45,20,.05), 0 10px 24px -16px rgba(70,45,20,.2); }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  label.f { display: block; font-size: 12.5px; font-weight: 800; margin: 10px 0 5px; }
+  input, select, textarea { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); font-family: inherit; font-size: 14.5px; color: var(--ink); }
+  textarea { min-height: 60px; }
+  button { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font-weight: 800; cursor: pointer; font-family: inherit; font-size: 14px; }
+  button.ghost { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  th, td { text-align: left; padding: 7px 8px; border-top: 1px solid var(--line); }
+  th { border-top: 0; color: var(--sub); font-size: 12px; }
+  .chip { display: inline-block; padding: 1px 7px; border-radius: 99px; background: var(--fill); color: var(--sub); font-size: 11px; font-weight: 700; }
+  .chip.ok { background: var(--sage-bg); color: var(--sage); }
+  .chip.warn { background: var(--accent-bg); color: var(--accent); }
+  .note { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--fill); color: var(--sub); font-size: 12.5px; line-height: 1.55; }
+  .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .empty { color: var(--faint); padding: 8px 0; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>브랜드 캠페인 · <span id="brandName">-</span></h1>
+  <p class="sub">월령 구간과 선배 등급으로 대상을 골라 샘플 캠페인을 보내는 브랜드 전용 화면입니다. (회원 계정과 완전히 분리)</p>
+  <div class="note"><b>보이는 정보는 닉네임·아이 태명·월령·등급·후기 수까지</b>입니다. 주소·연락처·실명은 보이지 않습니다 — 배송은 브랜드가 직접 하는 설계이고, 배송 연계 지점은 주석으로 표시했습니다. <b>우수 후기 보상(포인트·추가 샘플·정품·할인권)</b>은 브랜드가 정하고 운영진이 선정·전달을 맡습니다.</div>
+
+  <h2>① 대상 고르기 — 월령 · 등급</h2>
+  <div class="card">
+    <div class="grid2">
+      <div><label class="f" for="band">월령 구간</label>
+        <select id="band">
+          <option>0~3개월</option><option>3~6개월</option><option>6~9개월</option><option>9~12개월</option><option>12~15개월</option><option>15~18개월</option>
+        </select></div>
+      <div><label class="f" for="grade">선배 등급</label>
+        <select id="grade">
+          <option value="any">등급 무관</option><option value="gold">골드만</option><option value="relay">릴레이 이상</option><option value="seed">씨앗</option>
+        </select></div>
+      <div><label class="f" for="count">보낼 인원</label><input id="count" type="number" min="1" max="200" value="5"></div>
+      <div><label class="f" for="closeAt">신청 마감일</label><input id="closeAt" type="date"></div>
+    </div>
+    <div class="bar"><button type="button" id="preview">대상 미리보기</button><span id="previewInfo" class="sub"></span></div>
+    <div id="members"></div>
+  </div>
+
+  <h2>② 캠페인 내용 — 추가로 물어볼 후기 질문</h2>
+  <div class="card">
+    <label class="f" for="title">캠페인 제목 (예: 신제품 보습워시 체험)</label>
+    <input id="title" type="text" maxlength="40" placeholder="예: 신제품 보습워시 체험">
+    <label class="f" for="q1">추가 질문 1 (선택 — 답하면 회원 포인트가 더 쌓여요)</label>
+    <input id="q1" type="text" maxlength="80" placeholder="예: 거품이 어땠나요?">
+    <label class="f" for="q2">추가 질문 2 (선택)</label>
+    <input id="q2" type="text" maxlength="80" placeholder="예: 첫날 밤 사용감은?">
+    <div class="bar"><button type="button" id="send">선택한 월령·등급으로 캠페인 보내기</button><span id="sendInfo" class="sub"></span></div>
+    <div class="note">보내는 방식: 선택된 회원에게 <b>사이트 안 알림</b>이 가고, 각자 마이페이지·샘플 화면에서 확인합니다(회원에게 연락처가 없어 이메일·알림톡 발송은 다음 단계). 배송 연계가 필요해지면 회원 동의를 받은 뒤 별도 연결 지점을 만듭니다.</div>
+  </div>
+
+  <h2>③ 보낸 캠페인</h2>
+  <div class="card" id="campaigns"></div>
+
+  <h2>④ 상품(샘플) 등록 — 다음 단계</h2>
+  <div class="card">
+    <p class="sub" style="margin:0">다음 단계에서 열립니다 — 상품명 / 사진 1장 / 카테고리(소모품·내구품) / 대상 월령 구간 / 대상 등급(옵션) / 나눌 수량 / 신청 마감일 / 추가 질문 1~2개 / 정품 구매 링크(추적 코드 자리). <b>상품 페이지 URL을 붙여넣으면 상품명·이미지·가격을 자동으로 긁어오는 기능</b>(OG태그 <code>og:title</code>·<code>og:image</code> 추출, 쇼핑몰별 차단 시 직접 입력)도 여기에 붙습니다.</p>
+  </div>
+
+  <div class="bar"><a href="/" style="margin-left:auto">회원 사이트로 →</a></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function el(id) { return document.getElementById(id); }
+  async function api(path, opts) {
+    var res = await fetch(path, Object.assign({ credentials: 'same-origin', headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' } }, opts || {}));
+    var data = await res.json().catch(function () { return {}; });
+    if (!res.ok || data.ok === false) throw new Error(data.error || ('HTTP ' + res.status));
+    return data;
+  }
+  var gradeName = { gold: '골드 선배', relay: '릴레이 선배', seed: '씨앗 선배' };
+  function query() { return 'api/brand/members?band=' + encodeURIComponent(el('band').value) + '&grade=' + encodeURIComponent(el('grade').value); }
+  async function preview() {
+    try {
+      var d = await api(query());
+      el('brandName').textContent = d.brand;
+      el('previewInfo').textContent = '조건에 맞는 회원 ' + d.total + '명 (등급 높은 선배 → 후기 많은 순)';
+      el('members').innerHTML = d.members.length
+        ? '<table><thead><tr><th>보호자 닉네임</th><th>아이 태명</th><th>출생 연·월</th><th>성별</th><th>월령</th><th>선배 등급</th><th>후기 등급·수</th></tr></thead><tbody>' +
+          d.members.map(function (m) {
+            return '<tr><td>' + esc(m.guardian) + '</td><td>' + esc(m.baby) + '</td><td>' + esc(m.birthYm) + '</td><td>' + esc(m.sex) + '</td><td>' + esc(m.band || '-') + '</td><td>' + esc(m.seniorGradeName) + '</td><td>' + esc(m.reviewGrade || '아직 후기 전') + ' · ' + m.reviewCount + '개</td></tr>';
+          }).join('') + '</tbody></table>'
+        : '<div class="empty">이 조건에 맞는 회원이 아직 없어요. (데모: 모자라면 보낼 때 알림은 실제 대상에게만 가요)</div>';
+    } catch (e) { el('members').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
+  }
+  async function send() {
+    var body = {
+      title: el('title').value, band: el('band').value, grade: el('grade').value, count: Number(el('count').value || 0),
+      closeAt: el('closeAt').value, questions: [el('q1').value, el('q2').value].filter(function (x) { return x && x.trim(); })
+    };
+    try {
+      var d = await api('api/brand/campaign', { method: 'POST', body: JSON.stringify(body) });
+      el('sendInfo').textContent = d.sent + '명에게 보냈어요' + (d.shortfall ? ' (조건에 맞는 회원이 ' + d.sent + '명뿐이라 요청 ' + d.requested + '명 중 ' + d.shortfall + '명은 못 보냄)' : '');
+      loadCampaigns();
+    } catch (e) { el('sendInfo').textContent = e.message; }
+  }
+  async function loadCampaigns() {
+    try {
+      var d = await api('api/brand/campaigns');
+      el('brandName').textContent = d.brand;
+      el('campaigns').innerHTML = d.campaigns.length
+        ? '<table><thead><tr><th>제목</th><th>월령</th><th>등급</th><th>보냄/요청</th><th>추가 질문</th><th>마감</th><th>보낸 시각</th></tr></thead><tbody>' +
+          d.campaigns.map(function (c) {
+            return '<tr><td>' + esc(c.title) + '</td><td>' + esc(c.band) + '</td><td>' + (c.grade === 'any' ? '무관' : esc(gradeName[c.grade] || c.grade)) + '</td><td>' + c.sent + '/' + c.targetCount + '</td><td>' + esc((c.questions || []).join(' / ') || '-') + '</td><td>' + esc(c.closeAt || '-') + '</td><td>' + esc(c.createdAt) + '</td></tr>';
+          }).join('') + '</tbody></table>'
+        : '<div class="empty">아직 보낸 캠페인이 없어요.</div>';
+    } catch (e) { el('campaigns').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
+  }
+  el('preview').addEventListener('click', preview);
+  el('send').addEventListener('click', send);
+  preview(); loadCampaigns();
+})();
+</script>
+</body>
+</html>
