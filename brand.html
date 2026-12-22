@@ -8,54 +8,114 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600..900&display=swap">
+<script>try{var f=localStorage.getItem('relay.font');if(f==='lg'||f==='xl')document.documentElement.setAttribute('data-font',f);}catch(e){}</script>
 <title>베베 릴레이 · 브랜드 캠페인</title>
 <style>
-  :root {
-    --bg:#FFFFFF; --surface:#F7F8FA; --card:#fff; --fill:#F2F4F6; --line:#ECEFF3; --line-strong:#E1E6EB;
-    --ink:#191F28; --sub:#4E5968; --faint:#8B95A1;
-    --accent:#FF6B57; --accent-deep:#C4361F; --accent-bg:#FFF1EE; --accent-line:#FFD9D1;
-    --sage:#0B8060; --sage-bg:#E7F8F1; --gold:#8A6400; --gold-bg:#FFF6D9;
-    --shadow: 0 1px 2px rgba(25,31,40,.04), 0 10px 26px -18px rgba(25,31,40,.18);
-    --font: Pretendard, "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  @font-face {
+    font-family: "Gmarket Sans";
+    src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff") format("woff");
+    font-weight: 700; font-style: normal; font-display: swap;
   }
+  :root {
+    --fs: 1;
+    --bg: #FFFFFF;
+    --outer: #F6F5F8;
+    --surface: #FAF8FC;
+    --card: #FFFFFF;
+    --fill: #F4F1F8;
+    --line: #ECE8F0;
+    --line-strong: #DDD5E6;
+    --ink: #3B2552;
+    --sub: #5D4B70;
+    --faint: #7A6C8D;
+    --accent: #F08A7E;
+    --accent-deep: #B2453A;
+    --accent-bg: #FDEEEA;
+    --accent-line: #F6CEC8;
+    --sage: #587346;
+    --sage-bg: #ECF1E2;
+    --gold: #7E5F17;
+    --gold-bg: #F9F1D9;
+    --font: Pretendard, "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+    --font-display: "Gmarket Sans", Pretendard, "Pretendard Variable", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    --font-serif: "Fraunces", "Playfair Display", Georgia, "Times New Roman", Pretendard, "Pretendard Variable", "Apple SD Gothic Neo", sans-serif;
+  }
+  html[data-font="lg"] { --fs: 1.16; }
+  html[data-font="xl"] { --fs: 1.36; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); font-size:14px; line-height:1.6; letter-spacing:-0.015em; word-break:keep-all; -webkit-font-smoothing:antialiased; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); font-size: calc(14px * var(--fs)); line-height:1.6; letter-spacing:-0.015em; word-break:keep-all; -webkit-font-smoothing:antialiased; }
   .wrap { max-width: 860px; margin: 0 auto; padding: 28px 18px 72px; }
-  h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.035em; margin: 0; }
-  h2 { font-size: 16px; font-weight: 800; letter-spacing: -0.025em; margin: 32px 0 8px; }
-  p.sub { color: var(--sub); margin: 6px 0 0; font-size: 13px; line-height: 1.6; }
+  h1 { font-size: calc(22px * var(--fs)); font-weight: 800; letter-spacing: -0.035em; margin: 0; }
+  h2 { font-size: calc(16px * var(--fs)); font-weight: 800; letter-spacing: -0.025em; margin: 32px 0 8px; }
+  p.sub { color: var(--sub); margin: 6px 0 0; font-size: calc(13px * var(--fs)); line-height: 1.6; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; margin-top: 10px; box-shadow: var(--shadow); }
   .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-  label.f { display: block; font-size: 12.5px; font-weight: 700; letter-spacing: -0.02em; margin: 12px 0 6px; color: var(--ink); }
-  input, select, textarea { width: 100%; min-height: 46px; padding: 10px 13px; border-radius: 12px; border: 1px solid transparent; background: var(--fill); font-family: inherit; font-size: 14.5px; color: var(--ink); letter-spacing: inherit; transition: background-color .15s, border-color .15s, box-shadow .15s; }
+  label.f { display: block; font-size: calc(12.5px * var(--fs)); font-weight: 700; letter-spacing: -0.02em; margin: 12px 0 6px; color: var(--ink); }
+  input, select, textarea { width: 100%; min-height: 46px; padding: 10px 13px; border-radius: 12px; border: 1px solid transparent; background: var(--fill); font-family: inherit; font-size: calc(14.5px * var(--fs)); color: var(--ink); letter-spacing: inherit; transition: background-color .15s, border-color .15s, box-shadow .15s; }
   select { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--faint) 50%), linear-gradient(135deg, var(--faint) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; padding-right: 34px; }
   input:focus, select:focus, textarea:focus { outline: none; background: var(--card); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
   textarea { min-height: 64px; resize: vertical; }
-  button { min-height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 14px; letter-spacing: -0.02em; transition: filter .15s, transform .1s; }
+  button { min-height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; font-family: inherit; font-size: calc(14px * var(--fs)); letter-spacing: -0.02em; transition: filter .15s, transform .1s; }
   button:active { transform: scale(.98); }
   button.ghost { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: calc(13px * var(--fs)); margin-top: 10px; }
   th, td { text-align: left; padding: 9px 8px; border-top: 1px solid var(--line); }
-  th { border-top: 0; color: var(--faint); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  th { border-top: 0; color: var(--faint); font-size: calc(12px * var(--fs)); font-weight: 700; white-space: nowrap; }
   tbody tr:first-child td { border-top-color: var(--line); }
-  .chip { display: inline-block; padding: 2px 7px; border-radius: 7px; background: var(--fill); color: var(--sub); font-size: 11px; font-weight: 700; letter-spacing: -0.02em; }
+  .chip { display: inline-block; padding: 2px 7px; border-radius: 7px; background: var(--fill); color: var(--sub); font-size: calc(12px * var(--fs)); font-weight: 700; letter-spacing: -0.02em; }
   .chip.ok { background: var(--sage-bg); color: var(--sage); }
   .chip.warn { background: var(--accent-bg); color: var(--accent-deep); }
-  .note { margin-top: 10px; padding: 12px 14px; border-radius: 13px; background: var(--surface); border: 1px solid var(--line); color: var(--sub); font-size: 12.5px; line-height: 1.65; }
+  .note { margin-top: 10px; padding: 12px 14px; border-radius: 13px; background: var(--surface); border: 1px solid var(--line); color: var(--sub); font-size: calc(12.5px * var(--fs)); line-height: 1.65; }
   .note b { color: var(--ink); font-weight: 700; }
   .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
-  .empty { color: var(--faint); padding: 10px 0; font-size: 13px; }
+  .empty { color: var(--faint); padding: 10px 0; font-size: calc(13px * var(--fs)); }
   a { color: var(--accent-deep); font-weight: 600; text-underline-offset: 3px; }
   @media (max-width: 560px) {
     .wrap { padding: 22px 14px 60px; }
     .card { padding: 14px; }
     table { display: block; overflow-x: auto; white-space: nowrap; }
   }
+  /* 다이어리 스타일 브랜드 패밀리 (2026-12-22): 딥 플럼 + 순백 종이 + 세리프/디스플레이 타이포 + 파스텔 포인트 */
+  body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: calc(15px * var(--fs)); line-height: 1.6; letter-spacing: -0.015em; }
+  .wrap { max-width: 880px; padding: 26px 18px 80px; }
+  .wm { font-family: var(--font-serif); font-size: calc(30px * var(--fs)); font-weight: 800; line-height: 1; letter-spacing: -0.01em; color: var(--ink); }
+  h1 { font-family: var(--font-display); font-size: calc(22px * var(--fs)); font-weight: 700; letter-spacing: -0.03em; margin-top: 8px; }
+  .rule2 { position: relative; height: 1px; background: var(--line); margin-top: 12px; }
+  .rule2::before { content: ""; position: absolute; left: 0; top: -1px; width: 54px; height: 3px; background: var(--ink); border-radius: 2px; }
+  h2 { font-family: var(--font-display); font-size: calc(17px * var(--fs)); font-weight: 700; letter-spacing: -0.025em; margin: 30px 0 8px; color: var(--ink); }
+  p.sub { color: var(--sub); font-size: calc(13.5px * var(--fs)); line-height: 1.6; }
+  .card { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 14px 0; box-shadow: none; }
+  label.f { display: block; font-size: calc(13px * var(--fs)); font-weight: 700; letter-spacing: -0.02em; margin: 12px 0 6px; color: var(--sub); }
+  input, select, textarea { width: 100%; min-height: 46px; padding: 10px 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--fill); font-family: inherit; font-size: calc(15px * var(--fs)); color: var(--ink); letter-spacing: inherit; }
+  input:focus, select:focus, textarea:focus { outline: none; background: var(--card); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+  button { min-height: 46px; padding: 0 20px; border-radius: 99px; border: 0; background: var(--ink); color: #FFFFFF; font-weight: 800; cursor: pointer; font-family: inherit; font-size: calc(14.5px * var(--fs)); letter-spacing: -0.02em; transition: filter .15s, transform .1s; }
+  button:active { transform: scale(.98); }
+  button.ghost { background: #FFFFFF; color: var(--ink); box-shadow: inset 0 0 0 1.6px var(--ink); }
+  table { width: 100%; border-collapse: collapse; font-size: calc(13.5px * var(--fs)); margin-top: 10px; }
+  th, td { text-align: left; padding: 10px 8px; border-top: 1px solid var(--line); }
+  th { border-top: 0; color: var(--faint); font-size: calc(12px * var(--fs)); font-weight: 700; white-space: nowrap; }
+  tbody tr:first-child td { border-top-color: var(--line); }
+  .chip { display: inline-block; padding: 3px 9px; border-radius: 99px; background: var(--fill); color: var(--sub); font-size: calc(12px * var(--fs)); font-weight: 700; letter-spacing: -0.02em; }
+  .chip.ok { background: var(--sage-bg); color: var(--sage); }
+  .chip.warn { background: var(--accent-bg); color: var(--accent-deep); }
+  .note { margin-top: 10px; padding: 13px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); color: var(--sub); font-size: calc(13px * var(--fs)); line-height: 1.65; }
+  .note b { color: var(--ink); font-weight: 700; }
+  .empty { color: var(--faint); padding: 10px 0; font-size: calc(13.5px * var(--fs)); }
+  a { color: var(--accent-deep); font-weight: 600; text-underline-offset: 3px; }
+  @media (max-width: 560px) {
+    .wrap { padding: 22px 16px 60px; }
+    .card { padding: 12px 0; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <p class="wm" aria-hidden="true">Bebe Relay</p>
   <h1>브랜드 캠페인 · <span id="brandName">-</span></h1>
+  <div class="rule2" aria-hidden="true"></div>
   <p class="sub">월령 구간과 선배 등급으로 대상을 골라 샘플 캠페인을 보내는 브랜드 전용 화면입니다. (회원 계정과 완전히 분리)</p>
   <div class="note"><b>보이는 정보는 닉네임·아이 태명·월령·등급·후기 수까지</b>입니다. 주소·연락처·실명은 보이지 않습니다 — 배송은 브랜드가 직접 하는 설계이고, 배송 연계 지점은 주석으로 표시했습니다. <b>샘플 배송</b>은 회원이 신청 화면에서 <b>별도 체크 동의(필수)</b>한 경우에만 받는 분 성함·주소·연락처가 브랜드에 전달되고, <b>배송 완료 후 파기</b>합니다. 샘플 물량·배송비는 브랜드 부담입니다. <b>우수 후기 보상(포인트·추가 샘플·정품·할인권)</b>은 브랜드가 정하고 운영진이 선정·전달을 맡습니다. 회원 참여 보상은 <b>넘김 완료 +30P(가장 큼) · 받음 인증 +10P · 후기 +10P · 가입 100P</b>이고, 응모는 <b>낙찰 때만 차감</b>됩니다(첫 응모는 본인 인증 후).</div>
   <div class="note" id="photoRuleNote"><b>사진 사용 원칙</b> — 브랜드에는 <b>동의된 사진만</b> 넘어갑니다. 얼굴이 가려진 사진(뒷모습·손·옷만)은 기본 허용이고, <b>얼굴이 노출된 사진은 별도 동의</b>(언제든 철회 가능)를 받은 것만 쓸 수 있습니다. 옷·사이즈 같은 지표는 비식별 집계로만 제공합니다.</div>
@@ -169,8 +229,8 @@
       var g = st.gender || {};
       box.innerHTML =
         '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">' +
-          '<span style="flex:0 0 auto;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;background:' + esc(b.accent || '#B4522A') + '">' + esc(b.initial || '?') + '</span>' +
-          '<div><b style="font-size:16px">' + esc(b.name) + '</b>' + (b.example ? ' <span class="chip warn">예시</span>' : '') + '<div class="sub">' + esc(b.tagline || '') + '</div></div>' +
+          '<span style="flex:0 0 auto;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size: calc(20px * var(--fs));background:' + esc(b.accent || '#B4522A') + '">' + esc(b.initial || '?') + '</span>' +
+          '<div><b style="font-size: calc(16px * var(--fs))">' + esc(b.name) + '</b>' + (b.example ? ' <span class="chip warn">예시</span>' : '') + '<div class="sub">' + esc(b.tagline || '') + '</div></div>' +
           (b.slug ? '<a style="margin-left:auto" href="/?brand=' + encodeURIComponent(b.slug) + '" target="_blank">회원 브랜드관에서 보기 →</a>' : '') +
         '</div>' +
         '<p class="sub" style="margin-top:10px;white-space:pre-line">' + esc(b.intro || '') + '</p>' +
