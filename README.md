@@ -440,3 +440,21 @@ python3 migrate.py --from ../mini-apps/baby-relay-idea/data/relay.sqlite3 --to .
 - **테스트**: `tests/e2e_api.py` **289개 통과**(276→+13, 10-11: 전문 글자 단위 일치·10문단·요약 문장 출처·배치·금지어 0건·브랜드 포털 링크), `tests/e2e_browser.py` **231개 통과 · 콘솔 오류 0 · 페이지 오류 0**(206→+25: 1-2 랜딩 카드·시트·굵게·스크롤 초기화, 7-8 홈 배치·팝 스티커 계산값·가로 스크롤 없음·개인 서사 문단·전문 10문단·재열기·설정 진입).
 - **화면 캡처**: `/workspace/downloads/bebe-story-card.png`(홈 브랜드 스토리 카드, 390×1250) · `/workspace/downloads/bebe-story-open.png`(브랜드 스토리 전문 시트, 390×2000 — 스크롤 없이 10문단 전체).
 - 확정 문구의 추가 서사(마흔여섯 · 3년 난임 · 천기저귀 · “완벽하게 참는 대신, 지금의 내가 실제로 할 수 있는 일은 무엇일까.” · “완벽하진 않지만,”)까지 포함한 최종본이며, 부제·제목은 그대로입니다.
+
+## 16. 전용 브랜드 스토리 페이지(`/story` · `/story/en`) (2026-12-23 · 스키마 v8 유지 · DB·API 변경 없음)
+
+브랜드 스토리를 요약 카드 + 바텀시트에서 **전용 페이지**로 옮기고, 같은 구성의 **영문 페이지(`/story/en`)**를 추가했습니다. 로그인 없이 누구나 열 수 있어 투자자·협찬사·신규 방문자가 링크를 바로 공유할 수 있습니다. 디자인은 기존 레트로 에디토리얼 팝 스티커 가이드(크림 `#FAF7EE` · 차콜 `#1E2028` 1.5px 실선 + 오프셋 그림자 · 코발트 `#3B57D9` · 스티커 민트 `#9BE0D3` / 라벤더 `#C3BCF7` / 옐로우 `#F5E453` · `Pretendard Variable`)를 그대로 따랐고, 다크·세리프 신규 도입이나 통이미지는 없습니다(전부 텍스트·HTML/CSS 카드).
+
+| 구분 | 내용 | 위치 |
+|---|---|---|
+| 라우트 | `GET /story` → `story.html` · `GET /story/en` → `story-en.html` — `send_from_directory` 로 반환, 로그인 없이 200 | `app.py` |
+| 헤더 | `← 홈으로`(영문 `← Home`) · `베베 릴레이 BETA` 로고(클릭 → `/`) · 오른쪽 작은 언어 전환 버튼(`EN` → `/story/en`, 영문 페이지에서는 `KR` → `/story`) | `story.html` · `story-en.html` |
+| 섹션 1 · 히어로 | 슬로건 **`버릴 것 없는 육아`**(영문 `Waste Nothing. Pass It On.`) · 부제 `예전에 본 기사 하나에서 시작했습니다.` · 2줄 요약. `CANDIDATE`·가칭·최종 슬로건 확정 전 같은 내부 메모 없음 | `#secHero` |
+| 섹션 2 · Philosophy | 확정 전문 **10문단(1,112자)** 을 한 글자도 바꾸지 않고 3장 카드로 나눠 배치 — `시작`(1~2문단) · `현실의 질문`(3~5문단) · `우리가 찾은 답`(6~10문단). `**지금의 내가 실제로 할 수 있는 일**`은 별표 없이 `<strong>` 굵게. 영문 페이지는 같은 10문단을 자연스러운 영문(2,441자)으로 옮기고 강조 문구만 굵게 | `#secPhilosophy` `p.phil-p` |
+| 섹션 3 · Brand Identity | 최종 로고는 미정이므로 의미를 지어내지 않고 **이름 `베베 릴레이(bebe relay)` 의 뜻**(베베=아기, 릴레이=바통을 건넴)과 **인라인 SVG 새싹 심볼 프리뷰 + `로고 최종안 준비 중` 안내**만 배치 | `#secIdentity` |
+| 섹션 4 · Vision | 3줄 큰 그림(`한 번 더 입고, / 한 번 더 건너가고, / 쓰레기는 한 겹 줄입니다.`) + **플로우 카드 3장** — `입구 · 간편 기부`(기부금영수증 없는 물품 나눔 · 수거·검수 없이 직송/직거래) · `트랙 1 · B급·촬영 샘플 나눔`(폐기 줄이기 · 재고 순환 · KC 인증 · 라벨 컷 허용 · 재판매 금지 동의) · `트랙 2 · 신제품 테스트베드`(핏·소재·세탁 후 상태·재구매 의향 리뷰). 하단 CTA `베베 릴레이 시작하기` → `/`, `브랜드·협찬 문의` → `/`(`/brand`·`/#samples` 는 키 제한·동선 문제로 홈 연결) | `#secVision` `#storyCta` |
+| 진입점 연결 | `index.html` 홈(`viewHome`)·랜딩(`viewLogin`) `#storySec` 요약 카드의 `전체 이야기 읽기`(`#storyOpenBtn`)와 설정 › 안내(`#settingGuide`)의 `브랜드 스토리` 행을 모두 `/story` 링크로 변경. 기존 `sheetStory` 바텀시트·`#story` 해시 자동 열기·`BRAND_STORY_BODY`(홈 내장 전문)는 제거해 전문은 `/story` 한 곳에만 둠. `brand.html` 하단 푸터는 `브랜드 스토리` → `/story`, `English story` → `/story/en` | `index.html` · `brand.html` |
+| 금지어 | 한국어 페이지: `친환경` · `파주` · `헤이리` · `탄현` · `리와인드` · `그리너오브젝트` 0건. 영문 페이지: `eco-friendly` · `greenwashing` · `Paju` · `Heyri` · `Tanhyeon` · `Rewind` · `Greener Object` 0건(사실 기반 표현만: `less waste` · `reducing waste` · `no donation receipt` · `not a cash fundraiser`) | 테스트로 확인 |
+
+- **테스트**: `tests/e2e_api.py` **339개 통과**(10-11: `/story`·`/story/en` 200 · 4단 섹션 · 10문단 글자 단위 일치(HTML 파서로 문단 추출) · `<strong>` · 헤더/언어 전환 링크 · 디자인 토큰 · 금지어 0건 · 홈/랜딩/설정/브랜드 포털 링크), `tests/e2e_browser.py` **251개 통과 · 콘솔 오류 0 · 페이지 오류 0**(1-2~1-4 랜딩→`/story`→`/story/en`→`KR`→홈, 7-8 홈→`/story`·뒤로가기·설정 행, 390px 가로 스크롤 없음).
+- **화면 캡처**: `/workspace/downloads/bebe-story-page-top.png`(모바일 390×1100 — 히어로 + Philosophy 시작) · `/workspace/downloads/bebe-story-page-full.png`(모바일 390px fullPage, 390×4421) · `/workspace/downloads/bebe-story-en-top.png`(영문 390×1100).

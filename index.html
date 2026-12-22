@@ -1995,6 +1995,7 @@
     display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
     padding: 14px 0; border: 0; border-top: 1px solid var(--line); background: transparent;
     cursor: pointer; text-align: left; font-family: inherit; letter-spacing: inherit;
+    color: inherit; text-decoration: none;
   }
   .set-guide-row:first-child { border-top: 0; }
   .set-guide-row b { font-size: calc(15px * var(--fs)); font-weight: 800; color: var(--ink); letter-spacing: -0.03em; }
@@ -2123,53 +2124,9 @@
   var CONSENT_TEXT = '개인정보 수집·이용 동의 — 항목: 닉네임, 아이 태명·닉네임, 아이의 출생 연·월과 성별. 목적: 개월 수 기준 짝짓기와 주고받은 기록 관리. 보유: 탈퇴 시까지.';
   var APP_VERSION = '0.9.0';
 
-  /* ── 브랜드 스토리 (2026-12-23 확정 전문 · 문구 그대로 보존 · 축약/변형 금지) ── */
+  /* ── 브랜드 스토리 요약 카드 (전문은 /story 전용 페이지에 있음) ── */
   var BRAND_STORY_TITLE = '브랜드 스토리';
   var BRAND_STORY_SUB = '예전에 본 기사 하나에서 시작했습니다.';
-  var BRAND_STORY_BODY = `예전에 이런 기사를 본 적이 있습니다.
-한 사람이 평생 남기는 가장 큰 환경 부담은 비행기를 타는 것도, 일회용품을 쓰는 것도 아닌, ‘아이를 낳는 일’이라고요.
-
-그 말을 누군가의 탓으로 듣고 싶지는 않았습니다.
-대신 이런 생각이 들었습니다.
-그렇다면 우리 아이들이 살아갈 세상만큼은,
-아이 때문에 쓰레기가 쌓이고 망가지는 흐름을 조금이라도 바꿔 봐야 하지 않을까.
-
-저는 마흔여섯이라는 적지 않은 나이에,
-3년이라는 긴 난임 기간을 거쳐 소중한 아이를 만났습니다.
-환경·그린 디자인을 전공하고, 직접 환경 관련 소셜 벤처를 운영해 온 저에게도
-아이를 키우는 일은 전혀 다른 질문이었습니다.
-
-예전에는 저도 당당하게 말했습니다.
-“아이를 낳아도 천기저귀를 쓰면서 환경을 지키며 키울 거야.”
-그런데 막상 현실에서 육아를 해 보니, 그게 얼마나 힘든 일인지 알게 됐습니다.
-그 길을 꾸준히 실천하시는 분들을 진심으로 존경합니다.
-다만 저는 솔직히 그렇게까지는 못하겠더라고요.
-
-그래서 고민했습니다.
-완벽하게 참는 대신, **지금의 내가 실제로 할 수 있는 일**은 무엇일까.
-
-요즘은 아이를 많이 낳지 않고, 늦게 만나 형제·자매를 만들어 주기 어려운 집도 많습니다.
-귀하게 만나 아낌없이 건네준 물건들이
-어느새 자라난 뒤 갈 곳을 잃고 버려지는 모습은 늘 아까웠습니다.
-단순히 싸게 사고파는 중고 거래가 아니라,
-다음 아이와 다음 가정으로 마음까지 이어지는 곳이었으면 좋겠다고 생각했습니다.
-
-기업을 직접 운영해 보며 알게 된 사실도 하나 더 있습니다.
-소비자가 아껴 쓰고 나눠 쓰는 것도 중요하지만,
-사실은 제품을 개발하고 만드는 과정에서
-유통되지 못해 버려지는 좋은 물건들이 훨씬 더 많다는 것입니다.
-
-촬영을 마친 샘플, 작은 라벨 실수, 출시 문턱을 넘지 못한 시제품들.
-그 물건들이 폐기되는 대신,
-먼저 실제 월령의 아이들에게 닿아 쓰이고 솔직한 이야기를 들려줄 수 있다면—
-기업에게는 더 좋은 제품을 만드는 테스트 시장이 되고,
-가정에게는 부담 없는 나눔과 연결이 됩니다.
-
-완벽하진 않지만,
-아이를 사랑하는 마음으로 세상에 남길 쓰레기를 조금씩 줄여 가는 흐름.
-그리고 귀한 물건들이 버려지지 않고 다음 아이에게 닿는 이어짐.
-
-그 마음을 담아, 베베 릴레이를 시작합니다.`;
   var BRAND_STORY_PEEK = [
     '그렇다면 우리 아이들이 살아갈 세상만큼은, 아이 때문에 쓰레기가 쌓이고 망가지는 흐름을 조금이라도 바꿔 봐야 하지 않을까.',
     '그 마음을 담아, 베베 릴레이를 시작합니다.'
@@ -2471,7 +2428,6 @@
         catch (e4) { state.brandSlug = null; state.brandDetail = null; }
       }
       renderAll();
-      if (window.location.hash === '#story') openSheet({ type: 'story' });
     } catch (e) {
       el('tabbar').hidden = true;
       setFab(false);
@@ -2691,15 +2647,7 @@
     window.scrollTo(0, keepScroll ? y : 0);
   }
 
-  /* ── 브랜드 스토리 카드 · 전문 시트 ───────── */
-  function storyInline(text) {
-    return esc(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  }
-  function storyParasHtml() {
-    return BRAND_STORY_BODY.split('\n\n').map(function (para) {
-      return '<p>' + para.split('\n').map(storyInline).join('<br>') + '</p>';
-    }).join('');
-  }
+  /* ── 브랜드 스토리 카드 (→ /story 전용 페이지) ───────── */
   function storyCardHtml() {
     var peek = BRAND_STORY_PEEK.map(function (line) { return '<p>' + esc(line) + '</p>'; }).join('');
     return '<section class="sec" id="storySec" aria-labelledby="storySecTitle">' +
@@ -2708,7 +2656,7 @@
         '<span class="story-tag" aria-hidden="true">OUR STORY</span>' +
         '<p class="story-sub">' + esc(BRAND_STORY_SUB) + '</p>' +
         '<div class="story-peek">' + peek + '</div>' +
-        '<button type="button" class="btn primary wide" id="storyOpenBtn" data-act="story-open">전체 이야기 읽기</button>' +
+        '<a class="btn primary wide" id="storyOpenBtn" data-act="story-open" href="/story">전체 이야기 읽기</a>' +
       '</article>' +
     '</section>';
   }
@@ -4296,7 +4244,7 @@
     var guideHtml = '<section class="sec" id="settingGuide">' +
       '<div class="sec-head"><h2>안내</h2><span class="sec-meta">약관 · 버전</span></div>' +
       '<div class="card set-guide-list">' +
-        '<button type="button" class="set-guide-row" data-act="story-open"><b>브랜드 스토리</b><span class="set-go" aria-hidden="true">›</span></button>' +
+        '<a class="set-guide-row" data-act="story-open" href="/story"><b>브랜드 스토리</b><span class="set-go" aria-hidden="true">›</span></a>' +
         '<button type="button" class="set-guide-row" data-act="terms-open"><b>이용약관</b><span class="set-go" aria-hidden="true">›</span></button>' +
         '<button type="button" class="set-guide-row" data-act="policy-open"><b>개인정보 처리방침</b><span class="set-go" aria-hidden="true">›</span></button>' +
         '<div class="set-guide-static"><b>앱 버전</b><span>베베 릴레이 v' + esc(APP_VERSION) + ' (베타)</span></div>' +
@@ -4360,7 +4308,6 @@
     else if (s.type === 'points') html = sheetPoints();
     else if (s.type === 'verify') html = sheetVerify();
     else if (s.type === 'feed') html = sheetFeed(s);
-    else if (s.type === 'story') html = sheetStory();
     el('sheet').innerHTML = html;
   }
 
@@ -4483,15 +4430,6 @@
         '<p class="policy-foot">이 문서는 베타 운영을 위한 실무 초안이며, 개인정보 처리방침과 함께 배포 전에 최종 검토를 거쳐요.</p>' +
       '</div>' +
       '<button type="button" class="btn ghost big wide" style="margin-top:14px" data-act="close-sheet">닫기</button>';
-  }
-
-  function sheetStory() {
-    return '<div class="sheet-handle"></div>' +
-      '<span class="story-tag">OUR STORY</span>' +
-      '<h2 id="sheetTitle" style="margin-top:8px">' + esc(BRAND_STORY_TITLE) + '</h2>' +
-      '<p class="sheet-sub">' + esc(BRAND_STORY_SUB) + '</p>' +
-      '<div class="story-full" id="storyFull">' + storyParasHtml() + '</div>' +
-      '<button type="button" class="btn ghost big wide" data-act="close-sheet">닫기</button>';
   }
 
   function sheetWithdraw() {
@@ -5740,7 +5678,7 @@
       }
     }
     else if (act === 'search-run') { runSearch(); }
-    else if (act === 'story-open') { openSheet({ type: 'story' }); }
+    else if (act === 'story-open') { window.location.href = '/story'; }
     else if (act === 'policy-open') { openSheet({ type: 'policy' }); }
     else if (act === 'close-sheet') { closeSheet(); }
     else if (act === 'su-sex') {

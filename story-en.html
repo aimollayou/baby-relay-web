@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FAF7EE">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script>try{var f=localStorage.getItem('relay.font');if(f==='sm'||f==='lg')document.documentElement.setAttribute('data-font',f);}catch(e){}</script>
+<title>Brand Story · Bebe Relay</title>
+<style>
+  /* ════════════════════════════════════════════════════════════════════
+     Bebe Relay — Brand Story (English, /story/en)
+     Same retro editorial pop-sticker design guide as the Korean /story page:
+     cream canvas (#FAF7EE) · charcoal ink stroke (#1E2028) + offset shadow
+     · cobalt (#3B57D9) · sticker mint (#9BE0D3) / lavender (#C3BCF7) / yellow (#F5E453) / coral (#F4715E)
+     · Pretendard Variable. No dark/serif additions, no flat big images.
+     ════════════════════════════════════════════════════════════════════ */
+  :root {
+    --fs: 1;
+    --bg: #FAF7EE;
+    --surface: #FFFDF6;
+    --card: #FFFFFF;
+    --fill: #F3EEE2;
+    --ink: #1E2028;
+    --sub: #5E626F;
+    --faint: #8C8F9B;
+    --cobalt: #3B57D9;
+    --coral: #F4715E;
+    --stk-yellow: #F5E453;
+    --stk-mint: #9BE0D3;
+    --stk-lav: #C3BCF7;
+    --stk-coral: #F48A73;
+    --line: #E3DBC8;
+    --pop: 2px 2px 0 rgba(30, 32, 40, .92);
+    --pop-lg: 4px 4px 0 #1E2028;
+    --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "AppleSDGothicNeo", "Apple SD Gothic Neo", "Apple SD 산돌고딕 Neo", "맑은 고딕", "Malgun Gothic", sans-serif;
+  }
+  html[data-font="sm"] { --fs: 0.9; }
+  html[data-font="lg"] { --fs: 1.14; }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); }
+  body {
+    color: var(--ink); font-family: var(--font); font-weight: 500;
+    font-size: calc(15.5px * var(--fs)); line-height: 1.62; letter-spacing: -0.02em;
+    word-break: normal; overflow-wrap: break-word; overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, p { margin: 0; }
+  a { color: inherit; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ── Top bar: ← Home · Bebe Relay BETA logo · KR switch ─────────── */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(250, 247, 238, .95);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border-bottom: 1.5px solid #1E2028;
+  }
+  .topbar-in {
+    max-width: 760px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: calc(10px + env(safe-area-inset-top)) 18px 10px;
+  }
+  .top-back {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+    min-height: 36px; padding: 0 12px; border-radius: 999px;
+    border: 1.5px solid #1E2028; background: #FFFFFF; color: var(--ink);
+    box-shadow: var(--pop); text-decoration: none;
+    font-size: calc(12.5px * var(--fs)); font-weight: 800; letter-spacing: -0.01em; white-space: nowrap;
+    transition: transform .08s ease-out, box-shadow .08s ease-out, background-color .15s;
+  }
+  .top-back:active { transform: translate(1.5px, 1.5px); box-shadow: 1px 1px 0 rgba(30, 32, 40, .92); }
+  .top-brand {
+    display: inline-flex; align-items: center; gap: 7px; min-width: 0;
+    text-decoration: none; color: var(--ink);
+  }
+  .brand-mark {
+    width: 32px; height: 32px; flex: 0 0 auto; border-radius: 10px;
+    background: var(--coral); color: #FFFFFF; border: 1.5px solid #1E2028;
+    box-shadow: 1.5px 1.5px 0 rgba(30, 32, 40, .92); display: grid; place-items: center;
+  }
+  .brand-mark svg { width: 18px; height: 18px; }
+  .brand-name {
+    font-size: calc(16px * var(--fs)); font-weight: 800; letter-spacing: -0.035em; white-space: nowrap;
+  }
+  .brand-beta {
+    display: inline-block; padding: 2px 6px 2px 7px; border-radius: 7px;
+    background: #1E2028; color: #FFFFFF; border: 1.2px solid #1E2028;
+    font-size: calc(9.5px * var(--fs)); font-weight: 800; letter-spacing: .06em; line-height: 1.3;
+    transform: rotate(-4deg); white-space: nowrap;
+  }
+  .lang-switch {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+    min-width: 44px; min-height: 36px; padding: 0 11px; border-radius: 999px;
+    border: 1.5px solid #1E2028; background: var(--stk-yellow); color: #1E2028;
+    box-shadow: var(--pop); text-decoration: none;
+    font-size: calc(12.5px * var(--fs)); font-weight: 800; letter-spacing: .02em; white-space: nowrap;
+    transition: transform .08s ease-out, box-shadow .08s ease-out;
+  }
+  .lang-switch:active { transform: translate(1.5px, 1.5px); box-shadow: 1px 1px 0 rgba(30, 32, 40, .92); }
+  .top-back:focus-visible, .top-brand:focus-visible, .lang-switch:focus-visible,
+  .btn:focus-visible, .foot a:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+
+  /* ── Shared page pieces ─────────────────────────────────────────── */
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 18px 64px; }
+  .story-sec { margin-top: 54px; }
+  .story-sec:first-of-type { margin-top: 0; }
+  .sec-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .sec-kicker {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    border: 1.2px solid #1E2028; background: var(--stk-mint); color: #1E2028;
+    font-size: calc(11.5px * var(--fs)); font-weight: 800; letter-spacing: .04em; line-height: 1.35;
+    transform: rotate(-2deg); box-shadow: 1.5px 1.5px 0 rgba(30, 32, 40, .9);
+  }
+  .sec-kicker.lav { background: var(--stk-lav); }
+  .sec-kicker.yel { background: var(--stk-yellow); }
+  .sec-kicker.cor { background: var(--stk-coral); }
+  .sec-title {
+    margin-top: 10px; font-size: calc(30px * var(--fs)); font-weight: 800;
+    line-height: 1.16; letter-spacing: -0.04em; color: var(--ink);
+  }
+  .rule {
+    position: relative; height: 2px; background: #1E2028; border-radius: 2px; margin-top: 14px;
+  }
+  .rule::before {
+    content: ""; position: absolute; left: 0; top: -4px; width: 46px; height: 10px;
+    background: var(--coral); border: 1.2px solid #1E2028; border-radius: 3px;
+  }
+
+  /* ── Section 1 · Hero ───────────────────────────────────────────── */
+  .hero { padding-top: 28px; }
+  .hero-tag {
+    display: inline-block; padding: 3px 11px 3px 12px; border-radius: 8px;
+    background: #1E2028; color: #FFFFFF; border: 1.2px solid #1E2028;
+    font-size: calc(11px * var(--fs)); font-weight: 800; letter-spacing: .09em; line-height: 1.45;
+    transform: rotate(-3deg); box-shadow: 1.5px 1.5px 0 rgba(30, 32, 40, .22);
+  }
+  .hero-title {
+    margin-top: 20px; font-size: calc(44px * var(--fs)); font-weight: 800;
+    line-height: 1.08; letter-spacing: -0.045em; color: var(--ink);
+  }
+  .hero-title .hl {
+    display: inline-block; padding: 0 9px 3px; border-radius: 14px;
+    background: var(--stk-yellow); border: 1.5px solid #1E2028;
+    box-shadow: 3px 3px 0 #1E2028; transform: rotate(-2deg);
+  }
+  .hero-sub {
+    margin-top: 18px; font-size: calc(18px * var(--fs)); font-weight: 800;
+    line-height: 1.4; letter-spacing: -0.02em; color: var(--ink);
+  }
+  .hero-sub .mark { background: linear-gradient(transparent 60%, var(--stk-mint) 60%); padding: 0 2px; }
+  .hero-sum {
+    position: relative; margin-top: 22px; padding: 20px 18px 18px;
+    background: #FFFFFF; border: 1.5px solid #1E2028; border-radius: 18px;
+    box-shadow: var(--pop-lg);
+  }
+  .hero-sum-badge {
+    position: absolute; right: 14px; top: -12px; display: inline-block;
+    padding: 2px 10px; border-radius: 8px; background: var(--stk-mint); color: #1E2028;
+    border: 1.2px solid #1E2028; font-size: calc(11px * var(--fs)); font-weight: 800;
+    letter-spacing: -0.01em; line-height: 1.45; transform: rotate(3deg);
+    box-shadow: 1.5px 1.5px 0 rgba(30, 32, 40, .92);
+  }
+  .hero-sum p { font-size: calc(15px * var(--fs)); line-height: 1.62; color: var(--sub); font-weight: 600; }
+  .hero-sum p + p { margin-top: 6px; color: var(--ink); font-weight: 800; }
+  .hero-stickers { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  .hero-stickers span {
+    display: inline-block; padding: 5px 12px; border-radius: 999px;
+    border: 1.5px solid #1E2028; font-size: calc(12.5px * var(--fs)); font-weight: 800;
+    line-height: 1.3; box-shadow: 1.5px 1.5px 0 rgba(30, 32, 40, .92);
+  }
+  .hero-stickers .s1 { background: var(--stk-yellow); transform: rotate(-2deg); }
+  .hero-stickers .s2 { background: var(--stk-lav); transform: rotate(1.5deg); }
+  .hero-stickers .s3 { background: var(--stk-mint); transform: rotate(-1deg); }
+
+  /* ── Section 2 · Philosophy ─────────────────────────────────────── */
+  .phil-card {
+    position: relative; margin-top: 16px; padding: 20px 18px 20px;
+    background: #FFFFFF; border: 1.5px solid #1E2028; border-radius: 18px;
+    box-shadow: var(--pop-lg);
+  }
+  .phil-card .phil-tag {
+    display: inline-block; padding: 3px 12px; border-radius: 999px;
+    border: 1.2px solid #1E2028; color: #1E2028;
+    font-size: calc(12.5px * var(--fs)); font-weight: 800; letter-spacing: -0.01em; line-height: 1.4;
+    transform: rotate(-2deg); box-shadow: 1.5px 1.5px 0 rgba(30, 32, 40, .92);
+  }
+  .phil-card.c1 .phil-tag { background: var(--stk-yellow); }
+  .phil-card.c2 .phil-tag { background: var(--stk-mint); }
+  .phil-card.c3 .phil-tag { background: var(--stk-lav); }
+  .phil-card.c1 { border-top-left-radius: 6px; }
+  .phil-card.c2 { border-top-right-radius: 6px; }
+  .phil-card.c3 { border-top-left-radius: 6px; }
+  .phil-body { margin-top: 14px; }
+  .phil-p { font-size: calc(15.5px * var(--fs)); line-height: 1.78; color: var(--ink); font-weight: 500; }
+  .phil-p + .phil-p { margin-top: 18px; }
+  .phil-p strong {
+    font-weight: 800; color: #1E2028;
+    background: linear-gradient(transparent 64%, var(--stk-yellow) 64%); padding: 0 2px;
+  }
+  .phil-card.c3 .phil-p:last-child { font-weight: 800; letter-spacing: -0.025em; }
+
+  /* ── Section 3 · Brand Identity ─────────────────────────────────── */
+  .id-card {
+    margin-top: 16px; padding: 20px 18px; display: flex; flex-direction: column; gap: 16px;
+    background: #FFFFFF; border: 1.5px solid #1E2028; border-radius: 18px;
+    box-shadow: var(--pop-lg);
+  }
+  .id-symbol {
+    flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    width: 128px; height: 128px; margin: 0 auto; padding: 12px 8px;
+    background: var(--stk-mint); border: 1.5px solid #1E2028; border-radius: 30px;
+    box-shadow: 3px 3px 0 #1E2028; transform: rotate(-2deg);
+  }
+  .id-symbol svg { width: 56px; height: 56px; color: #1E2028; }
+  .id-symbol span {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; background: #FFFFFF;
+    border: 1.2px solid #1E2028; font-size: calc(10.5px * var(--fs)); font-weight: 800; line-height: 1.4;
+    white-space: nowrap;
+  }
+  .id-name { font-size: calc(22px * var(--fs)); font-weight: 800; letter-spacing: -0.035em; line-height: 1.3; }
+  .id-name small { display: inline-block; margin-left: 4px; font-size: calc(12.5px * var(--fs)); font-weight: 800; color: var(--sub); letter-spacing: 0; }
+  .id-desc { margin-top: 8px; font-size: calc(15px * var(--fs)); line-height: 1.68; color: var(--ink); font-weight: 500; }
+  .id-desc b { font-weight: 800; }
+  .id-note {
+    margin-top: 12px; padding: 11px 12px; border-radius: 13px; background: var(--surface);
+    border: 1.2px dashed #1E2028; color: var(--sub); font-size: calc(12.5px * var(--fs)); line-height: 1.55; font-weight: 600;
+  }
+  .id-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .id-mini {
+    padding: 14px 14px 13px; border: 1.5px solid #1E2028; border-radius: 16px;
+    box-shadow: var(--pop); min-height: 96px;
+  }
+  .id-mini.mint { background: var(--stk-mint); transform: rotate(-1deg); }
+  .id-mini.lav { background: var(--stk-lav); transform: rotate(1deg); }
+  .id-mini b { display: block; font-size: calc(20px * var(--fs)); font-weight: 800; letter-spacing: -0.035em; line-height: 1.2; }
+  .id-mini span { display: block; margin-top: 5px; font-size: calc(12.5px * var(--fs)); font-weight: 700; line-height: 1.45; color: #2A2C36; }
+
+  /* ── Section 4 · Vision ─────────────────────────────────────────── */
+  .vision-lines { margin-top: 16px; }
+  .vision-lines p {
+    font-size: calc(27px * var(--fs)); font-weight: 800; line-height: 1.24; letter-spacing: -0.04em;
+    color: var(--ink);
+  }
+  .vision-lines p + p { margin-top: 2px; }
+  .vision-lines .hl-line { display: inline-block; margin-top: 8px; padding: 0 6px; background: var(--stk-yellow); border-radius: 8px; }
+  .flow { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .flow-card {
+    padding: 16px 16px 15px; border: 1.5px solid #1E2028; border-radius: 18px;
+    box-shadow: var(--pop-lg); color: #1E2028;
+  }
+  .flow-card.fc1 { background: var(--stk-yellow); }
+  .flow-card.fc2 { background: var(--stk-mint); }
+  .flow-card.fc3 { background: var(--stk-lav); }
+  .flow-k {
+    display: inline-block; padding: 2px 9px; border-radius: 999px; border: 1.2px solid #1E2028;
+    background: #FFFFFF; color: #1E2028; font-size: calc(11.5px * var(--fs)); font-weight: 800; line-height: 1.5;
+  }
+  .flow-card h3 {
+    margin-top: 8px; font-size: calc(18px * var(--fs)); font-weight: 800;
+    letter-spacing: -0.03em; line-height: 1.3;
+  }
+  .flow-card p { margin-top: 6px; font-size: calc(14px * var(--fs)); line-height: 1.58; font-weight: 600; color: #22242E; }
+  .flow-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .flow-chips span {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; background: #FFFFFF;
+    border: 1.2px solid #1E2028; font-size: calc(11.5px * var(--fs)); font-weight: 800; line-height: 1.45;
+  }
+  .flow-arrow {
+    align-self: center; width: 34px; height: 34px; display: grid; place-items: center;
+    border-radius: 50%; border: 1.5px solid #1E2028; background: #FFFFFF; box-shadow: var(--pop);
+    font-size: 16px; font-weight: 800; line-height: 1; color: #1E2028;
+  }
+
+  /* ── CTA · footer ───────────────────────────────────────────────── */
+  .cta { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 54px; padding: 0 20px; border-radius: 999px;
+    border: 1.5px solid #1E2028; text-decoration: none;
+    font-size: calc(16px * var(--fs)); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25;
+    box-shadow: var(--pop-lg); transition: transform .08s ease-out, box-shadow .08s ease-out;
+  }
+  .btn:active { transform: translate(1.5px, 1.5px); box-shadow: 1px 1px 0 rgba(30, 32, 40, .92); }
+  .btn.primary { background: var(--cobalt); color: #FFFFFF; }
+  .btn.ghost { background: #FFFFFF; color: var(--ink); }
+  .cta-note { margin-top: 12px; text-align: center; font-size: calc(12.5px * var(--fs)); color: var(--sub); font-weight: 600; line-height: 1.55; }
+  .foot {
+    margin-top: 40px; padding-top: 16px; border-top: 1.5px solid #1E2028;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: calc(12.5px * var(--fs)); font-weight: 700; color: var(--sub);
+  }
+  .foot a { font-weight: 800; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+  @media (min-width: 700px) {
+    .hero { padding-top: 44px; }
+    .hero-title { font-size: calc(58px * var(--fs)); }
+    .hero-sub { font-size: calc(21px * var(--fs)); }
+    .id-card { flex-direction: row; align-items: center; gap: 24px; padding: 24px; }
+    .id-symbol { margin: 0; width: 148px; height: 148px; }
+    .id-symbol svg { width: 66px; height: 66px; }
+    .flow { display: grid; grid-template-columns: repeat(3, 1fr); align-items: stretch; gap: 12px; }
+    .flow-arrow { display: none; }
+    .flow-card { height: 100%; }
+    .cta { flex-direction: row; }
+    .cta .btn { flex: 1 1 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="top-back" id="backHome" href="/">← Home</a>
+    <a class="top-brand" href="/" aria-label="Bebe Relay home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8m0 0c0-4.4-3.2-6.6-7.5-6.6 0 4.4 3.1 6.6 7.5 6.6zm0 0c0-4.4 3.2-6.6 7.5-6.6 0 4.4-3.1 6.6-7.5 6.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-name">Bebe Relay</span>
+      <span class="brand-beta">BETA</span>
+    </a>
+    <a class="lang-switch" id="langSwitch" href="/story" lang="ko" hreflang="ko" aria-label="한국어 스토리">KR</a>
+  </div>
+</header>
+
+<main class="wrap" id="storyMain">
+
+  <!-- ══ Section 1 · Hero ══════════════════════════════════════════ -->
+  <section class="story-sec hero" id="secHero" data-story-section="hero" aria-labelledby="heroTitle">
+    <span class="hero-tag">BRAND STORY</span>
+    <h1 class="hero-title" id="heroTitle">Waste Nothing.<br><span class="hl">Pass It On.</span></h1>
+    <p class="hero-sub"><span class="mark">It all began with one article I once read.</span></p>
+    <div class="hero-sum" id="heroSummary">
+      <span class="hero-sum-badge" aria-hidden="true">Why we began</span>
+      <p>With love for our children, a slow shift to leave a little less waste in the world.</p>
+      <p>And a chain that keeps precious things from being thrown away — carrying them on to the next child.</p>
+    </div>
+    <div class="hero-stickers" aria-hidden="true">
+      <span class="s1">Worn once more</span>
+      <span class="s2">To the next child</span>
+      <span class="s3">One less layer of waste</span>
+    </div>
+  </section>
+
+  <!-- ══ Section 2 · Philosophy — the 10 paragraphs in 3 cards ══════ -->
+  <section class="story-sec" id="secPhilosophy" data-story-section="philosophy" aria-labelledby="philTitle">
+    <div class="sec-top"><span class="sec-kicker">PHILOSOPHY</span></div>
+    <h2 class="sec-title" id="philTitle">Why We Began</h2>
+    <div class="rule" aria-hidden="true"></div>
+
+    <article class="phil-card c1" id="philStart">
+      <span class="phil-tag">The beginning</span>
+      <div class="phil-body">
+        <p class="phil-p">I once read an article that said something like this:<br>the greatest environmental burden a person leaves over a lifetime isn’t flying or using disposable products — it’s ‘having a child.’</p>
+        <p class="phil-p">I didn’t want to take those words as blame aimed at anyone.<br>Instead, another thought came to me.<br>If that’s true, then for the world our children will grow up in,<br>shouldn’t we try to change — even a little — the way waste piles up and wears the world down because of our children?</p>
+      </div>
+    </article>
+
+    <article class="phil-card c2" id="philQuestion">
+      <span class="phil-tag">An honest question</span>
+      <div class="phil-body">
+        <p class="phil-p">I met my precious child at forty-six,<br>after three long years of infertility.<br>Even for me — someone who studied environmental and green design and has run an environmental social venture myself —<br>raising a child was a completely different question.</p>
+        <p class="phil-p">I used to say it with confidence, too.<br>“When I have a child, I’ll use cloth diapers and raise them while caring for the planet.”<br>But once I was actually in it, I learned how hard that really is.<br>I sincerely admire the people who keep walking that path.<br>Honestly, though? I couldn’t quite go that far myself.</p>
+        <p class="phil-p">So I asked myself.<br>Instead of giving everything up perfectly, <strong>what can I actually do, right now</strong>?</p>
+      </div>
+    </article>
+
+    <article class="phil-card c3" id="philAnswer">
+      <span class="phil-tag">The answer we found</span>
+      <div class="phil-body">
+        <p class="phil-p">These days, many families have fewer children, or meet their little one later in life and can’t easily give them brothers and sisters.<br>It always pained me to see the things we welcomed so lovingly and gave so generously<br>outgrown in what felt like no time, left with nowhere to go, and thrown away.<br>I wanted a place that isn’t just a secondhand bargain,<br>but one where care itself passes on to the next child and the next family.</p>
+        <p class="phil-p">Running a company myself taught me one more thing.<br>It matters that consumers use things longer and share them,<br>but the truth is that in the process of developing and making products,<br>far more good things are thrown away without ever reaching a home.</p>
+        <p class="phil-p">Samples left over after a photo shoot, small label mistakes, prototypes that never crossed the launch line.<br>If, instead of being discarded,<br>those things could first reach real children of the right age, be used, and tell their honest stories —<br>they become a test market for companies to make better products,<br>and a burden-free sharing and connection for families.</p>
+        <p class="phil-p">It isn’t perfect,<br>but it is a movement that, out of love for our children, leaves a little less waste in the world, step by step.<br>And a chain that keeps precious things from being thrown away, carrying them on to the next child.</p>
+        <p class="phil-p">With that heart, we begin Bebe Relay.</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- ══ Section 3 · Brand Identity — name meaning + symbol preview ═ -->
+  <section class="story-sec" id="secIdentity" data-story-section="identity" aria-labelledby="idTitle">
+    <div class="sec-top"><span class="sec-kicker lav">BRAND IDENTITY</span></div>
+    <h2 class="sec-title" id="idTitle">What Our Name Means</h2>
+    <div class="rule" aria-hidden="true"></div>
+
+    <div class="id-card">
+      <div class="id-symbol" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8m0 0c0-4.4-3.2-6.6-7.5-6.6 0 4.4 3.1 6.6 7.5 6.6zm0 0c0-4.4 3.2-6.6 7.5-6.6 0 4.4-3.1 6.6-7.5 6.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Final logo coming soon</span>
+      </div>
+      <div>
+        <p class="id-name">Bebe Relay <small>베베 릴레이</small></p>
+        <p class="id-desc"><b>“Bebe”</b> is a tiny newborn. <b>“Relay”</b> is a race where the baton is handed from one runner to the next. Here, it means the clothes, gear, and care of a family who came before reaching the next child’s hands. Bebe Relay connects children and families in the same season of growth by months of age.</p>
+        <p class="id-note">The symbol above is a temporary preview — the little sprout from our header, enlarged. Once the final logo is chosen, this is where the official symbol and its meaning will live.</p>
+      </div>
+    </div>
+
+    <div class="id-grid">
+      <div class="id-mini mint"><b>Bebe</b><span>A baby — a small, brand-new person.</span></div>
+      <div class="id-mini lav"><b>Relay</b><span>Passing the baton on, to the next child.</span></div>
+    </div>
+  </section>
+
+  <!-- ══ Section 4 · Vision — 3-line picture + 3 flow cards + CTA ═══ -->
+  <section class="story-sec" id="secVision" data-story-section="vision" aria-labelledby="visionTitle">
+    <div class="sec-top"><span class="sec-kicker yel">VISION</span></div>
+    <h2 class="sec-title" id="visionTitle">The Flow We’re Building</h2>
+    <div class="rule" aria-hidden="true"></div>
+
+    <div class="vision-lines" id="visionLines">
+      <p>Worn once more,</p>
+      <p>passed on again,</p>
+      <p class="hl-line">one less layer of waste.</p>
+    </div>
+
+    <div class="flow" id="flowCards">
+      <article class="flow-card fc1" id="flowEntry">
+        <span class="flow-k">Entry</span>
+        <h3>Entry · Easy Give</h3>
+        <p>A goods-only sharing with no donation receipt, for the baby things that are too much trouble to list on Karrot one by one. No collection or inspection — we simply connect direct shipping or a meet-up.</p>
+        <div class="flow-chips"><span>No donation receipt</span><span>Not a cash fundraiser</span><span>Direct shipping or meet-up</span></div>
+      </article>
+
+      <div class="flow-arrow" aria-hidden="true">↓</div>
+
+      <article class="flow-card fc2" id="flowTrack1">
+        <span class="flow-k">Track 1</span>
+        <h3>Track 1 · B-grade &amp; Photo-Shoot Samples</h3>
+        <p>A second life for photo-shoot samples, label misprints, and carried-over stock — less waste, stock kept in circulation.</p>
+        <div class="flow-chips"><span>KC-certified only</span><span>Labels may be cut</span><span>No-resale agreement</span></div>
+      </article>
+
+      <div class="flow-arrow" aria-hidden="true">↓</div>
+
+      <article class="flow-card fc3" id="flowTrack2">
+        <span class="flow-k">Track 2</span>
+        <h3>Track 2 · Pre-Launch Testbed</h3>
+        <p>Real babies of the right age try new products before launch and leave honest reviews on fit, material, how they hold up after washing, and whether they’d buy again.</p>
+        <div class="flow-chips"><span>Real age range</span><span>Honest reviews</span><span>Pre-launch testing</span></div>
+      </article>
+    </div>
+
+    <div class="cta" id="storyCta">
+      <a class="btn primary" id="ctaStart" href="/">Start with Bebe Relay</a>
+      <a class="btn ghost" id="ctaBrand" href="/">Brand &amp; Sponsorship Inquiries</a>
+    </div>
+    <p class="cta-note">Joining is free for families. Brand and sponsorship inquiries continue from the Bebe Relay home page.</p>
+  </section>
+
+  <footer class="foot">
+    <span>Bebe Relay · BETA</span>
+    <a href="/">Back to home →</a>
+  </footer>
+</main>
+</body>
+</html>

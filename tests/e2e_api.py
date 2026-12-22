@@ -9,7 +9,9 @@
 """
 import io
 import os
+import re
 import shutil
+from html.parser import HTMLParser
 import socket
 import sqlite3
 import subprocess
@@ -76,6 +78,91 @@ BRAND_STORY_BODY = """예전에 이런 기사를 본 적이 있습니다.
 
 그 마음을 담아, 베베 릴레이를 시작합니다."""
 FORBIDDEN_WORDS = ["친환경", "파주", "헤이리", "탄현", "리와인드", "그리너오브젝트"]
+
+# 전용 영문 브랜드 스토리 (/story/en) — 확정 10문단을 자연스러운 영문으로 옮긴 본문 (글자 단위 비교용)
+EN_STORY_BODY = """I once read an article that said something like this:
+the greatest environmental burden a person leaves over a lifetime isn’t flying or using disposable products — it’s ‘having a child.’
+
+I didn’t want to take those words as blame aimed at anyone.
+Instead, another thought came to me.
+If that’s true, then for the world our children will grow up in,
+shouldn’t we try to change — even a little — the way waste piles up and wears the world down because of our children?
+
+I met my precious child at forty-six,
+after three long years of infertility.
+Even for me — someone who studied environmental and green design and has run an environmental social venture myself —
+raising a child was a completely different question.
+
+I used to say it with confidence, too.
+“When I have a child, I’ll use cloth diapers and raise them while caring for the planet.”
+But once I was actually in it, I learned how hard that really is.
+I sincerely admire the people who keep walking that path.
+Honestly, though? I couldn’t quite go that far myself.
+
+So I asked myself.
+Instead of giving everything up perfectly, **what can I actually do, right now**?
+
+These days, many families have fewer children, or meet their little one later in life and can’t easily give them brothers and sisters.
+It always pained me to see the things we welcomed so lovingly and gave so generously
+outgrown in what felt like no time, left with nowhere to go, and thrown away.
+I wanted a place that isn’t just a secondhand bargain,
+but one where care itself passes on to the next child and the next family.
+
+Running a company myself taught me one more thing.
+It matters that consumers use things longer and share them,
+but the truth is that in the process of developing and making products,
+far more good things are thrown away without ever reaching a home.
+
+Samples left over after a photo shoot, small label mistakes, prototypes that never crossed the launch line.
+If, instead of being discarded,
+those things could first reach real children of the right age, be used, and tell their honest stories —
+they become a test market for companies to make better products,
+and a burden-free sharing and connection for families.
+
+It isn’t perfect,
+but it is a movement that, out of love for our children, leaves a little less waste in the world, step by step.
+And a chain that keeps precious things from being thrown away, carrying them on to the next child.
+
+With that heart, we begin Bebe Relay."""
+EN_FORBIDDEN_WORDS = ["eco-friendly", "greenwashing", "Paju", "Heyri", "Tanhyeon", "Rewind", "Greener Object"]
+
+
+class PhilTextParser(HTMLParser):
+    """스토리 HTML 에서 <p class="phil-p"> 문단의 텍스트만 순서대로 뽑는다. <br>은 줄바꿈으로 본다."""
+
+    def __init__(self):
+        super().__init__()
+        self.in_p = False
+        self.buf = []
+        self.paras = []
+
+    def handle_starttag(self, tag, attrs):
+        d = dict(attrs)
+        if tag == "p" and "phil-p" in (d.get("class") or "").split():
+            self.in_p = True
+            self.buf = []
+        elif tag == "br" and self.in_p:
+            self.buf.append("\n")
+
+    def handle_endtag(self, tag):
+        if tag == "p" and self.in_p:
+            self.paras.append("".join(self.buf))
+            self.in_p = False
+
+    def handle_data(self, data):
+        if self.in_p:
+            self.buf.append(data)
+
+
+def phil_paragraphs(html_text):
+    p = PhilTextParser()
+    p.feed(html_text)
+    return p.paras
+
+
+def squash_ws(s):
+    return re.sub(r"\s+", "", s)
+
 
 passed = 0
 
@@ -911,26 +998,95 @@ def main():
               and "신제품 출시 전 테스트베드" in brs.get(B + "/brand?key=test-brand-key").text,
               "브랜드 페이지 HTML: 2트랙 안내 반영")
 
-        print("─ 10-11. 브랜드 스토리 — 확정 전문 · 요약 카드 · 금지어 0건")
+        print("─ 10-11. 브랜드 스토리 — /story · /story/en 전용 페이지 · 확정 전문 · 금지어 0건")
         home = requests.get(B + "/").text
-        check("브랜드 스토리" in home and BRAND_STORY_SUB in home, "브랜드 스토리 제목·부제가 홈페이지에 있음")
-        check(BRAND_STORY_BODY in home, "확정 브랜드 스토리 전문이 글자 그대로 응답에 있음 (10문단 · %d자)" % len(BRAND_STORY_BODY))
-        check(home.count(BRAND_STORY_BODY) == 1, "브랜드 스토리 전문은 한 벌만 싣는다 (축약·변형·중복 없음)")
-        check(len(BRAND_STORY_BODY.split("\n\n")) == 10, "확정 전문 10문단 (문단 개행 보존)")
-        check("**지금의 내가 실제로 할 수 있는 일**" in home and "storyInline" in home,
-              "강조 문구 **지금의 내가 실제로 할 수 있는 일** — 확정 표기 그대로 (굵게 변환은 브라우저 테스트에서 확인)")
+        check("브랜드 스토리" in home and BRAND_STORY_SUB in home, "홈페이지에 브랜드 스토리 요약 카드 제목·부제")
+        check(BRAND_STORY_BODY not in home, "확정 전문은 홈이 아닌 전용 /story 페이지에만 싣는다")
         check(all(line in home for line in BRAND_STORY_PEEK), "요약 카드 핵심 2줄 — 확정 문구 그대로")
         check(all(line.replace(" ", "") in BRAND_STORY_BODY.replace("\n", "").replace(" ", "") for line in BRAND_STORY_PEEK),
               "요약 카드 핵심 2줄은 확정 전문에서 그대로 가져온 문장")
-        check('data-act="story-open"' in home and "function sheetStory()" in home and "function storyCardHtml()" in home,
-              "브랜드 스토리 열기 동작·전문 시트·요약 카드 렌더러 존재")
-        check("return heroHtml + pivotHtml + storyCardHtml() +" in home, "홈: 요약 카드를 #pivotSec 바로 아래·탐색 피드(#feedSec) 위에 배치")
-        check("'</ul></div>' +\n      storyCardHtml() +" in home, "랜딩(viewLogin): 같은 요약 카드로 전문을 열 수 있음")
+        check('id="storyOpenBtn" data-act="story-open" href="/story"' in home,
+              "홈·랜딩 요약 카드 '전체 이야기 읽기' → /story 링크")
+        check("function storyCardHtml()" in home and "return heroHtml + pivotHtml + storyCardHtml() +" in home,
+              "홈: 요약 카드를 #pivotSec 바로 아래·탐색 피드(#feedSec) 위에 배치")
+        check("'</ul></div>' +\n      storyCardHtml() +" in home, "랜딩(viewLogin): 같은 요약 카드가 /story 로 이어짐")
+        check('<a class="set-guide-row" data-act="story-open" href="/story">' in home, "설정 › 안내: 브랜드 스토리 행 → /story")
+        check("function sheetStory()" not in home and 'id="storyFull"' not in home, "기존 스토리 바텀시트 제거 — 전용 /story 페이지로 통일")
+
+        st = requests.get(B + "/story")
+        check(st.status_code == 200 and st.headers.get("Content-Type", "").startswith("text/html"), "/story → 200 HTML (로그인 없이 열람)")
+        sh = st.text
+        for sec_id, label in (("secHero", "히어로"), ("secPhilosophy", "Philosophy"), ("secIdentity", "Brand Identity"), ("secVision", "Vision")):
+            check(('id="%s"' % sec_id) in sh, "/story 4단 섹션 존재 — %s (#%s)" % (label, sec_id))
+        check('id="heroTitle"' in sh and "버릴 것 없는" in sh and "예전에 본 기사 하나에서 시작했습니다." in sh,
+              "/story 히어로: 슬로건 '버릴 것 없는 육아' · 부제")
+        check("CANDIDATE" not in sh and "가칭" not in sh and "최종 슬로건" not in sh, "/story 히어로: 내부 메모(가칭·후보·최종 슬로건 확정 전) 없음")
+        check("아이를 사랑하는 마음으로" in sh and "다음 아이에게 닿는 이어짐" in sh, "/story 히어로: 2줄 요약")
+        paras = phil_paragraphs(sh)
+        check(len(paras) == 10, "/story Philosophy: <p> 문단 10개 그대로")
+        check(squash_ws("\n\n".join(paras)) == squash_ws(BRAND_STORY_BODY.replace("**", "")),
+              "/story Philosophy: 확정 전문 10문단 글자 단위 일치 (%d자)" % len(BRAND_STORY_BODY))
+        check("<strong>지금의 내가 실제로 할 수 있는 일</strong>" in sh and "**" not in sh,
+              "/story: **지금의 내가 실제로 할 수 있는 일** → <strong> 굵게 (별표 없음)")
+        check(sh.count("<strong>") == 1, "/story: 굵게 표시는 한 곳만")
+        for tag in ("시작", "현실의 질문", "우리가 찾은 답"):
+            check((">" + tag + "<") in sh, "/story Philosophy 카드 소제목 — %s" % tag)
+        check('id="philStart"' in sh and 'id="philQuestion"' in sh and 'id="philAnswer"' in sh,
+              "/story Philosophy 3카드 (시작 · 현실의 질문 · 우리가 찾은 답)")
+        check("이름에 담은 뜻" in sh and "베베 릴레이" in sh and "로고 최종안 준비 중" in sh and "<svg" in sh,
+              "/story Brand Identity: 이름의 의미 + 인라인 SVG 심볼 프리뷰 + 로고 최종안 준비 중")
+        for flow in ("입구 · 간편 기부", "트랙 1 · B급·촬영 샘플 나눔", "트랙 2 · 신제품 테스트베드"):
+            check(flow in sh, "/story Vision 플로우 카드 — %s" % flow)
+        check('id="ctaStart" href="/"' in sh and 'id="ctaBrand" href="/"' in sh
+              and "베베 릴레이 시작하기" in sh and "브랜드·협찬 문의" in sh, "/story CTA 2개: 시작하기 · 브랜드·협찬 문의 → /")
+        check('id="langSwitch" href="/story/en"' in sh and 'id="backHome" href="/"' in sh
+              and "← 홈으로" in sh and 'class="top-brand" href="/"' in sh,
+              "/story 헤더: ← 홈으로 · 로고(/ 링크) · EN 전환 버튼(/story/en)")
+        check(all(t in sh for t in ("#FAF7EE", "#1E2028", "#3B57D9", "#9BE0D3", "#C3BCF7", "#F5E453", "Pretendard Variable")),
+              "/story: 팝 스티커 디자인 가이드 토큰 유지 (크림·차콜·코발트·스티커·Pretendard)")
+        check("Playfair" not in sh and "Georgia" not in sh and "serif" not in sh.lower().replace("sans-serif", ""),
+              "/story: 다크·세리프 신규 도입 없음")
+        bad = [w for w in FORBIDDEN_WORDS if w in sh]
+        check(not bad, "/story: 금지어 0건 (%s)" % ", ".join(FORBIDDEN_WORDS))
+
+        en = requests.get(B + "/story/en")
+        check(en.status_code == 200 and en.headers.get("Content-Type", "").startswith("text/html"),
+              "/story/en → 200 HTML (로그인 없이 열람)")
+        eh = en.text
+        for sec_id in ("secHero", "secPhilosophy", "secIdentity", "secVision"):
+            check(('id="%s"' % sec_id) in eh, "/story/en 4단 섹션 존재 (#%s)" % sec_id)
+        check('lang="en"' in eh and "Waste Nothing." in eh and "Pass It On." in eh,
+              "/story/en 히어로: 슬로건 'Waste Nothing. Pass It On.'")
+        eparas = phil_paragraphs(eh)
+        check(len(eparas) == 10, "/story/en Philosophy: 문단 10개 그대로")
+        check(squash_ws("\n\n".join(eparas)) == squash_ws(EN_STORY_BODY.replace("**", "")),
+              "/story/en Philosophy: 확정 10문단 영문 글자 단위 일치 (%d자)" % len(EN_STORY_BODY))
+        check("<strong>what can I actually do, right now</strong>" in eh and eh.count("<strong>") == 1,
+              "/story/en: 강조 문구 굵게 (한 곳)")
+        for kw in ("forty-six", "three long years", "cloth diapers", "test market", "pre-launch".title()):
+            check(kw.lower() in eh.lower(), "/story/en 핵심 서사 포함 — %s" % kw)
+        for flow in ("Entry · Easy Give", "Track 1 · B-grade &amp; Photo-Shoot Samples", "Track 2 · Pre-Launch Testbed"):
+            check(flow in eh, "/story/en Vision 플로우 카드 — %s" % flow)
+        check('id="ctaStart" href="/"' in eh and 'id="ctaBrand" href="/"' in eh
+              and "Start with Bebe Relay" in eh and "Brand &amp; Sponsorship Inquiries" in eh, "/story/en CTA 2개")
+        check('id="langSwitch" href="/story"' in eh and 'id="backHome" href="/"' in eh and "← Home" in eh
+              and 'class="top-brand" href="/"' in eh, "/story/en 헤더: ← Home · 로고(/ 링크) · KR 전환 버튼(/story)")
+        check(all(t in eh for t in ("#FAF7EE", "#1E2028", "#3B57D9", "#9BE0D3", "#C3BCF7", "#F5E453", "Pretendard Variable")),
+              "/story/en: 팝 스티커 디자인 가이드 토큰 유지")
+        bad = [w for w in FORBIDDEN_WORDS if w in eh]
+        check(not bad, "/story/en: 한국어 금지어 0건")
+        bad = [w for w in EN_FORBIDDEN_WORDS if w.lower() in eh.lower()]
+        check(not bad, "/story/en: 영문 금지어 0건 (%s)" % ", ".join(EN_FORBIDDEN_WORDS))
+        check("eco-friendly" not in eh.lower() and "greenwash" not in eh.lower(),
+              "/story/en: 과장 환경 표현(eco-friendly·greenwashing) 없음")
+
         brand_html = requests.get(B + "/brand?key=test-brand-key").text
-        for label, html in (("홈페이지", home), ("브랜드 포털", brand_html)):
+        for label, html in (("홈페이지", home), ("스토리 페이지", sh), ("영문 스토리", eh), ("브랜드 포털", brand_html)):
             bad = [w for w in FORBIDDEN_WORDS if w in html]
             check(not bad, "%s: 금지어 0건 (%s)" % (label, ", ".join(FORBIDDEN_WORDS)))
-        check("베베 릴레이 브랜드 스토리 읽기" in brand_html and "/#story" in brand_html, "브랜드 포털 하단: 브랜드 스토리 링크")
+        check("베베 릴레이 브랜드 스토리 읽기" in brand_html and 'href="/story"' in brand_html,
+              "브랜드 포털 하단: 브랜드 스토리 링크 → /story")
+        check('href="/story/en"' in brand_html, "브랜드 포털 하단: English story 링크 → /story/en")
 
         print("─ 11. 예시 데이터 끄기 (RELAY_SEED_EXAMPLES=0)")
         srv2_dir = os.path.join(tmp, "data2")

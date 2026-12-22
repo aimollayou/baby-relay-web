@@ -22,7 +22,7 @@ import requests
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from e2e_api import Server, tiny_jpeg  # noqa: E402
+from e2e_api import Server, tiny_jpeg, EN_STORY_BODY, EN_FORBIDDEN_WORDS  # noqa: E402
 
 from playwright.sync_api import sync_playwright  # noqa: E402
 
@@ -127,30 +127,91 @@ def main():
             page.wait_for_selector(".su-hero")
             check("같은 달에 태어난 아기끼리" in page.inner_text("body"), "로그인 화면 표시")
             check(page.is_visible("text=로컬 테스트로 시작하기"), "로컬 테스트 버튼 표시")
-            # 1-2. 랜딩(viewLogin) 브랜드 스토리 요약 카드 → 전문 시트
+            # 1-2. 랜딩(viewLogin) 브랜드 스토리 요약 카드 → /story 전용 페이지
             page.wait_for_selector("#storySec")
             land_story = page.inner_text("#storySec")
             check("브랜드 스토리" in land_story and BRAND_STORY_SUB in land_story and "전체 이야기 읽기" in land_story,
                   "랜딩: 브랜드 스토리 요약 카드 (제목 · 부제 · 전체 이야기 읽기 버튼)")
             check(all(line in land_story for line in BRAND_STORY_PEEK), "랜딩: 요약 카드 핵심 2줄")
+            check(page.locator("#storyOpenBtn").get_attribute("href") == "/story", "랜딩: 전체 이야기 읽기 → /story 링크")
             page.click("#storyOpenBtn")
-            page.wait_for_selector("#storyFull")
-            check(page.inner_text("#sheetTitle") == "브랜드 스토리" and BRAND_STORY_SUB in page.inner_text("#sheet"),
-                  "랜딩: 시트 제목 '브랜드 스토리' · 부제")
-            check(squash(page.inner_text("#storyFull")) == squash(BRAND_STORY_BODY.replace("**", "")),
-                  "랜딩: 전문이 확정 문구와 글자까지 같음 (%d자)" % len(BRAND_STORY_BODY))
-            check(page.locator("#storyFull p").count() == 10, "랜딩: 전문 10문단 그대로")
-            check(page.locator("#storyFull strong").count() == 1 and page.inner_text("#storyFull strong") == "지금의 내가 실제로 할 수 있는 일",
-                  "랜딩: **지금의 내가 실제로 할 수 있는 일** → 굵게 표시 (문구 그대로)")
-            check(page.evaluate("() => document.getElementById('sheet').scrollTop") == 0, "랜딩: 시트를 열면 맨 위(제목)부터 보임")
-            check("마흔여섯" in page.inner_text("#storyFull") and "3년이라는 긴 난임 기간" in page.inner_text("#storyFull")
-                  and "천기저귀" in page.inner_text("#storyFull") and "완벽하진 않지만" in page.inner_text("#storyFull"),
-                  "랜딩: 추가된 개인 서사 문단(마흔여섯 · 3년 난임 · 천기저귀 · 완벽하진 않지만) 포함")
-            check(bad_words_in(page.content()) == [], "랜딩: 금지어 0건 ('친환경'·파주·헤이리·탄현·리와인드·그리너오브젝트)")
-            page.screenshot(path=os.path.join(SHOTS, "00-landing-story-open.png"))
-            page.click('#sheet [data-act="close-sheet"]')
-            page.wait_for_selector("#sheetWrap", state="hidden")
-            check(page.locator("#storySec").count() == 1, "랜딩: 시트 닫으면 카드로 복귀")
+            page.wait_for_url("**/story")
+            page.wait_for_selector("#secHero")
+            print("─ 1-3. /story 전용 브랜드 스토리 페이지 · 4단 구성 · EN 전환")
+            check(all(page.locator(s).count() == 1 for s in ("#secHero", "#secPhilosophy", "#secIdentity", "#secVision")),
+                  "/story: 4단 섹션 렌더링 (히어로 · Philosophy · Brand Identity · Vision)")
+            check(page.locator("#secHero h1").inner_text().replace("\n", " ").strip() == "버릴 것 없는 육아",
+                  "/story 히어로: 슬로건 '버릴 것 없는 육아'")
+            check(BRAND_STORY_SUB in page.inner_text("#secHero"), "/story 히어로: 부제")
+            check("아이를 사랑하는 마음으로" in page.inner_text("#secHero") and "다음 아이에게 닿는 이어짐" in page.inner_text("#secHero"),
+                  "/story 히어로: 2줄 요약")
+            phil = page.locator("#secPhilosophy")
+            check(phil.locator("p.phil-p").count() == 10, "/story Philosophy: 10문단 그대로")
+            phil_text = page.evaluate("() => Array.from(document.querySelectorAll('#secPhilosophy p.phil-p')).map(p => p.innerText).join('\\n\\n')")
+            check(squash(phil_text) == squash(BRAND_STORY_BODY.replace("**", "")),
+                  "/story Philosophy: 확정 전문 글자 단위 일치 (%d자)" % len(BRAND_STORY_BODY))
+            check(phil.locator("strong").count() == 1 and phil.locator("strong").inner_text() == "지금의 내가 실제로 할 수 있는 일",
+                  "/story: **지금의 내가 실제로 할 수 있는 일** → 굵게 (문구 그대로)")
+            for tag in ("시작", "현실의 질문", "우리가 찾은 답"):
+                check(tag in phil.inner_text(), "/story Philosophy 카드 소제목 — %s" % tag)
+            check("마흔여섯" in phil_text and "3년이라는 긴 난임 기간" in phil_text and "천기저귀" in phil_text and "완벽하진 않지만" in phil_text,
+                  "/story: 개인 서사 문단 포함 (마흔여섯 · 3년 난임 · 천기저귀 · 완벽하진 않지만)")
+            check("이름에 담은 뜻" in page.inner_text("#secIdentity") and "로고 최종안 준비 중" in page.inner_text("#secIdentity")
+                  and page.locator("#secIdentity svg").count() >= 1,
+                  "/story Brand Identity: 이름의 의미 + SVG 심볼 프리뷰 + 로고 최종안 준비 중")
+            vis = page.inner_text("#secVision")
+            check(all(t in vis for t in ("입구 · 간편 기부", "트랙 1 · B급·촬영 샘플 나눔", "트랙 2 · 신제품 테스트베드")),
+                  "/story Vision: 플로우 카드 3장 (입구 · 트랙 1 · 트랙 2)")
+            check(page.locator("#ctaStart").get_attribute("href") == "/" and page.locator("#ctaBrand").get_attribute("href") == "/"
+                  and "베베 릴레이 시작하기" in page.inner_text("#ctaStart") and "브랜드·협찬 문의" in page.inner_text("#ctaBrand"),
+                  "/story CTA 2개 → /")
+            check(page.locator("#backHome").get_attribute("href") == "/" and "홈으로" in page.inner_text("#backHome")
+                  and page.locator("header .top-brand").get_attribute("href") == "/",
+                  "/story 헤더: ← 홈으로 · 로고 클릭 → /")
+            check(page.locator("#langSwitch").inner_text().strip() == "EN" and page.locator("#langSwitch").get_attribute("href") == "/story/en",
+                  "/story 헤더: EN 전환 버튼 → /story/en")
+            check(page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth && document.body.scrollWidth <= window.innerWidth"),
+                  "/story: 390px 가로 스크롤 없음")
+            check(page.evaluate("() => getComputedStyle(document.body).backgroundColor === 'rgb(250, 247, 238)' && getComputedStyle(document.querySelector('.phil-card')).borderTopColor === 'rgb(30, 32, 40)'"),
+                  "/story: 팝 스티커 톤 (크림 캔버스 · 차콜 실선)")
+            check(bad_words_in(page.content()) == [], "/story: 금지어 0건 ('친환경'·파주·헤이리·탄현·리와인드·그리너오브젝트)")
+            page.set_viewport_size({"width": 390, "height": 1100})
+            page.wait_for_timeout(350)
+            page.screenshot(path=os.path.join(DOWNLOADS, "bebe-story-page-top.png"))
+            page.screenshot(path=os.path.join(DOWNLOADS, "bebe-story-page-full.png"), full_page=True)
+            # 1-4. EN 전환 → /story/en
+            page.click("#langSwitch")
+            page.wait_for_url("**/story/en")
+            page.wait_for_selector("#secHero")
+            check(all(page.locator(s).count() == 1 for s in ("#secHero", "#secPhilosophy", "#secIdentity", "#secVision")),
+                  "/story/en: 4단 섹션 렌더링")
+            check("Waste Nothing." in page.inner_text("#secHero") and "Pass It On." in page.inner_text("#secHero"),
+                  "/story/en 히어로: 'Waste Nothing. Pass It On.'")
+            en_phil = page.evaluate("() => Array.from(document.querySelectorAll('#secPhilosophy p.phil-p')).map(p => p.innerText).join('\\n\\n')")
+            check(page.locator("#secPhilosophy p.phil-p").count() == 10 and squash(en_phil) == squash(EN_STORY_BODY.replace("**", "")),
+                  "/story/en Philosophy: 확정 10문단 영문 글자 단위 일치")
+            check(page.locator("#secPhilosophy strong").count() == 1 and page.locator("#secPhilosophy strong").inner_text() == "what can I actually do, right now",
+                  "/story/en: 강조 문구 굵게")
+            check(page.locator("#langSwitch").inner_text().strip() == "KR" and page.locator("#langSwitch").get_attribute("href") == "/story",
+                  "/story/en 헤더: KR 전환 버튼 → /story")
+            check(page.locator("#backHome").get_attribute("href") == "/" and page.locator("header .top-brand").get_attribute("href") == "/",
+                  "/story/en 헤더: ← Home · 로고 클릭 → /")
+            check(bad_words_in(page.content()) == [], "/story/en: 한국어 금지어 0건")
+            en_html_lower = page.content().lower()
+            check(not any(w.lower() in en_html_lower for w in EN_FORBIDDEN_WORDS),
+                  "/story/en: 영문 금지어 0건 (eco-friendly·greenwashing·지역·회사명)")
+            check(page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth && document.body.scrollWidth <= window.innerWidth"),
+                  "/story/en: 390px 가로 스크롤 없음")
+            page.screenshot(path=os.path.join(DOWNLOADS, "bebe-story-en-top.png"))
+            page.click("#langSwitch")
+            page.wait_for_url("**/story")
+            page.wait_for_selector("#secHero")
+            check(page.locator("#langSwitch").inner_text().strip() == "EN", "/story/en → KR → /story 전환")
+            page.set_viewport_size({"width": 390, "height": 844})
+            page.wait_for_timeout(200)
+            page.click("#backHome")
+            page.wait_for_selector(".su-hero")
+            check(page.locator("#storySec").count() == 1, "/story ← 홈으로 → 랜딩 복귀")
             page.screenshot(path=os.path.join(SHOTS, "01-login.png"))
             page.click('[data-act="kakao"]')
             page.wait_for_selector("#sheetTitle")
@@ -925,7 +986,7 @@ def main():
             bp2.screenshot(path=os.path.join(DOWNLOADS, "bebe-pivot-brand.png"))
             bp2.close()
 
-            print("─ 7-8. 브랜드 스토리 — 홈 요약 카드 → 전문 시트")
+            print("─ 7-8. 브랜드 스토리 — 홈 요약 카드 → /story 전용 페이지 · 설정 행")
             page.click('[data-tab="home"]')
             page.wait_for_selector("#homeSearch")
             page.wait_for_selector("#storySec")
@@ -952,42 +1013,31 @@ def main():
             page.evaluate("() => { var s = document.getElementById('storySec'); s.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); }")
             page.wait_for_timeout(300)
             page.screenshot(path=os.path.join(DOWNLOADS, "bebe-story-card.png"))
+            check(page.locator("#storyOpenBtn").get_attribute("href") == "/story", "홈: 전체 이야기 읽기 → /story 링크")
             page.click("#storyOpenBtn")
-            page.wait_for_selector("#storyFull")
-            check(page.inner_text("#sheetTitle") == "브랜드 스토리" and BRAND_STORY_SUB in page.inner_text("#sheet"),
-                  "홈: 전체 이야기 읽기 → 브랜드 스토리 시트")
-            check(squash(page.inner_text("#storyFull")) == squash(BRAND_STORY_BODY.replace("**", "")),
-                  "홈: 전문이 확정 문구와 글자까지 같음 (%d자)" % len(BRAND_STORY_BODY))
-            check(page.locator("#storyFull p").count() == 10, "홈: 전문 10문단 그대로")
-            check("그 마음을 담아, 베베 릴레이를 시작합니다." in page.inner_text("#storyFull"), "홈: 전문 마지막 문장")
-            check(page.evaluate("() => document.getElementById('sheet').scrollTop") == 0, "홈: 시트를 열면 맨 위(제목)부터 보임")
-            page.set_viewport_size({"width": 390, "height": 2000})
-            page.wait_for_timeout(400)
-            check(page.evaluate("() => { var s = document.getElementById('sheet'); return s.scrollHeight <= s.clientHeight + 2; }"),
-                  "홈: 390 폭에서 시트 스크롤 없이 전문 전체가 한 화면에 담김 (전문 캡처)")
-            page.screenshot(path=os.path.join(DOWNLOADS, "bebe-story-open.png"))
+            page.wait_for_url("**/story")
+            page.wait_for_selector("#secPhilosophy")
+            check(page.locator("#secPhilosophy p.phil-p").count() == 10
+                  and squash(page.evaluate("() => Array.from(document.querySelectorAll('#secPhilosophy p.phil-p')).map(p => p.innerText).join('\\n\\n')")) == squash(BRAND_STORY_BODY.replace("**", "")),
+                  "홈: 전체 이야기 읽기 → /story 전용 페이지 · 전문 10문단 일치")
+            check("버릴 것 없는" in page.inner_text("#secHero") and page.locator("#langSwitch").get_attribute("href") == "/story/en",
+                  "홈 → /story: 히어로 · EN 전환 버튼")
+            page.go_back()
+            page.wait_for_selector("#homeSearch")
+            check(page.locator("#storySec").count() == 1, "홈: /story 에서 뒤로가기 → 홈 복귀")
             page.set_viewport_size({"width": 390, "height": 844})
             page.wait_for_timeout(200)
-            # 끝까지 스크롤해 닫은 뒤 다시 열어도 맨 위부터
-            page.evaluate("() => { var s = document.getElementById('sheet'); s.scrollTop = s.scrollHeight; }")
-            page.wait_for_timeout(150)
-            page.click('#sheet [data-act="close-sheet"]')
-            page.wait_for_selector("#sheetWrap", state="hidden")
-            page.click("#storyOpenBtn")
-            page.wait_for_selector("#storyFull")
-            check(page.evaluate("() => document.getElementById('sheet').scrollTop") == 0, "홈: 끝까지 내려 닫았다 다시 열어도 시트 맨 위부터")
-            page.click('#sheet [data-act="close-sheet"]')
-            page.wait_for_selector("#sheetWrap", state="hidden")
-            page.set_viewport_size({"width": 390, "height": 844})
-            # 설정 › 안내에서도 같은 시트
+            # 설정 › 안내: 브랜드 스토리 행 → /story 전용 페이지
             page.click("#settingsBtn")
             page.wait_for_selector("#settingGuide")
-            check(page.locator('#settingGuide [data-act="story-open"]').count() == 1, "설정 › 안내: 브랜드 스토리 행")
-            page.click('#settingGuide [data-act="story-open"]')
-            page.wait_for_selector("#storyFull")
-            check("브랜드 스토리" in page.inner_text("#sheetTitle"), "설정 › 안내 → 브랜드 스토리 시트 열림")
-            page.click('#sheet [data-act="close-sheet"]')
-            page.wait_for_selector("#sheetWrap", state="hidden")
+            check(page.locator('#settingGuide a.set-guide-row[data-act="story-open"][href="/story"]').count() == 1,
+                  "설정 › 안내: 브랜드 스토리 행 → /story 링크")
+            page.click('#settingGuide a[data-act="story-open"]')
+            page.wait_for_url("**/story")
+            page.wait_for_selector("#secHero")
+            check(page.locator("#secHero").count() == 1, "설정 › 안내 → /story 전용 페이지 열림")
+            page.go_back()
+            page.wait_for_selector("#settingGuide")
             page.click('[data-tab="home"]')
             page.wait_for_selector("#homeSearch")
 

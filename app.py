@@ -1347,6 +1347,18 @@ def index():
     return send_from_directory(BASE_DIR, "index.html")
 
 
+@app.get("/story")
+def story_page():
+    """전용 브랜드 스토리 페이지 — 로그인 없이 누구나 열람(투자자·협찬사·신규 방문자 링크 공유)."""
+    return send_from_directory(BASE_DIR, "story.html")
+
+
+@app.get("/story/en")
+def story_en_page():
+    """전용 브랜드 스토리 영문 페이지 — 한국어 /story 와 같은 디자인·구성."""
+    return send_from_directory(BASE_DIR, "story-en.html")
+
+
 @app.get("/favicon.ico")
 def favicon():
     return ("", 204)
