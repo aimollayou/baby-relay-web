@@ -14,6 +14,7 @@
 """
 import io
 import os
+import re
 import sys
 import tempfile
 
@@ -28,6 +29,66 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 SHOTS = os.path.join(HERE, "screenshots")
 DOWNLOADS = "/workspace/downloads"
 passed = 0
+
+# 2026-12-23 확정 브랜드 스토리 (문구 그대로 보존 — 화면 문구와 글자 단위로 비교한다)
+BRAND_STORY_SUB = "예전에 본 기사 하나에서 시작했습니다."
+BRAND_STORY_PEEK = [
+    "그렇다면 우리 아이들이 살아갈 세상만큼은, 아이 때문에 쓰레기가 쌓이고 망가지는 흐름을 조금이라도 바꿔 봐야 하지 않을까.",
+    "그 마음을 담아, 베베 릴레이를 시작합니다.",
+]
+BRAND_STORY_BODY = """예전에 이런 기사를 본 적이 있습니다.
+한 사람이 평생 남기는 가장 큰 환경 부담은 비행기를 타는 것도, 일회용품을 쓰는 것도 아닌, ‘아이를 낳는 일’이라고요.
+
+그 말을 누군가의 탓으로 듣고 싶지는 않았습니다.
+대신 이런 생각이 들었습니다.
+그렇다면 우리 아이들이 살아갈 세상만큼은,
+아이 때문에 쓰레기가 쌓이고 망가지는 흐름을 조금이라도 바꿔 봐야 하지 않을까.
+
+저는 마흔여섯이라는 적지 않은 나이에,
+3년이라는 긴 난임 기간을 거쳐 소중한 아이를 만났습니다.
+환경·그린 디자인을 전공하고, 직접 환경 관련 소셜 벤처를 운영해 온 저에게도
+아이를 키우는 일은 전혀 다른 질문이었습니다.
+
+예전에는 저도 당당하게 말했습니다.
+“아이를 낳아도 천기저귀를 쓰면서 환경을 지키며 키울 거야.”
+그런데 막상 현실에서 육아를 해 보니, 그게 얼마나 힘든 일인지 알게 됐습니다.
+그 길을 꾸준히 실천하시는 분들을 진심으로 존경합니다.
+다만 저는 솔직히 그렇게까지는 못하겠더라고요.
+
+그래서 고민했습니다.
+완벽하게 참는 대신, **지금의 내가 실제로 할 수 있는 일**은 무엇일까.
+
+요즘은 아이를 많이 낳지 않고, 늦게 만나 형제·자매를 만들어 주기 어려운 집도 많습니다.
+귀하게 만나 아낌없이 건네준 물건들이
+어느새 자라난 뒤 갈 곳을 잃고 버려지는 모습은 늘 아까웠습니다.
+단순히 싸게 사고파는 중고 거래가 아니라,
+다음 아이와 다음 가정으로 마음까지 이어지는 곳이었으면 좋겠다고 생각했습니다.
+
+기업을 직접 운영해 보며 알게 된 사실도 하나 더 있습니다.
+소비자가 아껴 쓰고 나눠 쓰는 것도 중요하지만,
+사실은 제품을 개발하고 만드는 과정에서
+유통되지 못해 버려지는 좋은 물건들이 훨씬 더 많다는 것입니다.
+
+촬영을 마친 샘플, 작은 라벨 실수, 출시 문턱을 넘지 못한 시제품들.
+그 물건들이 폐기되는 대신,
+먼저 실제 월령의 아이들에게 닿아 쓰이고 솔직한 이야기를 들려줄 수 있다면—
+기업에게는 더 좋은 제품을 만드는 테스트 시장이 되고,
+가정에게는 부담 없는 나눔과 연결이 됩니다.
+
+완벽하진 않지만,
+아이를 사랑하는 마음으로 세상에 남길 쓰레기를 조금씩 줄여 가는 흐름.
+그리고 귀한 물건들이 버려지지 않고 다음 아이에게 닿는 이어짐.
+
+그 마음을 담아, 베베 릴레이를 시작합니다."""
+FORBIDDEN_WORDS = ["친환경", "파주", "헤이리", "탄현", "리와인드", "그리너오브젝트"]
+
+
+def squash(s):
+    return re.sub(r"\s+", "", s)
+
+
+def bad_words_in(html):
+    return [w for w in FORBIDDEN_WORDS if w in html]
 
 
 def check(cond, msg):
@@ -66,6 +127,30 @@ def main():
             page.wait_for_selector(".su-hero")
             check("같은 달에 태어난 아기끼리" in page.inner_text("body"), "로그인 화면 표시")
             check(page.is_visible("text=로컬 테스트로 시작하기"), "로컬 테스트 버튼 표시")
+            # 1-2. 랜딩(viewLogin) 브랜드 스토리 요약 카드 → 전문 시트
+            page.wait_for_selector("#storySec")
+            land_story = page.inner_text("#storySec")
+            check("브랜드 스토리" in land_story and BRAND_STORY_SUB in land_story and "전체 이야기 읽기" in land_story,
+                  "랜딩: 브랜드 스토리 요약 카드 (제목 · 부제 · 전체 이야기 읽기 버튼)")
+            check(all(line in land_story for line in BRAND_STORY_PEEK), "랜딩: 요약 카드 핵심 2줄")
+            page.click("#storyOpenBtn")
+            page.wait_for_selector("#storyFull")
+            check(page.inner_text("#sheetTitle") == "브랜드 스토리" and BRAND_STORY_SUB in page.inner_text("#sheet"),
+                  "랜딩: 시트 제목 '브랜드 스토리' · 부제")
+            check(squash(page.inner_text("#storyFull")) == squash(BRAND_STORY_BODY.replace("**", "")),
+                  "랜딩: 전문이 확정 문구와 글자까지 같음 (%d자)" % len(BRAND_STORY_BODY))
+            check(page.locator("#storyFull p").count() == 10, "랜딩: 전문 10문단 그대로")
+            check(page.locator("#storyFull strong").count() == 1 and page.inner_text("#storyFull strong") == "지금의 내가 실제로 할 수 있는 일",
+                  "랜딩: **지금의 내가 실제로 할 수 있는 일** → 굵게 표시 (문구 그대로)")
+            check(page.evaluate("() => document.getElementById('sheet').scrollTop") == 0, "랜딩: 시트를 열면 맨 위(제목)부터 보임")
+            check("마흔여섯" in page.inner_text("#storyFull") and "3년이라는 긴 난임 기간" in page.inner_text("#storyFull")
+                  and "천기저귀" in page.inner_text("#storyFull") and "완벽하진 않지만" in page.inner_text("#storyFull"),
+                  "랜딩: 추가된 개인 서사 문단(마흔여섯 · 3년 난임 · 천기저귀 · 완벽하진 않지만) 포함")
+            check(bad_words_in(page.content()) == [], "랜딩: 금지어 0건 ('친환경'·파주·헤이리·탄현·리와인드·그리너오브젝트)")
+            page.screenshot(path=os.path.join(SHOTS, "00-landing-story-open.png"))
+            page.click('#sheet [data-act="close-sheet"]')
+            page.wait_for_selector("#sheetWrap", state="hidden")
+            check(page.locator("#storySec").count() == 1, "랜딩: 시트 닫으면 카드로 복귀")
             page.screenshot(path=os.path.join(SHOTS, "01-login.png"))
             page.click('[data-act="kakao"]')
             page.wait_for_selector("#sheetTitle")
@@ -839,6 +924,72 @@ def main():
             bp2.wait_for_timeout(150)
             bp2.screenshot(path=os.path.join(DOWNLOADS, "bebe-pivot-brand.png"))
             bp2.close()
+
+            print("─ 7-8. 브랜드 스토리 — 홈 요약 카드 → 전문 시트")
+            page.click('[data-tab="home"]')
+            page.wait_for_selector("#homeSearch")
+            page.wait_for_selector("#storySec")
+            order = page.evaluate(
+                "() => { var p = document.getElementById('pivotSec'), s = document.getElementById('storySec'), f = document.getElementById('feedSec'); "
+                "if (!p || !s || !f) return false; "
+                "return !!(p.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(s.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING); }")
+            check(order, "홈 배치: #pivotSec → 브랜드 스토리 카드 → #feedSec(탐색 피드)")
+            hstory = page.inner_text("#storySec")
+            check("브랜드 스토리" in hstory and BRAND_STORY_SUB in hstory and "전체 이야기 읽기" in hstory and "OUR STORY" in hstory,
+                  "홈: 브랜드 스토리 요약 카드 (제목 · 부제 · OUR STORY 스티커 · 버튼)")
+            check(all(line in hstory for line in BRAND_STORY_PEEK), "홈: 요약 카드 핵심 2줄")
+            check(page.evaluate("() => { var c = document.querySelector('#storySec .story-card'); var cs = getComputedStyle(c); return cs.backgroundColor === 'rgb(255, 255, 255)' && (cs.borderTopWidth === '1.5px' || cs.borderTopWidth === '1px') && cs.borderTopColor === 'rgb(30, 32, 40)' && cs.boxShadow.indexOf('rgb(30, 32, 40) 4px 4px') !== -1; }"),
+                  "홈: 팝 스티커 카드 (화이트 카드 · 차콜 실선 · 4px 오프셋 그림자)")
+            check(page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth && document.body.scrollWidth <= window.innerWidth"),
+                  "홈: 390px 가로 스크롤 없음")
+            check(bad_words_in(page.content()) == [], "홈: 금지어 0건 ('친환경'·파주·헤이리·탄현·리와인드·그리너오브젝트)")
+            try:
+                page.wait_for_function("() => !document.getElementById('toast').classList.contains('show')", timeout=5000)
+            except Exception:
+                pass
+            page.set_viewport_size({"width": 390, "height": 1250})
+            page.wait_for_timeout(300)
+            page.evaluate("() => { var s = document.getElementById('storySec'); s.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); }")
+            page.wait_for_timeout(300)
+            page.screenshot(path=os.path.join(DOWNLOADS, "bebe-story-card.png"))
+            page.click("#storyOpenBtn")
+            page.wait_for_selector("#storyFull")
+            check(page.inner_text("#sheetTitle") == "브랜드 스토리" and BRAND_STORY_SUB in page.inner_text("#sheet"),
+                  "홈: 전체 이야기 읽기 → 브랜드 스토리 시트")
+            check(squash(page.inner_text("#storyFull")) == squash(BRAND_STORY_BODY.replace("**", "")),
+                  "홈: 전문이 확정 문구와 글자까지 같음 (%d자)" % len(BRAND_STORY_BODY))
+            check(page.locator("#storyFull p").count() == 10, "홈: 전문 10문단 그대로")
+            check("그 마음을 담아, 베베 릴레이를 시작합니다." in page.inner_text("#storyFull"), "홈: 전문 마지막 문장")
+            check(page.evaluate("() => document.getElementById('sheet').scrollTop") == 0, "홈: 시트를 열면 맨 위(제목)부터 보임")
+            page.set_viewport_size({"width": 390, "height": 2000})
+            page.wait_for_timeout(400)
+            check(page.evaluate("() => { var s = document.getElementById('sheet'); return s.scrollHeight <= s.clientHeight + 2; }"),
+                  "홈: 390 폭에서 시트 스크롤 없이 전문 전체가 한 화면에 담김 (전문 캡처)")
+            page.screenshot(path=os.path.join(DOWNLOADS, "bebe-story-open.png"))
+            page.set_viewport_size({"width": 390, "height": 844})
+            page.wait_for_timeout(200)
+            # 끝까지 스크롤해 닫은 뒤 다시 열어도 맨 위부터
+            page.evaluate("() => { var s = document.getElementById('sheet'); s.scrollTop = s.scrollHeight; }")
+            page.wait_for_timeout(150)
+            page.click('#sheet [data-act="close-sheet"]')
+            page.wait_for_selector("#sheetWrap", state="hidden")
+            page.click("#storyOpenBtn")
+            page.wait_for_selector("#storyFull")
+            check(page.evaluate("() => document.getElementById('sheet').scrollTop") == 0, "홈: 끝까지 내려 닫았다 다시 열어도 시트 맨 위부터")
+            page.click('#sheet [data-act="close-sheet"]')
+            page.wait_for_selector("#sheetWrap", state="hidden")
+            page.set_viewport_size({"width": 390, "height": 844})
+            # 설정 › 안내에서도 같은 시트
+            page.click("#settingsBtn")
+            page.wait_for_selector("#settingGuide")
+            check(page.locator('#settingGuide [data-act="story-open"]').count() == 1, "설정 › 안내: 브랜드 스토리 행")
+            page.click('#settingGuide [data-act="story-open"]')
+            page.wait_for_selector("#storyFull")
+            check("브랜드 스토리" in page.inner_text("#sheetTitle"), "설정 › 안내 → 브랜드 스토리 시트 열림")
+            page.click('#sheet [data-act="close-sheet"]')
+            page.wait_for_selector("#sheetWrap", state="hidden")
+            page.click('[data-tab="home"]')
+            page.wait_for_selector("#homeSearch")
 
             print("─ 8. 로그아웃 → 다시 로컬 로그인 → 새 가입 → 탈퇴")
             page.click('[data-tab="me"]')

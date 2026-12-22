@@ -25,6 +25,58 @@ ROOT = os.path.dirname(HERE)
 ADMIN_KEY = "test-admin-key"
 DEV_LOGIN = "1"
 
+# 2026-12-23 확정 브랜드 스토리 (문구 그대로 보존 — 응답과 글자 단위로 비교한다)
+BRAND_STORY_SUB = "예전에 본 기사 하나에서 시작했습니다."
+BRAND_STORY_PEEK = [
+    "그렇다면 우리 아이들이 살아갈 세상만큼은, 아이 때문에 쓰레기가 쌓이고 망가지는 흐름을 조금이라도 바꿔 봐야 하지 않을까.",
+    "그 마음을 담아, 베베 릴레이를 시작합니다.",
+]
+BRAND_STORY_BODY = """예전에 이런 기사를 본 적이 있습니다.
+한 사람이 평생 남기는 가장 큰 환경 부담은 비행기를 타는 것도, 일회용품을 쓰는 것도 아닌, ‘아이를 낳는 일’이라고요.
+
+그 말을 누군가의 탓으로 듣고 싶지는 않았습니다.
+대신 이런 생각이 들었습니다.
+그렇다면 우리 아이들이 살아갈 세상만큼은,
+아이 때문에 쓰레기가 쌓이고 망가지는 흐름을 조금이라도 바꿔 봐야 하지 않을까.
+
+저는 마흔여섯이라는 적지 않은 나이에,
+3년이라는 긴 난임 기간을 거쳐 소중한 아이를 만났습니다.
+환경·그린 디자인을 전공하고, 직접 환경 관련 소셜 벤처를 운영해 온 저에게도
+아이를 키우는 일은 전혀 다른 질문이었습니다.
+
+예전에는 저도 당당하게 말했습니다.
+“아이를 낳아도 천기저귀를 쓰면서 환경을 지키며 키울 거야.”
+그런데 막상 현실에서 육아를 해 보니, 그게 얼마나 힘든 일인지 알게 됐습니다.
+그 길을 꾸준히 실천하시는 분들을 진심으로 존경합니다.
+다만 저는 솔직히 그렇게까지는 못하겠더라고요.
+
+그래서 고민했습니다.
+완벽하게 참는 대신, **지금의 내가 실제로 할 수 있는 일**은 무엇일까.
+
+요즘은 아이를 많이 낳지 않고, 늦게 만나 형제·자매를 만들어 주기 어려운 집도 많습니다.
+귀하게 만나 아낌없이 건네준 물건들이
+어느새 자라난 뒤 갈 곳을 잃고 버려지는 모습은 늘 아까웠습니다.
+단순히 싸게 사고파는 중고 거래가 아니라,
+다음 아이와 다음 가정으로 마음까지 이어지는 곳이었으면 좋겠다고 생각했습니다.
+
+기업을 직접 운영해 보며 알게 된 사실도 하나 더 있습니다.
+소비자가 아껴 쓰고 나눠 쓰는 것도 중요하지만,
+사실은 제품을 개발하고 만드는 과정에서
+유통되지 못해 버려지는 좋은 물건들이 훨씬 더 많다는 것입니다.
+
+촬영을 마친 샘플, 작은 라벨 실수, 출시 문턱을 넘지 못한 시제품들.
+그 물건들이 폐기되는 대신,
+먼저 실제 월령의 아이들에게 닿아 쓰이고 솔직한 이야기를 들려줄 수 있다면—
+기업에게는 더 좋은 제품을 만드는 테스트 시장이 되고,
+가정에게는 부담 없는 나눔과 연결이 됩니다.
+
+완벽하진 않지만,
+아이를 사랑하는 마음으로 세상에 남길 쓰레기를 조금씩 줄여 가는 흐름.
+그리고 귀한 물건들이 버려지지 않고 다음 아이에게 닿는 이어짐.
+
+그 마음을 담아, 베베 릴레이를 시작합니다."""
+FORBIDDEN_WORDS = ["친환경", "파주", "헤이리", "탄현", "리와인드", "그리너오브젝트"]
+
 passed = 0
 
 
@@ -858,6 +910,27 @@ def main():
         check("B급·촬영 샘플 나눔" in brs.get(B + "/brand?key=test-brand-key").text
               and "신제품 출시 전 테스트베드" in brs.get(B + "/brand?key=test-brand-key").text,
               "브랜드 페이지 HTML: 2트랙 안내 반영")
+
+        print("─ 10-11. 브랜드 스토리 — 확정 전문 · 요약 카드 · 금지어 0건")
+        home = requests.get(B + "/").text
+        check("브랜드 스토리" in home and BRAND_STORY_SUB in home, "브랜드 스토리 제목·부제가 홈페이지에 있음")
+        check(BRAND_STORY_BODY in home, "확정 브랜드 스토리 전문이 글자 그대로 응답에 있음 (10문단 · %d자)" % len(BRAND_STORY_BODY))
+        check(home.count(BRAND_STORY_BODY) == 1, "브랜드 스토리 전문은 한 벌만 싣는다 (축약·변형·중복 없음)")
+        check(len(BRAND_STORY_BODY.split("\n\n")) == 10, "확정 전문 10문단 (문단 개행 보존)")
+        check("**지금의 내가 실제로 할 수 있는 일**" in home and "storyInline" in home,
+              "강조 문구 **지금의 내가 실제로 할 수 있는 일** — 확정 표기 그대로 (굵게 변환은 브라우저 테스트에서 확인)")
+        check(all(line in home for line in BRAND_STORY_PEEK), "요약 카드 핵심 2줄 — 확정 문구 그대로")
+        check(all(line.replace(" ", "") in BRAND_STORY_BODY.replace("\n", "").replace(" ", "") for line in BRAND_STORY_PEEK),
+              "요약 카드 핵심 2줄은 확정 전문에서 그대로 가져온 문장")
+        check('data-act="story-open"' in home and "function sheetStory()" in home and "function storyCardHtml()" in home,
+              "브랜드 스토리 열기 동작·전문 시트·요약 카드 렌더러 존재")
+        check("return heroHtml + pivotHtml + storyCardHtml() +" in home, "홈: 요약 카드를 #pivotSec 바로 아래·탐색 피드(#feedSec) 위에 배치")
+        check("'</ul></div>' +\n      storyCardHtml() +" in home, "랜딩(viewLogin): 같은 요약 카드로 전문을 열 수 있음")
+        brand_html = requests.get(B + "/brand?key=test-brand-key").text
+        for label, html in (("홈페이지", home), ("브랜드 포털", brand_html)):
+            bad = [w for w in FORBIDDEN_WORDS if w in html]
+            check(not bad, "%s: 금지어 0건 (%s)" % (label, ", ".join(FORBIDDEN_WORDS)))
+        check("베베 릴레이 브랜드 스토리 읽기" in brand_html and "/#story" in brand_html, "브랜드 포털 하단: 브랜드 스토리 링크")
 
         print("─ 11. 예시 데이터 끄기 (RELAY_SEED_EXAMPLES=0)")
         srv2_dir = os.path.join(tmp, "data2")
