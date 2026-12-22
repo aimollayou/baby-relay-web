@@ -7,18 +7,10 @@
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600..900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script>try{var f=localStorage.getItem('relay.font');if(f==='lg'||f==='xl')document.documentElement.setAttribute('data-font',f);}catch(e){}</script>
 <title>베베 릴레이 · 운영 관리자</title>
 <style>
-  @font-face {
-    font-family: "Gmarket Sans";
-    src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff") format("woff");
-    font-weight: 700; font-style: normal; font-display: swap;
-  }
   :root {
     --fs: 1;
     --bg: #FFFFFF;
@@ -39,32 +31,32 @@
     --sage-bg: #ECF1E2;
     --gold: #7E5F17;
     --gold-bg: #F9F1D9;
-    --font: Pretendard, "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
-    --font-display: "Gmarket Sans", Pretendard, "Pretendard Variable", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-    --font-serif: "Fraunces", "Playfair Display", Georgia, "Times New Roman", Pretendard, "Pretendard Variable", "Apple SD Gothic Neo", sans-serif;
+    --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "AppleSDGothicNeo", "Apple SD Gothic Neo", "Apple SD 산돌고딕 Neo", "맑은 고딕", "Malgun Gothic", sans-serif;
+    --font-display: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "AppleSDGothicNeo", "Apple SD Gothic Neo", "Apple SD 산돌고딕 Neo", "맑은 고딕", "Malgun Gothic", sans-serif;
+    --font-serif: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "AppleSDGothicNeo", "Apple SD Gothic Neo", "Apple SD 산돌고딕 Neo", "맑은 고딕", "Malgun Gothic", sans-serif;
   }
   html[data-font="lg"] { --fs: 1.16; }
   html[data-font="xl"] { --fs: 1.36; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); font-size: calc(14px * var(--fs)); line-height:1.6; letter-spacing:-0.015em; word-break:keep-all; -webkit-font-smoothing:antialiased; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); font-size: calc(14px * var(--fs)); line-height:1.6; letter-spacing:-0.04em; word-break:keep-all; -webkit-font-smoothing:antialiased; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 18px 72px; }
-  h1 { font-size: calc(22px * var(--fs)); font-weight: 800; letter-spacing: -0.035em; margin: 0; }
-  h2 { font-size: calc(16px * var(--fs)); font-weight: 800; letter-spacing: -0.025em; margin: 32px 0 8px; }
+  h1 { font-size: calc(22px * var(--fs)); font-weight: 700; letter-spacing: -0.035em; margin: 0; }
+  h2 { font-size: calc(16px * var(--fs)); font-weight: 700; letter-spacing: -0.03em; margin: 32px 0 8px; }
   p.sub { color: var(--sub); margin: 6px 0 0; font-size: calc(13px * var(--fs)); line-height: 1.6; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 16px; }
   .stat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 13px 15px; box-shadow: var(--shadow); }
   .stat span { display: block; font-size: calc(12px * var(--fs)); color: var(--sub); font-weight: 600; }
-  .stat b { display: block; font-size: calc(25px * var(--fs)); font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; margin-top: 3px; }
+  .stat b { display: block; font-size: calc(25px * var(--fs)); font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; margin-top: 3px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; margin-top: 12px; overflow-x: auto; box-shadow: var(--shadow); }
   table { width: 100%; border-collapse: collapse; font-size: calc(13px * var(--fs)); }
   th, td { text-align: left; padding: 9px 8px; border-top: 1px solid var(--line); white-space: nowrap; }
   th { border-top: 0; color: var(--faint); font-size: calc(12px * var(--fs)); font-weight: 700; }
-  .chip { display: inline-block; padding: 2px 7px; border-radius: 7px; background: var(--fill); color: var(--sub); font-size: calc(12px * var(--fs)); font-weight: 700; letter-spacing: -0.02em; }
+  .chip { display: inline-block; padding: 2px 7px; border-radius: 7px; background: var(--fill); color: var(--sub); font-size: calc(12px * var(--fs)); font-weight: 700; letter-spacing: -0.03em; }
   .chip.ok { background: var(--sage-bg); color: var(--sage); }
   .chip.warn { background: var(--accent-bg); color: var(--accent-deep); }
   .empty { color: var(--faint); padding: 10px 0; font-size: calc(13px * var(--fs)); }
   .bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:14px; }
-  button { min-height: 42px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; font-family: inherit; font-size: calc(13.5px * var(--fs)); letter-spacing: -0.02em; transition: filter .15s, transform .1s; }
+  button { min-height: 42px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; font-family: inherit; font-size: calc(13.5px * var(--fs)); letter-spacing: -0.03em; transition: filter .15s, transform .1s; }
   button:active { transform: scale(.98); }
   button.ghost { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
   .note { margin-top: 10px; padding: 12px 14px; border-radius: 13px; background: var(--surface); border: 1px solid var(--line); color: var(--sub); font-size: calc(12.5px * var(--fs)); line-height: 1.65; }
@@ -80,27 +72,27 @@
   a { color: var(--accent-deep); font-weight: 600; text-underline-offset: 3px; }
   @media (max-width: 560px) { .wrap { padding: 22px 14px 60px; } }
   /* 다이어리 스타일 브랜드 패밀리 (2026-12-22): 딥 플럼 + 순백 종이 + 세리프/디스플레이 타이포 + 파스텔 포인트 */
-  body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: calc(15px * var(--fs)); line-height: 1.6; letter-spacing: -0.015em; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: calc(15px * var(--fs)); line-height: 1.6; letter-spacing: -0.04em; }
   .wrap { max-width: 1080px; padding: 26px 18px 80px; }
-  .wm { font-family: var(--font-serif); font-size: calc(30px * var(--fs)); font-weight: 800; line-height: 1; letter-spacing: -0.01em; color: var(--ink); }
+  .wm { font-family: var(--font-serif); font-size: calc(30px * var(--fs)); font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: var(--ink); }
   h1 { font-family: var(--font-display); font-size: calc(22px * var(--fs)); font-weight: 700; letter-spacing: -0.03em; margin-top: 8px; }
   .rule2 { position: relative; height: 1px; background: var(--line); margin-top: 12px; }
   .rule2::before { content: ""; position: absolute; left: 0; top: -1px; width: 54px; height: 3px; background: var(--ink); border-radius: 2px; }
-  h2 { font-family: var(--font-display); font-size: calc(17px * var(--fs)); font-weight: 700; letter-spacing: -0.025em; margin: 30px 0 8px; color: var(--ink); }
+  h2 { font-family: var(--font-display); font-size: calc(17px * var(--fs)); font-weight: 700; letter-spacing: -0.03em; margin: 30px 0 8px; color: var(--ink); }
   p.sub { color: var(--sub); font-size: calc(13.5px * var(--fs)); line-height: 1.6; }
   .grid { gap: 0 18px; margin-top: 14px; }
   .stat { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 12px 0 6px; box-shadow: none; }
   .stat span { display: block; font-size: calc(12.5px * var(--fs)); color: var(--sub); font-weight: 600; }
-  .stat b { display: block; font-family: var(--font-serif); font-size: calc(26px * var(--fs)); font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; margin-top: 3px; font-variant-numeric: lining-nums; }
+  .stat b { display: block; font-family: var(--font-serif); font-size: calc(26px * var(--fs)); font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; margin-top: 3px; font-variant-numeric: lining-nums; }
   .card { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 14px 0; margin-top: 12px; overflow-x: auto; box-shadow: none; }
   table { width: 100%; border-collapse: collapse; font-size: calc(13.5px * var(--fs)); }
   th, td { text-align: left; padding: 10px 8px; border-top: 1px solid var(--line); white-space: nowrap; }
   th { border-top: 0; color: var(--faint); font-size: calc(12px * var(--fs)); font-weight: 700; }
-  .chip { display: inline-block; padding: 3px 9px; border-radius: 99px; background: var(--fill); color: var(--sub); font-size: calc(12px * var(--fs)); font-weight: 700; letter-spacing: -0.02em; }
+  .chip { display: inline-block; padding: 3px 9px; border-radius: 99px; background: var(--fill); color: var(--sub); font-size: calc(12px * var(--fs)); font-weight: 700; letter-spacing: -0.03em; }
   .chip.ok { background: var(--sage-bg); color: var(--sage); }
   .chip.warn { background: var(--accent-bg); color: var(--accent-deep); }
   .empty { color: var(--faint); padding: 10px 0; font-size: calc(13.5px * var(--fs)); }
-  button { min-height: 44px; padding: 0 18px; border-radius: 99px; border: 0; background: var(--ink); color: #FFFFFF; font-weight: 800; cursor: pointer; font-family: inherit; font-size: calc(14px * var(--fs)); letter-spacing: -0.02em; transition: filter .15s, transform .1s; }
+  button { min-height: 44px; padding: 0 18px; border-radius: 99px; border: 0; background: var(--ink); color: #FFFFFF; font-weight: 700; cursor: pointer; font-family: inherit; font-size: calc(14px * var(--fs)); letter-spacing: -0.03em; transition: filter .15s, transform .1s; }
   button:active { transform: scale(.98); }
   button.ghost { background: #FFFFFF; color: var(--ink); box-shadow: inset 0 0 0 1.6px var(--ink); }
   .note { margin-top: 10px; padding: 13px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); color: var(--sub); font-size: calc(13px * var(--fs)); line-height: 1.65; }
