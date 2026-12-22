@@ -26,6 +26,7 @@ from e2e_api import Server, tiny_jpeg  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 SHOTS = os.path.join(HERE, "screenshots")
+DOWNLOADS = "/workspace/downloads"
 passed = 0
 
 
@@ -39,6 +40,7 @@ def check(cond, msg):
 
 def main():
     os.makedirs(SHOTS, exist_ok=True)
+    os.makedirs(DOWNLOADS, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix="relay-web-browser-")
     data_dir = os.path.join(tmp, "data")
     photo_path = os.path.join(tmp, "photo.jpg")
@@ -723,6 +725,120 @@ def main():
                 "return cs.length ? cs[0].innerText : ''; }")
             check("사진 비공개" in brev_text, "브랜드관 후기: 사진 비공개 표시")
             page.screenshot(path=os.path.join(SHOTS, "25-brand-detail-photo-blocked.png"))
+
+            print("─ 7-7. 2트랙 피벗 — 간편 기부 · B급·샘플 나눔 · 신제품 테스트")
+            page.click('[data-tab="home"]')
+            page.wait_for_selector("#homeSearch")
+            hero_txt = page.inner_text(".home-hero")
+            check("간편 기부" in hero_txt and "B급" in hero_txt and "샘플" in hero_txt and "테스트" in hero_txt,
+                  "홈 히어로: 간편 기부 · 브랜드 B급·샘플 · 신제품 테스트 문구")
+            pv_txt = page.inner_text("#pivotSec")
+            check("당근 올리기 귀찮은 아기옷" in pv_txt and "버려질 샘플의 두 번째 쓸모" in pv_txt
+                  and "출시 전 실제 월령 체험단" in pv_txt and "기부금영수증 없는 물품 나눔" in pv_txt
+                  and "수거·검수 없이 직송 연결" in pv_txt, "홈: 2트랙 바로가기 3장 + 기부금영수증 없는 물품 나눔·직송 연결 안내")
+            check("친환경" not in page.content(), "홈: '친환경' 과장 표현 없음")
+            check(all(w not in page.content() for w in ("파주", "헤이리", "탄현")), "홈: 지역 단서(파주·헤이리·탄현) 없음")
+            page.set_viewport_size({"width": 390, "height": 1250})
+            page.wait_for_timeout(3000)
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.screenshot(path=os.path.join(DOWNLOADS, "bebe-pivot-home.png"))
+            page.set_viewport_size({"width": 390, "height": 844})
+            # 홈 → 간편 기부 바로가기 → 옷 등록 시트(간편 기부 모드)
+            page.click('[data-act="home-donate"]')
+            page.wait_for_selector("#itemName")
+            check(page.get_attribute('[data-act="item-mode"][data-mode="donate"]', "aria-pressed") == "true"
+                  and page.locator('[data-act="item-mode"][data-mode="relay"]').count() == 1,
+                  "옷 등록 시트: 릴레이 넘김 / 간편 기부(물품 나눔) 알약 버튼 · 간편 기부 선택 상태")
+            mh = page.inner_text("#itemModeHint")
+            check("당근 올리기 귀찮은 옷 한 번에 나눔" in mh and "영수증 없음" in mh and "직송/직거래 연결" in mh
+                  and "기부금영수증 없는 물품 나눔" in mh, "간편 기부 설명 문구")
+            page.fill("#itemName", "간편 기부 아기옷")
+            page.fill("#itemSize", "70호")
+            page.click('[data-act="submit-item"]')
+            page.wait_for_function("() => document.getElementById('sheetWrap').hidden && document.getElementById('view').innerText.indexOf('간편 기부 아기옷') !== -1")
+            dcard = page.locator("article.item", has_text="간편 기부 아기옷").first
+            dt = dcard.inner_text()
+            check("간편 기부 · 물품 나눔" in dt and "간편 기부 · 영수증 없는 물품 나눔" in dt,
+                  "간편 기부 등록 → 아이템 카드에 간편 기부 배지")
+            # 샘플 탭: 2트랙 필터
+            page.click('[data-tab="samples"]')
+            page.wait_for_selector("text=브랜드 샘플")
+            s_txt = page.inner_text("#view")
+            check("B급·촬영 샘플 나눔" in s_txt and "신제품 출시 전 테스트베드" in s_txt
+                  and "폐기 줄이기" in s_txt and "라벨 컷 허용 · 되팔기 금지" in s_txt
+                  and "수거·세탁·검수·재배송 없이" in s_txt, "샘플 탭: 2트랙 안내 카드")
+            check(page.locator('[data-act="sample-track"]').count() == 3,
+                  "샘플 트랙 필터 칩 3개 (전체 / B급·샘플 나눔 / 신제품 테스트)")
+            all_cards = page.locator("article.sample").count()
+            check(all_cards == 16, "샘플 전체 16개 (신제품 테스트 12 + B급·샘플 나눔 4)")
+            page.click('[data-act="sample-track"][data-track="b-grade"]')
+            page.wait_for_function("() => document.querySelectorAll('article.sample').length === 4")
+            bg_txt = page.inner_text("#view")
+            check("촬영용 배냇저고리" in bg_txt and "미세 오염" in bg_txt and "이월 모자" in bg_txt
+                  and "실리콘 손목 딸랑이" not in bg_txt, "B급·샘플 나눔 필터: 4개만 표시 (촬영·미세 오염·실밥·이월)")
+            page.set_viewport_size({"width": 390, "height": 1250})
+            page.wait_for_timeout(3000)
+            page.evaluate("() => { var c = document.querySelector('[data-act=\"sample-track\"]'); if (c) c.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); }")
+            page.screenshot(path=os.path.join(DOWNLOADS, "bebe-pivot-samples.png"))
+            page.set_viewport_size({"width": 390, "height": 844})
+            bcard = page.locator("article.sample", has_text="촬영용 배냇저고리").first
+            bcard.locator('[data-act="sample-apply"]').click()
+            page.wait_for_selector("#sampleNoResaleConsent")
+            sh_s = page.inner_text("#sheet")
+            check("재판매 금지 동의" in sh_s and "KC 인증" in sh_s and "라벨 컷" in sh_s and "당근" in sh_s,
+                  "B급 나눔 신청 시트: 재판매 금지 동의·안전 기준 안내")
+            check(page.is_disabled("#sampleSubmit"), "B급 나눔: 동의 전 신청 버튼 비활성")
+            page.check("#sampleShipConsent")
+            if not page.is_checked("#sampleBrandConsent"):
+                page.check("#sampleBrandConsent")
+            check(page.is_disabled("#sampleSubmit"), "B급 나눔: 배송·브랜드 동의만으로는 비활성 (재판매 금지 동의 필요)")
+            page.check("#sampleNoResaleConsent")
+            check(not page.is_disabled("#sampleSubmit"), "재판매 금지 동의 체크 → 나눔 신청 버튼 활성")
+            page.click("#sampleSubmit")
+            page.wait_for_function("() => document.getElementById('sheetWrap').hidden")
+            page.wait_for_function("() => document.getElementById('view').innerText.indexOf('신청 완료') !== -1")
+            check("신청 완료" in page.locator("article.sample", has_text="촬영용 배냇저고리").first.inner_text(),
+                  "B급·샘플 나눔 신청 완료")
+            page.click('[data-act="sample-track"][data-track="testbed"]')
+            page.wait_for_function("() => document.querySelectorAll('article.sample').length === 12")
+            tb_txt = page.inner_text("#view")
+            check("실리콘 손목 딸랑이" in tb_txt and "촬영용 배냇저고리" not in tb_txt,
+                  "신제품 테스트 필터: 12개 (B급 제외)")
+            page.click('[data-act="sample-track"][data-track="all"]')
+            page.wait_for_function("() => document.querySelectorAll('article.sample').length === 16")
+            # 브랜드 포털 2트랙 개편
+            bp2 = ctx.new_page()
+            bp2.on("console", lambda m: console_errors.append("brand2:" + m.text) if m.type == "error" else None)
+            bp2.on("pageerror", lambda e: page_errors.append("brand2:" + str(e)))
+            bp2.set_viewport_size({"width": 430, "height": 1400})
+            bp2.goto(B + "/brand?key=test-brand-key&name=%EC%BD%94%EC%BD%94%EB%A6%AC", wait_until="networkidle")
+            bp2.wait_for_selector("#photoRuleNote")
+            btxt = bp2.inner_text("body")
+            check("B급·촬영 샘플 나눔" in btxt and "신제품 출시 전 테스트베드" in btxt and "입구" in btxt and "본체" in btxt,
+                  "브랜드 포털: 2트랙(입구 B급·촬영 샘플 나눔 → 본체 신제품 테스트베드) 개편")
+            check("KC 인증 완료" in btxt and "라벨 컷 허용" in btxt and "재판매 금지" in btxt
+                  and "폐기 줄이기" in btxt and "재고 순환" in btxt and "안전 · 보호 기준 3가지" in btxt,
+                  "브랜드 포털: 안전·보호 기준 3가지 카드")
+            check("친환경" not in bp2.content() and all(w not in bp2.content() for w in ("파주", "헤이리", "탄현")),
+                  "브랜드 포털: '친환경'·지역 단서 없음")
+            check(bp2.locator("#track option").count() == 2 and "B급·촬영 샘플 나눔" in bp2.inner_text("#track")
+                  and "신제품 출시 전 테스트베드" in bp2.inner_text("#track"),
+                  "브랜드 캠페인 폼: 트랙 선택 2개")
+            check(bp2.locator("#safetyConfirm").count() == 1 and "안전 기준을 확인했어요" in btxt,
+                  "브랜드 캠페인 폼: 안전 기준 확인 체크박스·문구")
+            bp2.fill("#title", "B급 나눔 테스트")
+            bp2.select_option("#track", "b-grade")
+            bp2.click("#send")
+            bp2.wait_for_function("() => document.getElementById('sendInfo').innerText.indexOf('안전 기준') !== -1")
+            check("안전 기준 확인을 체크해 주세요" in bp2.inner_text("#sendInfo"), "안전 기준 미확인 → 전송 막고 안내")
+            bp2.check("#safetyConfirm")
+            bp2.click("#send")
+            bp2.wait_for_function("() => document.getElementById('sendInfo').innerText.indexOf('명에게 보냈어요') !== -1")
+            check("명에게 보냈어요" in bp2.inner_text("#sendInfo"), "트랙 지정 + 안전 기준 확인 후 캠페인 전송")
+            bp2.evaluate("() => { const h = [].slice.call(document.querySelectorAll('h2')).filter(function (x) { return x.innerText.indexOf('2트랙 구조') !== -1; })[0]; if (h) h.scrollIntoView({ block: 'start' }); window.scrollBy(0, -14); }")
+            bp2.wait_for_timeout(150)
+            bp2.screenshot(path=os.path.join(DOWNLOADS, "bebe-pivot-brand.png"))
+            bp2.close()
 
             print("─ 8. 로그아웃 → 다시 로컬 로그인 → 새 가입 → 탈퇴")
             page.click('[data-tab="me"]')

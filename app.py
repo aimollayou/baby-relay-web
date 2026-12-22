@@ -274,53 +274,69 @@ SEED = {
         {"id": "p5", "from": "me", "to": "tori", "kind": "장난감", "what": "장난감", "detail": "개월 수 1개월 차이", "status": "다음 차례 (예정)"},
     ],
     "samples": [
-        {"id": "s1", "brand": "하루베이비", "brandSlug": "haru-baby", "name": "신생아 보습 워시 50ml", "type": "consumable", "typeLabel": "소모품", "band": "0~3개월",
+        {"id": "s1", "brand": "하루베이비", "brandSlug": "haru-baby", "name": "신생아 보습 워시 50ml", "type": "consumable", "typeLabel": "소모품", "band": "0~3개월", "track": "testbed",
          "targetCount": 12, "closeAt": "2027-01-15",
          "note": "한 번 쓰면 사라지는 소모품이에요. 브랜드가 우리에게 보내고, 우리가 각 가정으로 따로 보내요.",
          "seedState": {"receivedAt": "2026-12-05"}, "example": True},
-        {"id": "s2", "brand": "마더스", "brandSlug": "mothers", "name": "실리콘 손목 딸랑이", "type": "durable", "typeLabel": "내구품", "band": "0~3개월",
+        {"id": "s2", "brand": "마더스", "brandSlug": "mothers", "name": "실리콘 손목 딸랑이", "type": "durable", "typeLabel": "내구품", "band": "0~3개월", "track": "testbed",
          "targetCount": 10, "closeAt": "2027-01-20",
          "note": "재사용할 수 있는 내구품이에요. 다 쓰면 옷과 함께 다음 집으로 갈 수 있어요.",
          "example": True},
-        {"id": "s3", "brand": "마더스", "brandSlug": "mothers", "name": "터미타임 거울", "type": "durable", "typeLabel": "내구품", "band": "3~6개월",
+        {"id": "s3", "brand": "마더스", "brandSlug": "mothers", "name": "터미타임 거울", "type": "durable", "typeLabel": "내구품", "band": "3~6개월", "track": "testbed",
          "targetCount": 8, "closeAt": "2027-01-10",
          "note": "재사용할 수 있는 내구품이에요. 입에 닿는 부분은 세척 후 전달해 주세요.",
          "example": True},
-        {"id": "s4", "brand": "하루베이비", "brandSlug": "haru-baby", "name": "아기 세탁세제 30ml", "type": "consumable", "typeLabel": "소모품", "band": "0~3개월",
+        {"id": "s4", "brand": "하루베이비", "brandSlug": "haru-baby", "name": "아기 세탁세제 30ml", "type": "consumable", "typeLabel": "소모품", "band": "0~3개월", "track": "testbed",
          "targetCount": 15, "closeAt": "2027-02-05",
          "note": "한 번 쓰면 사라지는 소모품이에요. 브랜드가 우리에게 보내고, 우리가 각 가정으로 따로 보내요.",
          "example": True},
-        {"id": "s5", "brand": "코코리", "brandSlug": "cocori", "name": "순면 배냇저고리 세트", "type": "durable", "typeLabel": "내구품", "band": "0~3개월",
+        {"id": "s5", "brand": "코코리", "brandSlug": "cocori", "name": "순면 배냇저고리 세트", "type": "durable", "typeLabel": "내구품", "band": "0~3개월", "track": "testbed",
          "targetCount": 10, "closeAt": "2027-01-18",
          "note": "재사용할 수 있는 내구품이에요. 다 쓰면 옷과 함께 다음 집으로 갈 수 있어요.",
          "example": True},
-        {"id": "s6", "brand": "코코리", "brandSlug": "cocori", "name": "기모 우주복", "type": "durable", "typeLabel": "내구품", "band": "9~12개월",
+        {"id": "s6", "brand": "코코리", "brandSlug": "cocori", "name": "기모 우주복", "type": "durable", "typeLabel": "내구품", "band": "9~12개월", "track": "testbed",
          "targetCount": 6, "closeAt": "2027-01-25",
          "note": "재사용할 수 있는 내구품이에요. 다 쓰면 옷과 함께 다음 집으로 갈 수 있어요.",
          "example": True},
-        {"id": "s7", "brand": "코코리", "brandSlug": "cocori", "name": "누빔 겉싸개", "type": "durable", "typeLabel": "내구품", "band": "3~6개월",
+        {"id": "s7", "brand": "코코리", "brandSlug": "cocori", "name": "누빔 겉싸개", "type": "durable", "typeLabel": "내구품", "band": "3~6개월", "track": "testbed",
          "targetCount": 8, "closeAt": "2027-02-10",
          "note": "재사용할 수 있는 내구품이에요. 다 쓰면 옷과 함께 다음 집으로 갈 수 있어요.",
          "example": True},
-        {"id": "s8", "brand": "아뜰리에 봄", "brandSlug": "atelier-bom", "name": "오가닉 턱받이 2장", "type": "durable", "typeLabel": "내구품", "band": "3~6개월",
+        {"id": "s8", "brand": "아뜰리에 봄", "brandSlug": "atelier-bom", "name": "오가닉 턱받이 2장", "type": "durable", "typeLabel": "내구품", "band": "3~6개월", "track": "testbed",
          "targetCount": 12, "closeAt": "2027-01-30",
          "note": "재사용할 수 있는 내구품이에요. 다 쓰면 옷과 함께 다음 집으로 갈 수 있어요.",
          "example": True},
-        {"id": "s9", "brand": "아뜰리에 봄", "brandSlug": "atelier-bom", "name": "아기 손싸개 핸드메이드", "type": "durable", "typeLabel": "내구품", "band": "0~3개월",
+        {"id": "s9", "brand": "아뜰리에 봄", "brandSlug": "atelier-bom", "name": "아기 손싸개 핸드메이드", "type": "durable", "typeLabel": "내구품", "band": "0~3개월", "track": "testbed",
          "targetCount": 10, "closeAt": "2027-01-12",
          "note": "재사용할 수 있는 내구품이에요. 다 쓰면 옷과 함께 다음 집으로 갈 수 있어요.",
          "example": True},
-        {"id": "s10", "brand": "아뜰리에 봄", "brandSlug": "atelier-bom", "name": "핸드메이드 모자", "type": "durable", "typeLabel": "내구품", "band": "6~9개월",
+        {"id": "s10", "brand": "아뜰리에 봄", "brandSlug": "atelier-bom", "name": "핸드메이드 모자", "type": "durable", "typeLabel": "내구품", "band": "6~9개월", "track": "testbed",
          "targetCount": 8, "closeAt": "2027-02-01",
          "note": "재사용할 수 있는 내구품이에요. 다 쓰면 옷과 함께 다음 집으로 갈 수 있어요.",
          "example": True},
-        {"id": "s11", "brand": "하루베이비", "brandSlug": "haru-baby", "name": "보습 로션 30ml", "type": "consumable", "typeLabel": "소모품", "band": "3~6개월",
+        {"id": "s11", "brand": "하루베이비", "brandSlug": "haru-baby", "name": "보습 로션 30ml", "type": "consumable", "typeLabel": "소모품", "band": "3~6개월", "track": "testbed",
          "targetCount": 14, "closeAt": "2027-01-22",
          "note": "한 번 쓰면 사라지는 소모품이에요. 브랜드가 우리에게 보내고, 우리가 각 가정으로 따로 보내요.",
          "example": True},
-        {"id": "s12", "brand": "마더스", "brandSlug": "mothers", "name": "실리콘 이유식 스푼", "type": "durable", "typeLabel": "내구품", "band": "6~9개월",
+        {"id": "s12", "brand": "마더스", "brandSlug": "mothers", "name": "실리콘 이유식 스푼", "type": "durable", "typeLabel": "내구품", "band": "6~9개월", "track": "testbed",
          "targetCount": 10, "closeAt": "2027-02-12",
          "note": "재사용할 수 있는 내구품이에요. 입에 닿는 부분은 세척 후 전달해 주세요.",
+         "example": True},
+        {"id": "s13", "brand": "코코리", "brandSlug": "", "name": "촬영용 배냇저고리 (라벨 미스)", "type": "durable", "typeLabel": "내구품", "band": "0~3개월",
+         "track": "b-grade", "targetCount": 6, "closeAt": "2027-01-28",
+         "note": "촬영·화보용 샘플의 라벨 미스 이월분이에요. KC 인증 완료, 입는 데 문제없는 제품만 보내요. 라벨 컷 허용 · 되팔기 금지.",
+         "example": True},
+        {"id": "s14", "brand": "코코리", "brandSlug": "", "name": "촬영 샘플 속싸개 (실밥 정리)", "type": "durable", "typeLabel": "내구품", "band": "3~6개월",
+         "track": "b-grade", "targetCount": 6, "closeAt": "2027-02-04",
+         "note": "촬영 샘플로 쓴 속싸개예요. 실밥 정리만 한 제품이라 입는 데 문제없어요. KC 인증 완료 · 라벨 컷 허용 · 되팔기 금지.",
+         "example": True},
+        {"id": "s15", "brand": "아뜰리에 봄", "brandSlug": "", "name": "촬영 샘플 실리콘 턱받이 (미세 오염)", "type": "durable", "typeLabel": "내구품", "band": "3~6개월",
+         "track": "b-grade", "targetCount": 8, "closeAt": "2027-02-08",
+         "note": "촬영용 턱받이에 단순 미세 오염이 있어요. 단추 탈락·날카로운 부자재는 없고 KC 인증을 마쳤어요. 라벨 컷 허용 · 되팔기 금지.",
+         "example": True},
+        {"id": "s16", "brand": "아뜰리에 봄", "brandSlug": "", "name": "사이즈 품절 이월 모자 (라벨 미스)", "type": "durable", "typeLabel": "내구품", "band": "9~12개월",
+         "track": "b-grade", "targetCount": 6, "closeAt": "2027-02-14",
+         "note": "사이즈가 품절돼 남은 이월 재고 모자예요. 라벨 미스가 있지만 KC 인증 완료·사용에 문제없어요. 라벨 컷 허용 · 되팔기 금지.",
          "example": True},
     ],
     "grades": [
@@ -3503,6 +3519,10 @@ def api_sample_apply(sample_id):
         # 발송 브랜드에 전달하고 배송 완료 후 파기한다. 주소는 회원 정보(DB)에 저장하지 않는다.
         if not body.get("shippingConsent"):
             return err("샘플 배송 동의(필수)를 체크해 주세요. 받는 분 성함·주소·연락처는 이 캠페인 배송에만 쓰고, 배송 완료 후 파기해요.")
+        # B급·촬영 샘플 나눔(트랙 1): 브랜드 보호를 위해 신청 화면에서 '재판매 금지 동의'를 별도 체크해야 한다.
+        sample_row = SAMPLE_BY_ID[sample_id]
+        if sample_row.get("track") == "b-grade" and not body.get("noResaleConsent"):
+            return err("B급·샘플 나눔은 재판매 금지 동의를 체크해야 신청할 수 있어요. 라벨 컷·표시가 되어 있어도 당근 등 다른 곳에 되팔지 않는 데 동의해 주세요.")
         prof = con.execute("SELECT * FROM profiles WHERE user_key=?", (key,)).fetchone()
         brand_ok = bool(prof and prof["brand_consent"]) or bool(body.get("brandConsent"))
         if not brand_ok:
@@ -3880,6 +3900,9 @@ def api_brand_campaign():
         count = int(body.get("count", 0))
     except Exception:
         count = 0
+    track = str(body.get("track", "")).strip()
+    if track not in ("b-grade", "testbed"):
+        track = "testbed"
     questions = body.get("questions") or []
     if isinstance(questions, str):
         questions = [questions]
@@ -3917,6 +3940,7 @@ def api_brand_campaign():
         con.commit()
         pub = [{k: v for k, v in m.items() if not k.startswith("_")} for m in picked]
         return jsonify({"ok": True, "campaignId": cid, "brand": session.get("brand"), "band": band, "grade": grade,
+                        "track": track,
                         "requested": count, "sent": len(picked), "shortfall": max(0, count - len(picked)),
                         "questions": questions, "targets": pub})
 

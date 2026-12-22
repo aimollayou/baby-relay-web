@@ -161,6 +161,18 @@
   }
 
   .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .twocol { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .threecol { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .trk-card, .sf-card { margin-top: 0; }
+  .trk-card h3 { margin: 8px 0 0; font-size: calc(17px * var(--fs)); font-weight: 800; letter-spacing: -0.035em; }
+  .trk-b { background: var(--stk-mint); }
+  .trk-t { background: var(--stk-lav); }
+  .sf-card b { display: inline; font-size: calc(14.5px * var(--fs)); font-weight: 800; letter-spacing: -0.03em; }
+  .sf-card .sub { margin-top: 4px; }
+  @media (min-width: 700px) {
+    .twocol { grid-template-columns: 1fr 1fr; }
+    .threecol { grid-template-columns: repeat(3, 1fr); }
+  }
 </style>
 </head>
 <body>
@@ -168,9 +180,39 @@
   <p class="wm" aria-hidden="true">Bebe Relay</p>
   <h1>브랜드 캠페인 · <span id="brandName">-</span></h1>
   <div class="rule2" aria-hidden="true"></div>
-  <p class="sub">월령 구간과 선배 등급으로 대상을 골라 샘플 캠페인을 보내는 브랜드 전용 화면입니다. (회원 계정과 완전히 분리)</p>
+  <p class="sub">2트랙 브랜드 포털 — 입구의 <b>B급·촬영 샘플 나눔</b>으로 폐기비를 줄이고 초기 반응을 먼저 받은 뒤, 본체의 <b>신제품 출시 전 테스트베드</b>에서 실제 월령 아기의 핏·소재·세탁 후 상태·재구매 의향 리뷰와 데이터 리포트를 받아요. 월령 구간과 선배 등급으로 대상을 골라 캠페인을 보냅니다. (회원 계정과 완전히 분리)</p>
   <div class="note"><b>보이는 정보는 닉네임·아이 태명·월령·등급·후기 수까지</b>입니다. 주소·연락처·실명은 보이지 않습니다 — 배송은 브랜드가 직접 하는 설계이고, 배송 연계 지점은 주석으로 표시했습니다. <b>샘플 배송</b>은 회원이 신청 화면에서 <b>별도 체크 동의(필수)</b>한 경우에만 받는 분 성함·주소·연락처가 브랜드에 전달되고, <b>배송 완료 후 파기</b>합니다. 샘플 물량·배송비는 브랜드 부담입니다. <b>우수 후기 보상(포인트·추가 샘플·정품·할인권)</b>은 브랜드가 정하고 운영진이 선정·전달을 맡습니다. 회원 참여 보상은 <b>넘김 완료 +30P(가장 큼) · 받음 인증 +10P · 후기 +10P · 가입 100P</b>이고, 응모는 <b>낙찰 때만 차감</b>됩니다(첫 응모는 본인 인증 후).</div>
   <div class="note" id="photoRuleNote"><b>사진 사용 원칙</b> — 브랜드에는 <b>동의된 사진만</b> 넘어갑니다. 얼굴이 가려진 사진(뒷모습·손·옷만)은 기본 허용이고, <b>얼굴이 노출된 사진은 별도 동의</b>(언제든 철회 가능)를 받은 것만 쓸 수 있습니다. 옷·사이즈 같은 지표는 비식별 집계로만 제공합니다.</div>
+
+  <h2>2트랙 구조 — 입구에서 폐기 줄이기, 본체에서 리뷰·데이터</h2>
+  <div class="twocol">
+    <div class="card trk-card trk-b">
+      <span class="chip ok">트랙 1 · 입구 · 폐기 줄이기</span>
+      <h3>B급·촬영 샘플 나눔</h3>
+      <p class="sub">촬영용·미세 오염·실밥·라벨 미스·사이즈 품절 이월 재고를 필요한 가정에 무료로 나눠요. 버려질 샘플의 두 번째 쓸모로 <b>폐기비 절감 · 폐기 줄이기 · 재고 순환</b>, 그리고 출시 전 초기 반응을 먼저 받아요. 라벨 컷·표시 허용, 회원은 신청 시 <b>재판매 금지 동의</b>를 체크해야 합니다.</p>
+    </div>
+    <div class="card trk-card trk-t">
+      <span class="chip warn">트랙 2 · 본체 · 리뷰·데이터</span>
+      <h3>신제품 출시 전 테스트베드</h3>
+      <p class="sub">출시 전 신제품을 실제 월령 아기가 먼저 써 보고 <b>핏 · 소재 · 세탁 후 상태 · 재구매 의향</b>을 남기는 체험단이에요. 월령별 실사용 리뷰가 데이터 리포트로 이어집니다.</p>
+    </div>
+  </div>
+
+  <h2>안전 · 보호 기준 3가지</h2>
+  <div class="threecol">
+    <div class="card sf-card">
+      <span class="chip">①</span> <b>KC 인증 완료 · 위험 요소 제외</b>
+      <p class="sub">KC 인증을 마치고 입는 데 문제없는 제품만 받아요. KC 미인증 시제품, 단추 탈락, 날카로운 부자재가 있는 제품은 제외합니다.</p>
+    </div>
+    <div class="card sf-card">
+      <span class="chip">②</span> <b>라벨 컷 허용 · 재판매 금지</b>
+      <p class="sub">브랜드 보호를 위해 라벨 컷·표시를 허용해요. 회원은 신청할 때 '재판매 금지 동의'(당근 등 되팔기 금지)를 체크해야 신청됩니다.</p>
+    </div>
+    <div class="card sf-card">
+      <span class="chip">③</span> <b>사실 기반 표현만</b>
+      <p class="sub">'폐기 줄이기' · '재고 순환' · '버려질 샘플의 두 번째 쓸모'처럼 사실에 기반한 표현만 써요. 근거 자료가 필요한 과장된 환경 표현은 쓰지 않습니다.</p>
+    </div>
+  </div>
 
   <h2>내 브랜드 소개 (회원 사이트 브랜드관에 보이는 내용)</h2>
   <div class="card" id="brandInfo"><div class="empty">불러오는 중…</div></div>
@@ -194,14 +236,23 @@
     <div class="note"><b>파일럿 목표 규모</b> — 첫 3개월 출생월 6개 층 × 40가정 ≈ 240가정, 첫 캠페인은 그중 20~30가정(제안 단계 목표치).</div>
   </div>
 
-  <h2>② 캠페인 내용 — 추가로 물어볼 후기 질문</h2>
+  <h2>② 캠페인 내용 — 트랙 · 추가로 물어볼 후기 질문</h2>
   <div class="card">
     <label class="f" for="title">캠페인 제목 (예: 신제품 보습워시 체험)</label>
     <input id="title" type="text" maxlength="40" placeholder="예: 신제품 보습워시 체험">
+    <label class="f" for="track">트랙 선택</label>
+    <select id="track">
+      <option value="b-grade">B급·촬영 샘플 나눔 — 입구 · 폐기 줄이기</option>
+      <option value="testbed" selected>신제품 출시 전 테스트베드 — 본체 · 리뷰·데이터</option>
+    </select>
     <label class="f" for="q1">추가 질문 1 (선택 — 답할수록 후기가 자세해져요)</label>
     <input id="q1" type="text" maxlength="80" placeholder="예: 거품이 어땠나요?">
     <label class="f" for="q2">추가 질문 2 (선택)</label>
     <input id="q2" type="text" maxlength="80" placeholder="예: 첫날 밤 사용감은?">
+    <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:calc(13px * var(--fs));font-weight:700;line-height:1.5">
+      <input id="safetyConfirm" type="checkbox" style="width:20px;min-height:20px;margin-top:1px;flex:0 0 auto">
+      <span>안전 기준을 확인했어요 — ① KC 인증 완료·입는 데 문제없는 제품만(미인증 시제품·단추 탈락·날카로운 부자재 제외) ② 라벨 컷·표시 허용, 회원 재판매 금지 동의 필수 ③ 폐기 줄이기·재고 순환 등 사실 기반 표현만</span>
+    </label>
     <div class="bar"><button type="button" id="send">선택한 월령·등급으로 캠페인 보내기</button><span id="sendInfo" class="sub"></span></div>
     <div class="note">보내는 방식: 선택된 회원에게 <b>사이트 안 알림</b>이 가고, 각자 마이페이지·샘플 화면에서 확인합니다(회원에게 연락처가 없어 이메일·알림톡 발송은 다음 단계). 배송 연계는 회원이 신청 화면에서 <b>별도 체크 동의</b>한 경우에만 진행하고, 받는 분 성함·주소·연락처는 그 캠페인 배송에만 쓰고 <b>배송 완료 후 파기</b>합니다.<br>샘플 캠페인으로 받은 제품의 후기에는 <b>‘제공받음’ 표시가 서비스에서 자동으로 붙습니다</b>. 회원이 자발적으로 쓰는 후기라 브랜드가 내용을 고치거나 지울 수 없습니다.</div>
   </div>
@@ -244,9 +295,11 @@
     } catch (e) { el('members').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
   }
   async function send() {
+    if (!el('safetyConfirm').checked) { el('sendInfo').textContent = '안전 기준 확인을 체크해 주세요.'; return; }
     var body = {
       title: el('title').value, band: el('band').value, grade: el('grade').value, count: Number(el('count').value || 0),
-      closeAt: el('closeAt').value, questions: [el('q1').value, el('q2').value].filter(function (x) { return x && x.trim(); })
+      closeAt: el('closeAt').value, track: el('track').value, safetyConfirmed: true,
+      questions: [el('q1').value, el('q2').value].filter(function (x) { return x && x.trim(); })
     };
     try {
       var d = await api('api/brand/campaign', { method: 'POST', body: JSON.stringify(body) });

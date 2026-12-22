@@ -821,6 +821,44 @@ def main():
         check(bp_ex["usable"] == bp_ex["example"] and bp_ex["usable"] > 0
               and all(p["example"] for p in bp_ex["photos"]), "예시 브랜드 사진은 예시 표시로 기본 허용")
 
+        print("─ 10-10. 2트랙 샘플 — B급·샘플 나눔 / 신제품 테스트 + 재판매 금지 동의")
+        ld = requests.get(B + "/api/load").json()
+        trk = {s["id"]: s.get("track") for s in ld["samples"]}
+        check(sum(1 for v in trk.values() if v == "b-grade") == 4 and sum(1 for v in trk.values() if v == "testbed") == 12,
+              "샘플 트랙 태그: B급·샘플 나눔 4 · 신제품 테스트 12")
+        bg = [s for s in ld["samples"] if s.get("track") == "b-grade"]
+        check(all(("KC 인증" in s["note"]) and ("라벨 컷" in s["note"]) and ("되팔기 금지" in s["note"]) for s in bg),
+              "B급 샘플 안내: KC 인증 완료 · 라벨 컷 허용 · 되팔기 금지")
+        check(any("촬영" in s["name"] for s in bg) and any("이월" in s["name"] for s in bg)
+              and any("미세 오염" in s["name"] for s in bg) and any("실밥" in s["name"] for s in bg),
+              "B급 샘플 유형: 촬영용 · 미세 오염 · 실밥 · 라벨 미스 · 이월 재고")
+        check(all("친환경" not in (s.get("note", "") + s.get("name", "")) for s in ld["samples"]),
+              "샘플 문구에 '친환경' 과장 표현 없음")
+        u = requests.Session()
+        u.post(B + "/api/auth/dev", json={})
+        u.post(B + "/api/profile", json={"guardian": "트랙 엄마", "baby": "트랙이", "birthYm": "2026-10", "sex": "남아",
+                                        "privacyConsent": True, "guardianConsent": True, "brandConsent": True})
+        r = u.post(B + "/api/samples/s13/apply", json={"brandConsent": True, "shippingConsent": True})
+        check(r.status_code == 400 and "재판매" in r.json().get("error", ""), "B급·샘플 나눔: 재판매 금지 동의 없으면 400")
+        r = u.post(B + "/api/samples/s13/apply", json={"brandConsent": True, "noResaleConsent": True})
+        check(r.status_code == 400, "B급·샘플 나눔도 샘플 배송 동의 없으면 400")
+        r = u.post(B + "/api/samples/s13/apply", json={"brandConsent": True, "shippingConsent": True, "noResaleConsent": True})
+        check(r.status_code == 200 and r.json()["samples"]["s13"]["appliedAt"], "B급·샘플 나눔: 재판매 금지 동의 체크 후 신청")
+        r = u.post(B + "/api/samples/s2/apply", json={"brandConsent": True, "shippingConsent": True})
+        check(r.status_code == 200 and r.json()["samples"]["s2"]["appliedAt"], "신제품 테스트 신청은 재판매 동의 없이 기존대로")
+        r = u.post(B + "/api/items", json={"kind": "clothes", "name": "간편 기부 테스트 옷", "size": "70호",
+                                           "note": "[간편 기부] 당근 대신 나눔", "listingMode": "donate"})
+        check(r.status_code == 200 and any(it["name"] == "간편 기부 테스트 옷" and it["note"].startswith("[간편 기부]")
+                                           for it in r.json()["myItems"]), "간편 기부 등록: 기존 등록 API와 호환(메모 접두 태그)")
+        brs = requests.Session()
+        brs.get(B + "/brand?key=test-brand-key")
+        r = brs.post(B + "/api/brand/campaign", json={"title": "B급 나눔 캠페인", "band": "0~3개월", "grade": "any", "count": 1,
+                                                    "track": "b-grade", "safetyConfirmed": True, "closeAt": "2027-02-01"})
+        check(r.status_code == 200 and r.json().get("track") == "b-grade", "브랜드 캠페인: 2트랙(track) 지정 보내기")
+        check("B급·촬영 샘플 나눔" in brs.get(B + "/brand?key=test-brand-key").text
+              and "신제품 출시 전 테스트베드" in brs.get(B + "/brand?key=test-brand-key").text,
+              "브랜드 페이지 HTML: 2트랙 안내 반영")
+
         print("─ 11. 예시 데이터 끄기 (RELAY_SEED_EXAMPLES=0)")
         srv2_dir = os.path.join(tmp, "data2")
         srv2 = Server(srv2_dir, {"RELAY_SEED_EXAMPLES": "0", "RELAY_PREFILL": "0"})
