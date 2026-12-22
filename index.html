@@ -7,8 +7,11 @@
 <meta name="theme-color" content="#FAF7EE">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<script>try{var f=localStorage.getItem('relay.font');if(f==='lg'||f==='xl')document.documentElement.setAttribute('data-font',f);}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap">
+<script>try{var f=localStorage.getItem('relay.font');if(f==='sm'||f==='lg')document.documentElement.setAttribute('data-font',f);else if(f==='xl'){localStorage.setItem('relay.font','md');document.documentElement.removeAttribute('data-font');}}catch(e){}</script>
 <title>베베 릴레이</title>
 <style>
   /*
@@ -17,7 +20,7 @@
     순백 종이(#FFFFFF) + 딥 플럼 잉크(#3B2552) + 소프트 피치/코랄(#F08A7E),
     왼쪽 세로 파스텔 인덱스 탭과 딥 플럼 책등(#412B59~#3B2552), 얇은 가로선(#ECE8F0),
     전체 글꼴은 맘맘(mom-mom.net)처럼 Pretendard Variable 하나로 통일 — 700 굵기 중심, 타이트 자간(-0.03~-0.04em).
-    글씨 크기 옵션: html[data-font="lg"|"xl"] → --fs 배율을 모든 font-size 에 곱한다.
+    글씨 크기 옵션: html[data-font="sm"|"lg"] → --fs 배율을 모든 font-size 에 곱한다. (보통 md = 기본 1 · 아주 크게 xl 은 없앰)
   */
   :root {
     --fs: 1;
@@ -59,8 +62,8 @@
     --rail-w: 40px;
     --binder-w: 1000px;
   }
+  html[data-font="sm"] { --fs: 0.88; }
   html[data-font="lg"] { --fs: 1.16; }
-  html[data-font="xl"] { --fs: 1.36; }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { -webkit-text-size-adjust: 100%; background: var(--bg); }
@@ -107,18 +110,18 @@
   .brand-txt h1 { font-family: var(--font-display); font-size: calc(18px * var(--fs)); font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; white-space: nowrap; }
   .brand-txt p { margin-top: 1px; font-size: calc(12px * var(--fs)); color: var(--faint); line-height: 1.3; letter-spacing: -0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .top-r { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
-  .top-fs {
-    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 1px;
-    height: 34px; min-width: 44px; padding: 0 11px; border-radius: 999px;
+  .top-gear {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+    height: 34px; min-width: 44px; padding: 0 10px; border-radius: 999px;
     border: 1.5px solid var(--ink); background: #FFFFFF; color: var(--ink);
-    font-family: var(--font-display); font-size: calc(14px * var(--fs)); font-weight: 700; line-height: 1; cursor: pointer;
-    transition: background-color .15s, color .15s;
+    cursor: pointer; transition: background-color .15s, color .15s;
   }
-  .top-fs .fs-plus { display: inline-block; font-family: inherit; font-size: calc(13px * var(--fs)); font-weight: 700; line-height: 1; color: var(--accent-deep); vertical-align: 0; }
-  .top-fs.is-up { background: var(--ink); color: #FFFFFF; }
-  .top-fs.is-up .fs-plus { color: #F6CEC8; }
-  html[data-font="lg"] .brand-txt p, html[data-font="xl"] .brand-txt p { display: none; }
-  .top-fs:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .top-gear .glyph { width: 20px; height: 20px; }
+  .top-gear:active { background: var(--fill); }
+  .top-gear[aria-current="page"] { background: var(--ink); color: #FFFFFF; }
+  .top-gear[hidden] { display: none; }
+  .top-gear:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  html[data-font="lg"] .brand-txt p { display: none; }
   .pill-demo {
     flex: 0 0 auto; padding: 7px 12px; border-radius: 99px; border: 1.5px solid var(--ink);
     background: #FFFFFF; color: var(--ink); font-size: calc(12.5px * var(--fs)); font-weight: 700; line-height: 1.2; cursor: pointer;
@@ -885,22 +888,6 @@
   .su-hero p { font-size: calc(14.5px * var(--fs)); }
   .su-hint { font-size: calc(13px * var(--fs)); }
 
-  /* 글씨 크기 설정 (마이페이지 최상단) */
-  .font-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-  .font-opt {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-    min-height: 80px; padding: 8px 4px; border-radius: 16px;
-    border: 1.5px solid var(--line-strong); background: #FFFFFF; color: var(--sub); cursor: pointer;
-    transition: border-color .15s, background-color .15s, color .15s;
-  }
-  .font-opt .fo-sample { font-family: var(--font-display); font-weight: 700; line-height: 1.1; color: var(--ink); }
-  .font-opt[data-size="md"] .fo-sample { font-size: calc(15px * var(--fs)); }
-  .font-opt[data-size="lg"] .fo-sample { font-size: calc(19px * var(--fs)); }
-  .font-opt[data-size="xl"] .fo-sample { font-size: calc(23px * var(--fs)); }
-  .font-opt .fo-label { font-size: calc(13px * var(--fs)); font-weight: 700; line-height: 1.3; }
-  .font-opt[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #FFFFFF; }
-  .font-opt[aria-pressed="true"] .fo-sample { color: #FFFFFF; }
-  .font-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   /* 시트 · 입력 */
   .sheet-backdrop { background: rgba(28, 17, 43, .48); }
@@ -1877,6 +1864,143 @@
     .sheet { max-width: 620px; }
   }
 
+
+  /* ══ 사이트 설정 (다크 차콜 · 2026-12-23) ═══════════════════════
+     참고 화면: 어두운 차콜 배경 · 큰 세리프 Settings 제목 · 짧은 헤어라인 구분선 ·
+     원형 라디오 · 켬/끔 토글 스위치. 이 화면에서만 어둡고, 다른 화면은 기존 그대로. */
+  /* 상단 설정(기어) 버튼 — 팝 스티커 톤(크림 화면). 기존 '가+' 버튼 자리 */
+  .top-gear {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+    height: 36px; min-width: 46px; padding: 0 11px; border-radius: 999px;
+    border: 1.5px solid #1E2028; background: #FFFFFF; color: #1E2028;
+    box-shadow: 1.5px 1.5px 0 rgba(30, 32, 40, .92); cursor: pointer;
+    transition: background-color .15s, color .15s;
+  }
+  .top-gear .glyph { width: 20px; height: 20px; }
+  .top-gear:active { background: var(--fill); }
+  .top-gear[aria-current="page"] { background: var(--stk-yellow, #F5E453); color: #1E2028; }
+  .top-gear[hidden] { display: none; }
+  .top-gear:focus-visible { outline: 2px solid var(--cobalt, #3B57D9); outline-offset: 2px; }
+
+  html.settings-mode, body.settings-mode { background: #1E1E1D; }
+  body.settings-mode .app, body.settings-mode .page { background: #1E1E1D; }
+  body.settings-mode .topbar { background: rgba(30, 30, 29, .94); border-bottom-color: #353431; }
+  body.settings-mode .brand-mark { background: #F0EFEA; color: #1E1E1D; border-color: #F0EFEA; box-shadow: none; }
+  body.settings-mode .brand-txt h1 { color: #F0EFEA; }
+  body.settings-mode .brand-txt h1::after { background: #F0EFEA; color: #1E1E1D; border-color: #F0EFEA; box-shadow: none; }
+  body.settings-mode .brand-txt p { color: #9A9892; }
+  body.settings-mode .tabbar { background: #262624; border-color: #4A4946; box-shadow: 2px 2px 0 rgba(0, 0, 0, .5); }
+  body.settings-mode .tab { color: #A9A7A0; }
+  body.settings-mode .tab:active { background: #353431; }
+  body.settings-mode .tab[aria-current="page"] { background: #EDECE6; color: #1E1E1D; }
+  body.settings-mode .top-gear { border-color: #EDECE6; background: transparent; color: #EDECE6; }
+  body.settings-mode .top-gear[aria-current="page"] { background: #EDECE6; color: #1E1E1D; }
+  body.settings-mode .pill-demo { border-color: #EDECE6; background: transparent; color: #EDECE6; }
+  body.settings-mode .pill-demo.has { background: #F08A7E; border-color: #F08A7E; color: #1E1E1D; }
+  body.settings-mode .settings-back { margin-top: 6px; padding: 0; border: 0; background: transparent; box-shadow: none; color: #A9A7A0; }
+  body.settings-mode .dhead { padding-top: 2px; }
+  body.settings-mode .dhead-en { font-family: "Playfair Display", Georgia, "Times New Roman", serif; font-size: calc(46px * var(--fs)); font-weight: 800; letter-spacing: -0.015em; color: #F3F2ED; }
+  body.settings-mode .dhead-kr { display: inline-block; padding: 0; border: 0; background: transparent; box-shadow: none; transform: none; color: #A9A7A0; font-weight: 700; }
+  body.settings-mode .rule2 { height: 1px; background: #353431; border-radius: 0; margin-top: 12px; }
+  body.settings-mode .rule2::before { left: 0; top: -1px; height: 3px; width: 32%; background: #F3F2ED; border: 0; border-radius: 2px; }
+  .set-page { color: #F0EFEA; }
+  .set-page .sec { margin-top: 28px; }
+  .set-page .sec + .sec::before { display: block; content: ""; width: 40px; height: 1px; background: #3A3936; margin: 0 0 14px; }
+  .set-label { display: block; font-family: var(--font-display); font-size: calc(19px * var(--fs)); font-weight: 700; line-height: 1.35; letter-spacing: -0.03em; color: #F0EFEA; }
+  .set-sub { margin-top: 5px; font-size: calc(13.5px * var(--fs)); line-height: 1.55; color: #A5A39C; }
+  .set-row-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; }
+  .set-value-link {
+    flex: 0 0 auto; padding: 0; border: 0; background: transparent; color: #F0EFEA; cursor: pointer;
+    font-size: calc(15.5px * var(--fs)); font-weight: 700; letter-spacing: -0.03em;
+    text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px;
+  }
+  .set-value-link:focus-visible, .set-radio:focus-visible, .set-toggle:focus-visible,
+  .set-text-btn:focus-visible, .set-link:focus-visible, .set-linkbtn:focus-visible,
+  .set-input:focus-visible, .set-page .btn:focus-visible { outline: 2px solid #F08A7E; outline-offset: 3px; }
+
+  /* 원형 라디오 (글씨 크기 · 우리 아기 상태·성별) */
+  .set-radios { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 14px; }
+  .set-radio {
+    display: inline-flex; align-items: center; gap: 9px; padding: 6px 0;
+    border: 0; background: transparent; color: #B9B7B0; cursor: pointer;
+    font-family: inherit; font-size: calc(15.5px * var(--fs)); font-weight: 700; letter-spacing: -0.03em;
+  }
+  .set-radio .sr-dot {
+    width: 24px; height: 24px; flex: 0 0 auto; border-radius: 50%;
+    border: 1.8px solid #EDECE6; display: grid; place-items: center;
+  }
+  .set-radio .sr-dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #F3F2ED; opacity: 0; transform: scale(.5); transition: opacity .15s, transform .15s; }
+  .set-radio[aria-pressed="true"] { color: #F3F2ED; }
+  .set-radio[aria-pressed="true"] .sr-dot::after { opacity: 1; transform: scale(1); }
+
+  /* 토글 스위치 (알림 설정) */
+  .set-toggle-list { margin-top: 8px; }
+  .set-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-top: 1px solid #2E2D2B; }
+  .set-toggle-row:first-child { border-top: 0; }
+  .set-toggle-row b { display: block; font-size: calc(15.5px * var(--fs)); font-weight: 700; letter-spacing: -0.03em; color: #F0EFEA; }
+  .set-toggle-row small { display: block; margin-top: 2px; font-size: calc(12.5px * var(--fs)); color: #8F8D87; line-height: 1.5; }
+  .set-toggle-row.is-off b { color: #8F8D87; }
+  .set-toggle {
+    position: relative; flex: 0 0 auto; width: 52px; height: 30px; border-radius: 99px;
+    border: 0; background: #383734; cursor: pointer; transition: background-color .15s;
+  }
+  .set-toggle::after { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #8B8984; transition: transform .15s, background-color .15s; }
+  .set-toggle[aria-checked="true"] { background: #EDECE6; }
+  .set-toggle[aria-checked="true"]::after { transform: translateX(22px); background: #1E1E1D; }
+
+  /* 우리 아기 입력 */
+  .set-form { margin-top: 6px; }
+  .set-field { margin-top: 14px; }
+  .set-field-label { display: block; font-size: calc(13px * var(--fs)); font-weight: 700; color: #A5A39C; letter-spacing: -0.03em; }
+  .set-input {
+    width: 100%; height: 48px; margin-top: 6px; padding: 0 14px; border-radius: 12px;
+    border: 1.5px solid #3F3E3A; background: #262625; color: #F0EFEA;
+    font-family: inherit; font-size: calc(15.5px * var(--fs)); font-weight: 600; letter-spacing: -0.03em;
+  }
+  .set-input::placeholder { color: #7D7B76; }
+  .set-input:focus { outline: none; border-color: #EDECE6; box-shadow: 0 0 0 3px rgba(237, 236, 230, .12); }
+  .set-input[type="date"] { color-scheme: dark; }
+  .set-age { margin-top: 8px; font-size: calc(13.5px * var(--fs)); font-weight: 700; color: #D9D7D0; line-height: 1.5; }
+
+  /* 현황 요약 행 · 링크 · 하단 */
+  .set-kv { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid #2E2D2B; }
+  .set-kv:first-child { border-top: 0; padding-top: 4px; }
+  .set-kv span { font-size: calc(13.5px * var(--fs)); color: #A5A39C; }
+  .set-kv b { font-size: calc(14.5px * var(--fs)); font-weight: 700; color: #F0EFEA; text-align: right; }
+  .set-linkbtn {
+    display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; padding: 0;
+    border: 0; background: transparent; color: #EDECE6; cursor: pointer;
+    font-family: inherit; font-size: calc(14px * var(--fs)); font-weight: 700; letter-spacing: -0.03em;
+    text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.4px;
+  }
+  .set-account-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; }
+  .set-account-line b { font-size: calc(16.5px * var(--fs)); font-weight: 700; color: #F0EFEA; }
+  .set-account-line span { font-size: calc(13.5px * var(--fs)); color: #A5A39C; }
+  .set-account-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 20px; margin-top: 14px; }
+  .set-text-btn { padding: 0; border: 0; background: transparent; cursor: pointer; font-family: inherit; font-size: calc(14.5px * var(--fs)); font-weight: 700; letter-spacing: -0.03em; }
+  .set-text-btn.danger { color: #F08A7E; }
+  .set-text-btn.muted { color: #8F8D87; }
+  .set-guide-list { margin-top: 6px; }
+  .set-guide-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 15px 0; border: 0; border-top: 1px solid #2E2D2B; background: transparent; cursor: pointer; text-align: left; }
+  .set-guide-row:first-child { border-top: 0; }
+  .set-guide-row b { font-size: calc(15.5px * var(--fs)); font-weight: 700; color: #F0EFEA; letter-spacing: -0.03em; }
+  .set-guide-row span { font-size: calc(13px * var(--fs)); color: #8F8D87; }
+  .set-guide-row .set-go { font-size: calc(20px * var(--fs)); line-height: 1; color: #8F8D87; }
+  .set-guide-static { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 0; border-top: 1px solid #2E2D2B; }
+  .set-guide-static b { font-size: calc(15.5px * var(--fs)); font-weight: 700; color: #F0EFEA; letter-spacing: -0.03em; }
+  .set-guide-static span { font-size: calc(13px * var(--fs)); color: #8F8D87; }
+  .set-page .btn.primary { background: #F0EFEA; color: #1E1E1D; border-color: #F0EFEA; box-shadow: none; }
+  .set-page .btn.primary:active { background: #DAD8D2; box-shadow: none; transform: none; }
+  .set-page .btn.ghost { background: transparent; color: #EDECE6; border-color: #54534F; box-shadow: none; }
+  .set-page .btn:disabled { opacity: .38; }
+
+  /* 마이 화면 설정 진입 행 (기존 밝은 톤) */
+  .set-shortcut { width: 100%; border: 0; background: transparent; cursor: pointer; text-align: left; font: inherit; color: var(--ink); padding-left: 0; padding-right: 0; }
+  .set-shortcut h3 { display: inline-flex; align-items: center; gap: 6px; }
+  .set-shortcut .set-shortcut-arrow { font-size: calc(22px * var(--fs)); line-height: 1; color: var(--faint); }
+  .set-shortcut:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+  #mePhotoConsent { scroll-margin-top: 72px; }
+
 </style>
 </head>
 <body>
@@ -1901,6 +2025,7 @@
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
     <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 4h11a1 1 0 0 1 1 1v15l-6.5-4.2L5.5 20V5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
     <symbol id="i-bookmark-on" viewBox="0 0 24 24"><path d="M6.5 4h11a1 1 0 0 1 1 1v15l-6.5-4.2L5.5 20V5a1 1 0 0 1 1-1z" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>
 
@@ -1925,7 +2050,7 @@
         </div>
       </div>
       <div class="top-r">
-        <button type="button" class="top-fs" id="fontQuick" data-act="font-quick" aria-label="글씨 크기 조절" title="글씨 크기">가<span class="fs-plus">+</span></button>
+        <button type="button" class="top-gear" id="settingsBtn" data-act="settings-open" aria-label="설정" title="설정" hidden><svg class="glyph" aria-hidden="true"><use href="#i-gear"></use></svg></button>
         <button type="button" class="pill-demo" id="notifBtn" data-act="notif-open" hidden>알림 <span id="notifN">0</span></button>
       </div>
     </header>
@@ -1951,6 +2076,7 @@
   var ITEM_OPTIONS = { statusTypes: ['새상품', '중고'], conditionGrades: ['최상', '상', '중'], boxTagStatuses: ['있음', '택만 있음', '없음'], usageCountBands: ['미사용', '1~3회', '4~10회', '10회 이상'], laundryStatuses: ['세탁 완료', '세탁 미완료', '사용 전 세탁 권장'] };
   var SIZE_ALERT_OPTIONS = { sizes: ['60호', '70호', '75호', '80호', '85호', '90호', '95호', '100호', '110호'], categories: ['전체', '바디슈트', '우주복', '외출복', '실내복', '잠옷', '모자', '양말', '신발', '턱받이', '장난감', '용품'], seasons: ['봄/가을', '여름', '겨울', '사계절'] };
   var CONSENT_TEXT = '개인정보 수집·이용 동의 — 항목: 닉네임, 아이 태명·닉네임, 아이의 출생 연·월과 성별. 목적: 개월 수 기준 짝짓기와 주고받은 기록 관리. 보유: 탈퇴 시까지.';
+  var APP_VERSION = '0.9.0';
 
   var state = {
     seed: (window.initialData && window.initialData.items) ? window.initialData : null,
@@ -1975,7 +2101,10 @@
     feedBand: '전체',
     feedTheme: null,
     feedLimit: 8,
-    savedFeed: loadSavedFeed()
+    savedFeed: loadSavedFeed(),
+    notifPrefs: null,
+    babyForm: null,
+    settingsFrom: null
   };
 
   /* ── 홈 탐색 피드 북마크 (localStorage['relay.saved']) ── */
@@ -1985,23 +2114,85 @@
   function persistSavedFeed() { try { localStorage.setItem('relay.saved', JSON.stringify(state.savedFeed || [])); } catch (e) {} }
   function isFeedSaved(id) { return (state.savedFeed || []).indexOf(id) !== -1; }
 
-  /* ── 글씨 크기 옵션 (localStorage · html[data-font]) ── */
+  /* ── 글씨 크기 옵션 (localStorage · html[data-font] · sm | md | lg) ── */
   var FONT_KEY = 'relay.font';
-  var FONT_LABEL = { md: '보통', lg: '크게', xl: '아주 크게' };
+  var FONT_LABEL = { sm: '작게', md: '보통', lg: '크게' };
   function getFontSize() {
-    try { var v = localStorage.getItem(FONT_KEY); return (v === 'lg' || v === 'xl') ? v : 'md'; } catch (e) { return 'md'; }
+    try { var v = localStorage.getItem(FONT_KEY); return (v === 'sm' || v === 'lg') ? v : 'md'; } catch (e) { return 'md'; }
   }
   function applyFontSize(v, silent) {
-    var f = (v === 'lg' || v === 'xl') ? v : 'md';
+    var f = (v === 'sm' || v === 'lg') ? v : 'md';
     if (f === 'md') document.documentElement.removeAttribute('data-font');
     else document.documentElement.setAttribute('data-font', f);
     try { localStorage.setItem(FONT_KEY, f); } catch (e2) {}
     [].forEach.call(document.querySelectorAll('[data-act="font-set"]'), function (b) {
-      b.setAttribute('aria-pressed', b.getAttribute('data-size') === f ? 'true' : 'false');
+      var on = b.getAttribute('data-size') === f;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
     });
-    var q = el('fontQuick');
-    if (q) { q.classList.toggle('is-up', f !== 'md'); q.setAttribute('aria-label', '글씨 크기: ' + FONT_LABEL[f] + ' — 눌러서 바꾸기'); }
     if (!silent) toast('글씨 크기 · ' + FONT_LABEL[f]);
+  }
+
+  /* ── 알림 설정 (이 기기 localStorage['relay.notif'] = { all, size, samples }) ── */
+  var NOTIF_PREF_KEY = 'relay.notif';
+  function notifPrefs() {
+    if (state.notifPrefs) return state.notifPrefs;
+    var d = { all: true, size: true, samples: true };
+    try {
+      var v = JSON.parse(localStorage.getItem(NOTIF_PREF_KEY) || '{}');
+      if (v && typeof v === 'object') {
+        if (typeof v.all === 'boolean') d.all = v.all;
+        if (typeof v.size === 'boolean') d.size = v.size;
+        if (typeof v.samples === 'boolean') d.samples = v.samples;
+      }
+    } catch (e) {}
+    state.notifPrefs = d;
+    return d;
+  }
+  function saveNotifPrefs() { try { localStorage.setItem(NOTIF_PREF_KEY, JSON.stringify(notifPrefs())); } catch (e) {} }
+  function notifVisible(n) {
+    var p = notifPrefs();
+    if (!p.all) return false;
+    if (n.kind === 'size_alert' && !p.size) return false;
+    if ((n.kind === 'sample' || n.kind === 'campaign') && !p.samples) return false;
+    return true;
+  }
+  function visibleNotifs() {
+    return ((state.me && state.me.notifications) || []).filter(notifVisible);
+  }
+  function visibleUnreadCount() {
+    return visibleNotifs().filter(function (n) { return !n.read; }).length;
+  }
+
+  /* ── 아이 생일 도우미 (birthDate 있으면 날짜, 없으면 birthYm 의 1일로 본다) ── */
+  function birthDateOf(p) {
+    if (!p) return '';
+    if (p.birthDate) return p.birthDate;
+    return p.birthYm ? p.birthYm + '-01' : '';
+  }
+  function isUnbornProfile(p) {
+    var bd = birthDateOf(p);
+    if (!bd) return false;
+    if (p && p.birthDate) return bd > todayStr();
+    return !!(p && p.birthYm && p.birthYm > todayStr().slice(0, 7));
+  }
+  function daysUntil(dateStr) {
+    var a = String(todayStr()).split('-'), b = String(dateStr).split('-');
+    if (b.length !== 3) return 0;
+    var t0 = Date.UTC(Number(a[0]), Number(a[1]) - 1, Number(a[2]));
+    var t1 = Date.UTC(Number(b[0]), Number(b[1]) - 1, Number(b[2]));
+    return Math.round((t1 - t0) / 86400000);
+  }
+  function profileAgeText(bd) {
+    if (!bd || !/^\d{4}-\d{2}-\d{2}$/.test(bd)) return '';
+    var today = todayStr();
+    if (bd > today) {
+      var dn = daysUntil(bd);
+      return '아직 태어나기 전이에요 · 출생 예정일까지 ' + dn + '일 남았어요';
+    }
+    var ym = bd.slice(0, 7);
+    var m = monthsOf(ym);
+    return '만 ' + Math.max(0, m) + '개월 · ' + ymLabel(ym) + ' 기준';
   }
   function setFab(show) {
     var f = el('fabAdd');
@@ -2016,13 +2207,16 @@
     grade: { en: 'Grade', kr: '내 선배 등급' },
     samples: { en: 'Samples', kr: '샘플 캠페인' },
     brands: { en: 'Brands', kr: '브랜드관' },
-    me: { en: 'Settings', kr: '내 설정' }
+    me: { en: 'Settings', kr: '내 설정' },
+    settings: { en: 'Settings', kr: '사이트 설정' }
   };
   function pageHead() {
-    var now = new Date();
     if (state.tab === 'home') return '';
     var m = TAB_META[state.tab] || { en: 'Bebe Relay', kr: '' };
-    return '<header class="dhead" aria-label="' + esc(m.kr) + '">' +
+    var back = state.tab === 'settings'
+      ? '<button type="button" class="backbtn settings-back" data-act="settings-back">‹ 마이페이지</button>'
+      : '';
+    return back + '<header class="dhead" aria-label="' + esc(m.kr) + '">' +
       '<div class="dhead-top"><h2 class="dhead-en">' + esc(m.en) + '</h2><span class="dhead-kr">' + esc(m.kr) + '</span></div>' +
       '<div class="rule2" aria-hidden="true"></div>' +
     '</header>';
@@ -2167,6 +2361,9 @@
       await loadSizeAlerts();
       state.booted = true;
       if (state.me.auth && state.me.auth.loggedIn && state.me.profile) state.tab = state.tab === 'signup' ? 'home' : state.tab;
+      if (window.location.hash === '#settings' && state.me.auth && state.me.auth.loggedIn && state.me.profile) {
+        state.tab = 'settings'; state.settingsFrom = 'me';
+      }
       var wantBrand = null;
       try { wantBrand = new URLSearchParams(window.location.search).get('brand'); } catch (e3) {}
       if (wantBrand && state.me.auth && state.me.auth.loggedIn && state.me.profile) {
@@ -2313,13 +2510,28 @@
   }
 
   /* ── 화면 그리기 ─────────────────────── */
-  function renderTopbar(loggedIn, unread) {
+  function setSettingsMode(on) {
+    document.documentElement.classList.toggle('settings-mode', !!on);
+    document.body.classList.toggle('settings-mode', !!on);
+  }
+  function renderTopbar(loggedIn, unread, showSettings) {
     var btn = el('notifBtn');
     if (!btn) return;
-    btn.hidden = !loggedIn;
-    btn.classList.toggle('has', !!unread);
+    var prefs = notifPrefs();
+    var badge = loggedIn ? visibleUnreadCount() : 0;
+    if (unread != null && typeof unread === 'number') {
+      // 호출한 쪽이 서버 미읽음 수를 넘겼으면, 알림 설정으로 가려진 것까지 빼고 다시 센다.
+      badge = loggedIn ? visibleUnreadCount() : 0;
+    }
+    btn.hidden = !loggedIn || !prefs.all;
+    btn.classList.toggle('has', !!badge);
     var n = el('notifN');
-    if (n) n.textContent = unread || 0;
+    if (n) n.textContent = badge;
+    var sb = el('settingsBtn');
+    if (sb) {
+      sb.hidden = !showSettings;
+      sb.setAttribute('aria-current', state.tab === 'settings' ? 'page' : 'false');
+    }
   }
 
   function renderAll() {
@@ -2331,26 +2543,33 @@
     var view = el('view');
 
     if (!loggedIn) {
+      setSettingsMode(false);
+      clearSettingsHash();
       tabbar.hidden = true;
       setFab(false);
-      renderTopbar(false, 0);
+      renderTopbar(false, 0, false);
       view.innerHTML = viewLogin();
       return;
     }
     if (showSignup) {
+      setSettingsMode(false);
+      clearSettingsHash();
       tabbar.hidden = true;
       setFab(false);
-      renderTopbar(hasProfile, (state.me && state.me.unread) || 0);
+      renderTopbar(hasProfile, (state.me && state.me.unread) || 0, false);
       view.innerHTML = viewSignup();
       updateSignupSubmit();
       return;
     }
     tabbar.hidden = false;
-    renderTopbar(true, (state.me && state.me.unread) || 0);
-    if (['home', 'wardrobe', 'floors', 'journey', 'grade', 'samples', 'brands', 'me'].indexOf(state.tab) === -1) state.tab = 'home';
-    setFab(state.tab !== 'wardrobe' && state.tab !== 'me' && state.tab !== 'samples');
+    if (['home', 'wardrobe', 'floors', 'journey', 'grade', 'samples', 'brands', 'me', 'settings'].indexOf(state.tab) === -1) state.tab = 'home';
+    var inSettings = state.tab === 'settings';
+    setSettingsMode(inSettings);
+    renderTopbar(true, (state.me && state.me.unread) || 0, true);
+    setFab(state.tab !== 'wardrobe' && state.tab !== 'me' && state.tab !== 'samples' && !inSettings);
     [].forEach.call(tabbar.querySelectorAll('.tab'), function (b) {
-      b.setAttribute('aria-current', b.getAttribute('data-tab') === state.tab ? 'page' : 'false');
+      var cur = b.getAttribute('data-tab') === state.tab || (inSettings && b.getAttribute('data-tab') === 'me');
+      b.setAttribute('aria-current', cur ? 'page' : 'false');
     });
 
     var html = '';
@@ -2362,6 +2581,7 @@
     else if (state.tab === 'samples') html = viewSamples();
     else if (state.tab === 'brands') html = viewBrands();
     else if (state.tab === 'me') html = viewMe();
+    else if (state.tab === 'settings') html = viewSettings();
     view.innerHTML = pageHead() + html;
   }
 
@@ -2465,7 +2685,7 @@
             '<div class="su-select"><select class="input" id="suYear" data-su="y" aria-label="출생 연도">' + yearOpts + '</select></div>' +
             '<div class="su-select"><select class="input" id="suMonth" data-su="m" aria-label="출생 월">' + monthOpts + '</select></div>' +
           '</div>' +
-          '<span class="fld-hint">표시는 “' + yLabel + '”처럼 보여요. ‘일’은 받지 않아요.</span>' +
+          '<span class="fld-hint">표시는 “' + yLabel + '”처럼 보여요. 날짜(생년월일·출생 예정일)는 사이트 설정 › 우리 아기에서 바꿀 수 있어요.</span>' +
         '</div>' +
 
         '<div class="fld">' +
@@ -2748,6 +2968,8 @@
     var week = ['일', '월', '화', '수', '목', '금', '토'];
     var dateLine = (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + week[now.getDay()] + '요일';
     var floorTxt = fl ? fl.label + '층' : (months >= 18 ? '졸업' : '태어나기 전');
+    var unbornHome = isUnbornProfile(p);
+    var agePart = unbornHome ? ('출생 예정 ' + (p.birthDate ? fmtDate(p.birthDate) : ymLabel(p.birthYm))) : ('만 ' + months + '개월');
     var floorBar = state.seed.floors.map(function (f) {
       return '<i class="' + (fl && fl.id === f.id ? 'on' : '') + '"></i>';
     }).join('');
@@ -2755,7 +2977,7 @@
     var cards = exploreCards();
 
     var heroHtml = '<section class="hero home-hero" aria-label="릴레이 찾기">' +
-      '<p class="hero-kicker">' + dateLine + ' · ' + esc(p.baby) + ' 만 ' + months + '개월 · ' + floorTxt + '</p>' +
+      '<p class="hero-kicker">' + dateLine + ' · ' + esc(p.baby) + ' ' + esc(agePart) + ' · ' + floorTxt + '</p>' +
       '<h2>우리 아기 개월 수에<br>딱 맞는 릴레이 찾기</h2>' +
       '<p class="hero-meta">같은 달에 태어난 1년 선배의 옷은 계절도 사이즈도 정확히 맞아요. 옷·용품·브랜드를 검색하고 월령으로 골라 보세요.</p>' +
       '<div class="hsearch">' +
@@ -2858,10 +3080,16 @@
     var now = new Date();
     var months = monthsOf(p.birthYm, now);
     var fl = floorOf(months);
+    var unborn = isUnbornProfile(p);
     var stats = computeStats();
     var g = gradeInfo(stats.passedClothes);
     var floorHtml = '';
-    if (fl) {
+    if (unborn) {
+      var dueTxt = p.birthDate
+        ? ('출생 예정일 ' + fmtDate(p.birthDate) + (daysUntil(p.birthDate) > 0 ? ' · ' + daysUntil(p.birthDate) + '일 남음' : ''))
+        : (ymLabel(p.birthYm) + ' · 태어나기 전');
+      floorHtml = '<div class="hero-floor"><span class="floor-chip">태어나기 전</span><span class="floor-next">' + esc(dueTxt) + '</span></div>';
+    } else if (fl) {
       var nextFloor = null;
       for (var i = 0; i < state.seed.floors.length; i++) if (state.seed.floors[i].lo === fl.hi) nextFloor = state.seed.floors[i];
       floorHtml = '<div class="hero-floor"><span class="floor-chip">' + fl.label + '층</span>' +
@@ -2880,8 +3108,8 @@
       : '1벌 넘기면 씨앗 선배';
     return '<section class="hero my-hero" aria-label="우리 아이">' +
         '<p class="hero-kicker">보호자 ' + esc(p.guardian) + ' 님</p>' +
-        '<div class="hero-line"><h2>' + esc(p.baby) + '</h2><span class="hero-age">만 ' + months + '개월</span></div>' +
-        '<p class="hero-meta">' + ymLabel(p.birthYm) + ' · ' + esc(p.sex) + '</p>' +
+        '<div class="hero-line"><h2>' + esc(p.baby) + '</h2><span class="hero-age">' + (unborn ? '태어나기 전' : ('만 ' + months + '개월')) + '</span></div>' +
+        '<p class="hero-meta">' + (unborn && p.birthDate ? ('출생 예정 ' + fmtDate(p.birthDate)) : ymLabel(p.birthYm)) + ' · ' + esc(p.sex) + '</p>' +
         floorHtml +
         '<div class="floorbar" role="img" aria-label="6개 월령 층 중 ' + (fl ? fl.label + '층' : '해당 층 없음') + '">' + floorBar + '</div>' +
       '</section>' +
@@ -2934,8 +3162,10 @@
     var quickSizes = (sizeAlertOptions().sizes || []).map(function (sz) {
       return '<button type="button" class="pick-chip" data-act="size-alert-quick" data-size="' + esc(sz) + '">' + esc(sz) + '</button>';
     }).join('');
+    var sizeNotifOff = !notifPrefs().all || !notifPrefs().size;
     return '<section class="sec">' +
       '<div class="sec-head"><h2>다음 사이즈 알림</h2><span class="sec-meta">곧 80호 필요할 때</span></div>' +
+      (sizeNotifOff ? '<p class="hint" style="margin-top:2px;color:var(--accent-deep)">사이트 설정에서 알림(전체 또는 다음 사이즈 알림)을 꺼 두어 새 옷 알림이 표시되지 않고 있어요.</p>' : '') +
       '<div class="card">' +
         (alertListHtml ? '<div class="alert-list">' + alertListHtml + '</div>'
           : '<p class="hint" style="margin-top:0">곧 필요할 사이즈를 미리 찜해 두면, 딱 맞는 옷이 새로 올라오는 순간 알려 드려요.</p>') +
@@ -3678,20 +3908,21 @@
         ((pcSum.photoBrandUsable || 0) > 0 ? '<div class="actions"><button type="button" class="btn ghost" data-act="photo-consent-revoke-all">브랜드 사진 사용 전체 철회</button></div>' : '') +
       '</div></section>';
 
-    var fontCur = getFontSize();
-    var fontSectionHtml = '<section class="sec" id="fontSetting">' +
-      '<div class="sec-head"><h2>글씨 크기</h2><span class="sec-meta">이 기기에 저장</span></div>' +
-      '<div class="font-opts" role="group" aria-label="글씨 크기">' +
-        '<button type="button" class="font-opt" data-act="font-set" data-size="md" aria-pressed="' + (fontCur === 'md') + '"><span class="fo-sample">가</span><span class="fo-label">보통</span></button>' +
-        '<button type="button" class="font-opt" data-act="font-set" data-size="lg" aria-pressed="' + (fontCur === 'lg') + '"><span class="fo-sample">가+</span><span class="fo-label">크게</span></button>' +
-        '<button type="button" class="font-opt" data-act="font-set" data-size="xl" aria-pressed="' + (fontCur === 'xl') + '"><span class="fo-sample">가++</span><span class="fo-label">아주 크게</span></button>' +
+    var settingsEntryHtml = '<section class="sec" id="meSettings">' +
+      '<div class="sec-head"><h2>사이트 설정</h2><span class="sec-meta">글씨 크기 · 알림 · 우리 아기</span></div>' +
+      '<div class="card me-card">' +
+        '<button type="button" class="me-row set-shortcut" id="meSettingsOpen" data-act="settings-open">' +
+          '<div><h3>' + icon('gear') + ' 설정</h3><p class="meta">글씨 크기, 알림, 우리 아기 정보, 계정과 안내를 한곳에서 바꿔요.</p></div>' +
+          '<div class="side"><span class="set-shortcut-arrow" aria-hidden="true">›</span></div>' +
+        '</button>' +
       '</div>' +
-      '<p class="hint">본문·버튼·탭 글씨가 한 번에 커져요. 고른 크기는 새로 열어도 그대로 유지돼요.</p>' +
     '</section>';
+    var bTxt = p.birthDate ? (isUnbornProfile(p) ? '출생 예정 ' + fmtDate(p.birthDate) : fmtDate(p.birthDate)) : ymLabel(p.birthYm);
 
     return '<section class="sec" style="margin-top:10px">' +
       '<div class="sec-head"><h2>마이페이지</h2>' + rgradeChip(rs) + '</div>' +
       myHeroHtml() +
+      settingsEntryHtml +
       pointsSectionHtml +
       myGradeHtml() +
       myAlertsHtml() +
@@ -3701,7 +3932,6 @@
         '<div class="card">' + myChainHtml() +
           '<button type="button" class="btn ghost wide" style="margin-top:12px" data-act="tab" data-tab="floors">층 지도 전체 보기</button>' +
         '</div></section>' +
-      fontSectionHtml +
       searchHtml +
       '<section class="sec"><div class="sec-head"><h2>내 프로필</h2><span class="sec-meta">받은 정보는 세 가지뿐</span></div>' +
         '<div class="card me-card">' +
@@ -3712,7 +3942,7 @@
           '</div>' +
           '<p><span>보호자 닉네임</span><b>' + esc(p.guardian) + '</b></p>' +
           '<p><span>아이 태명·닉네임</span><b>' + esc(p.baby) + '</b></p>' +
-          '<p><span>아이 생년월·성별</span><b>' + ymLabel(p.birthYm) + ' ' + esc(p.sex) + '</b></p>' +
+          '<p><span>아이 생년월·성별</span><b>' + esc(bTxt) + ' ' + esc(p.sex) + '</b></p>' +
           '<p><span>선배 등급 · 후기 등급</span><b>' + esc(g.cur ? g.cur.name : '아직 선배 전') + ' · ' + esc(rs.grade ? rs.grade.name : '아직 후기 전') + ' (후기 ' + rs.count + '개)</b></p>' +
           '<p><span>로그인</span><b>' + (state.me.auth && state.me.auth.provider === 'kakao' ? '카카오 로그인 (닉네임만 받음)' : '로컬 테스트 세션') + '</b></p>' +
           '<div class="actions"><button type="button" class="btn ghost" data-act="edit-profile">가입 정보·동의 바꾸기</button>' +
@@ -3756,6 +3986,140 @@
     '</section>';
   }
 
+  /* ── 사이트 설정 화면 (다크 차콜 · 큰 세리프 Settings · 헤어라인 섹션) ── */
+  function babyFormInit() {
+    var p = state.me && state.me.profile;
+    if (!p) return null;
+    if (!state.babyForm) {
+      state.babyForm = {
+        guardian: p.guardian || '',
+        baby: p.baby || '',
+        sex: p.sex || '남아',
+        pregnant: isUnbornProfile(p),
+        date: p.birthDate || ''
+      };
+    }
+    return state.babyForm;
+  }
+  function syncBabyFormFromDom() {
+    var f = babyFormInit();
+    if (!f) return f;
+    var g = el('setBabyGuardian'); if (g) f.guardian = g.value;
+    var b = el('setBabyName'); if (b) f.baby = b.value;
+    var d = el('setBabyDate'); if (d) f.date = d.value;
+    return f;
+  }
+  function viewSettings() {
+    var p = (state.me && state.me.profile) || {};
+    var auth = (state.me && state.me.auth) || {};
+    var today = todayStr();
+    var fontCur = getFontSize();
+    var prefs = notifPrefs();
+
+    function fontRadio(size, label) {
+      var on = fontCur === size;
+      return '<button type="button" class="set-radio" role="radio" data-act="font-set" data-size="' + size + '" aria-checked="' + on + '" aria-pressed="' + on + '">' +
+        '<span class="sr-dot" aria-hidden="true"></span><span>' + label + '</span></button>';
+    }
+    function prefToggle(pref, label, on) {
+      return '<button type="button" class="set-toggle" role="switch" data-act="notif-pref-toggle" data-pref="' + pref + '" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(label) + '"></button>';
+    }
+
+    var f = babyFormInit() || { guardian: '', baby: '', sex: '남아', pregnant: false, date: '' };
+    var sexOn = f.sex === '남아';
+    var dateLabel = f.pregnant ? '출생 예정일' : '생년월일';
+    var dateVal = f.date || '';
+    var dateAttrs = f.pregnant ? (' min="' + today + '"') : (' max="' + today + '"');
+    var ageTxt = dateVal ? profileAgeText(dateVal)
+      : (f.pregnant ? '출생 예정일을 고르면 아직 태어나기 전으로 표시돼요.' : (p.birthYm ? ymLabel(p.birthYm) + ' 기준 · 생년월일을 고르면 그 날짜로 바꿔요.' : '생년월일을 골라 주세요.'));
+
+    var pcSum = (state.me && state.me.photoConsentSummary) || { photoTotal: 0, photoBrandUsable: 0, photoFaceHidden: 0, photoConsented: 0, photoRevoked: 0 };
+
+    var alertsHtml = '<section class="sec" id="settingAlerts">' +
+      '<span class="set-label">알림</span>' +
+      '<p class="set-sub">이 기기에만 저장돼요. 상단 알림 버튼과 배지에 바로 반영돼요.</p>' +
+      '<div class="set-toggle-list">' +
+        '<div class="set-toggle-row' + (prefs.all ? '' : ' is-off') + '"><div><b>알림 받기</b><small>전체 알림을 켜고 끄어요. 끄면 상단 알림 버튼이 사라져요.</small></div>' + prefToggle('all', '알림 받기', prefs.all) + '</div>' +
+        '<div class="set-toggle-row' + ((prefs.all && prefs.size) ? '' : ' is-off') + '"><div><b>다음 사이즈 알림</b><small>찜해 둔 사이즈의 새 옷이 올라오면 알려 줘요.</small></div>' + prefToggle('size', '다음 사이즈 알림', prefs.size) + '</div>' +
+        '<div class="set-toggle-row' + ((prefs.all && prefs.samples) ? '' : ' is-off') + '"><div><b>샘플 마감 알림</b><small>샘플 캠페인과 마감 안내가 올 때 알려 줘요.</small></div>' + prefToggle('samples', '샘플 마감 알림', prefs.samples) + '</div>' +
+      '</div>' +
+    '</section>';
+
+    var babyHtml = '<section class="sec" id="settingBaby">' +
+      '<span class="set-label">우리 아기</span>' +
+      '<p class="set-sub">아직 태어나지 않았으면 출생 예정일을, 태어났으면 생년월일을 넣어 주세요. 바꾼 날짜에 맞춰 개월 수와 월령 층이 바로 바뀌어요.</p>' +
+      '<div class="set-form">' +
+        '<div class="set-field"><label class="set-field-label" for="setBabyGuardian">보호자 닉네임</label>' +
+          '<input class="set-input" id="setBabyGuardian" type="text" maxlength="20" autocomplete="nickname" value="' + esc(f.guardian) + '"></div>' +
+        '<div class="set-field"><label class="set-field-label" for="setBabyName">아이 태명·닉네임</label>' +
+          '<input class="set-input" id="setBabyName" type="text" maxlength="20" value="' + esc(f.baby) + '"></div>' +
+        '<div class="set-field"><span class="set-field-label">성별</span>' +
+          '<div class="set-radios" role="radiogroup" aria-label="아이 성별">' +
+            '<button type="button" class="set-radio" role="radio" data-act="set-baby-sex" data-sex="남아" aria-checked="' + sexOn + '" aria-pressed="' + sexOn + '"><span class="sr-dot" aria-hidden="true"></span><span>남아</span></button>' +
+            '<button type="button" class="set-radio" role="radio" data-act="set-baby-sex" data-sex="여아" aria-checked="' + (!sexOn) + '" aria-pressed="' + (!sexOn) + '"><span class="sr-dot" aria-hidden="true"></span><span>여아</span></button>' +
+          '</div></div>' +
+        '<div class="set-field"><span class="set-field-label">아이 상태</span>' +
+          '<div class="set-radios" role="radiogroup" aria-label="아이 상태">' +
+            '<button type="button" class="set-radio" role="radio" data-act="set-baby-status" data-status="pregnant" aria-checked="' + (!!f.pregnant) + '" aria-pressed="' + (!!f.pregnant) + '"><span class="sr-dot" aria-hidden="true"></span><span>아직 임신 중</span></button>' +
+            '<button type="button" class="set-radio" role="radio" data-act="set-baby-status" data-status="born" aria-checked="' + (!f.pregnant) + '" aria-pressed="' + (!f.pregnant) + '"><span class="sr-dot" aria-hidden="true"></span><span>태어났어요</span></button>' +
+          '</div></div>' +
+        '<div class="set-field"><label class="set-field-label" for="setBabyDate">' + dateLabel + '</label>' +
+          '<input class="set-input" id="setBabyDate" type="date" value="' + esc(dateVal) + '"' + dateAttrs + '>' +
+          '<p class="set-age" id="setBabyAge">' + esc(ageTxt) + '</p></div>' +
+        '<button type="button" class="btn primary wide" style="margin-top:16px" id="setBabySave" data-act="set-baby-save">우리 아기 정보 저장</button>' +
+      '</div>' +
+    '</section>';
+
+    var photoHtml = '<section class="sec" id="settingPhoto">' +
+      '<span class="set-label">사진·동의</span>' +
+      '<p class="set-sub">후기 사진은 기본으로 앱 안에서만 보여요. 협찬 브랜드가 홍보에 쓰려면 선택 동의를 체크한 사진만 쓸 수 있고, 얼굴이 가려진 사진은 기본 허용이에요. 동의는 언제든 철회할 수 있어요.</p>' +
+      '<div style="margin-top:10px">' +
+        '<div class="set-kv"><span>브랜드 사용 가능한 사진</span><b>' + (pcSum.photoBrandUsable || 0) + '장 / 사진 ' + (pcSum.photoTotal || 0) + '장</b></div>' +
+        '<div class="set-kv"><span>얼굴 가려짐 · 동의 · 철회</span><b>' + (pcSum.photoFaceHidden || 0) + ' · ' + (pcSum.photoConsented || 0) + ' · ' + (pcSum.photoRevoked || 0) + '</b></div>' +
+        '<button type="button" class="set-linkbtn" data-act="settings-goto" data-target="mePhotoConsent">동의 바꾸기 · 철회하러 가기 ›</button>' +
+      '</div>' +
+    '</section>';
+
+    var accountHtml = '<section class="sec" id="settingAccount">' +
+      '<span class="set-label">계정</span>' +
+      '<div class="set-account-line"><b>' + esc(p.guardian || '') + '</b><span>' + (auth.provider === 'kakao' ? '카카오 로그인' : '로컬 테스트 세션') + ' · ' + esc(p.baby || '') + '</span></div>' +
+      '<div class="set-account-actions">' +
+        '<button type="button" class="set-text-btn danger" data-act="logout">로그아웃</button>' +
+        '<button type="button" class="set-text-btn muted" data-act="withdraw-open">회원 탈퇴</button>' +
+      '</div>' +
+    '</section>';
+
+    var guideHtml = '<section class="sec" id="settingGuide">' +
+      '<span class="set-label">안내</span>' +
+      '<div class="set-guide-list">' +
+        '<button type="button" class="set-guide-row" data-act="terms-open"><b>이용약관</b><span class="set-go" aria-hidden="true">›</span></button>' +
+        '<button type="button" class="set-guide-row" data-act="policy-open"><b>개인정보 처리방침</b><span class="set-go" aria-hidden="true">›</span></button>' +
+        '<div class="set-guide-static"><b>앱 버전</b><span>베베 릴레이 v' + esc(APP_VERSION) + ' (베타)</span></div>' +
+      '</div>' +
+    '</section>';
+
+    return '<div class="set-page" id="settingsPage">' +
+      '<section class="sec" id="settingDisplay" style="margin-top:14px">' +
+        '<div class="set-row-line" style="padding-top:2px">' +
+          '<span class="set-label">언어</span>' +
+          '<button type="button" class="set-value-link" data-act="settings-soon" data-label="언어">한국어</button>' +
+        '</div>' +
+      '</section>' +
+      '<section class="sec" id="fontSetting">' +
+        '<span class="set-label">글씨 크기</span>' +
+        '<p class="set-sub">본문·버튼·탭 글씨가 한 번에 바뀌어요. 고른 크기는 이 기기에 저장돼 새로 열어도 그대로 유지돼요.</p>' +
+        '<div class="set-radios" role="radiogroup" aria-label="글씨 크기">' +
+          fontRadio('sm', '작게') + fontRadio('md', '보통') + fontRadio('lg', '크게') +
+        '</div>' +
+      '</section>' +
+      alertsHtml +
+      babyHtml +
+      photoHtml +
+      accountHtml +
+      guideHtml +
+    '</div>';
+  }
+
   function openSheet(sheet) {
     state.sheet = sheet;
     el('sheetWrap').hidden = false;
@@ -3777,6 +4141,7 @@
     else if (s.type === 'policy') html = sheetPolicy();
     else if (s.type === 'soon') html = sheetSoon();
     else if (s.type === 'notif') html = sheetNotif();
+    else if (s.type === 'terms') html = sheetTerms();
     else if (s.type === 'withdraw') html = sheetWithdraw();
     else if (s.type === 'item') html = sheetItem();
     else if (s.type === 'size-alert') html = sheetSizeAlert(s);
@@ -3851,10 +4216,14 @@
   }
 
   function sheetNotif() {
-    var list = (state.me && state.me.notifications) || [];
+    var prefs = notifPrefs();
+    var allList = (state.me && state.me.notifications) || [];
+    var list = visibleNotifs();
+    var hidden = allList.length - list.length;
+    var anyUnread = list.some(function (n) { return !n.read; });
     var rows = list.length
       ? list.map(function (n) {
-          var k = n.kind === 'match' ? ' · 짝 제안' : n.kind === 'cert' ? ' · 인증 받음' : n.kind === 'relay' ? ' · 릴레이' : n.kind === 'sample' ? ' · 샘플' : n.kind === 'item' ? ' · 옷장' : n.kind === 'size_alert' ? ' · 사이즈 알림' : n.kind === 'interest' ? ' · 관심' : n.kind === 'apply' ? ' · 응모' : n.kind === 'win' ? ' · 낙찰' : '';
+          var k = n.kind === 'match' ? ' · 짝 제안' : n.kind === 'cert' ? ' · 인증 받음' : n.kind === 'relay' ? ' · 릴레이' : n.kind === 'sample' ? ' · 샘플' : n.kind === 'item' ? ' · 옷장' : n.kind === 'size_alert' ? ' · 사이즈 알림' : n.kind === 'interest' ? ' · 관심' : n.kind === 'apply' ? ' · 응모' : n.kind === 'win' ? ' · 낙찰' : n.kind === 'campaign' ? ' · 샘플 캠페인' : '';
           var clickable = !!(n.refItemId && (n.kind === 'size_alert' || n.kind === 'interest' || n.kind === 'apply' || n.kind === 'win'));
           return '<div class="notif' + (n.read ? ' read' : '') + (clickable ? ' clickable' : '') + '"' +
             (clickable ? ' role="button" tabindex="0" data-act="notif-item" data-id="' + esc(n.refItemId) + '" data-nid="' + n.id + '"' : '') + '>' +
@@ -3863,13 +4232,46 @@
             '<small>' + esc(n.createdAt) + k + '</small></div>' +
             (clickable ? '<span class="notif-go">' + (n.kind === 'size_alert' ? '확인 ›' : '보기 ›') + '</span>' : '') + '</div>';
         }).join('')
-      : '<p class="hint" style="margin-top:6px">아직 알림이 없어요. 짝이 맺어지거나 후배가 인증을 남기면 여기에 알려 드려요.</p>';
+      : '<p class="hint" style="margin-top:6px">' + (prefs.all ? '아직 알림이 없어요. 짝이 맺어지거나 후배가 인증을 남기면 여기에 알려 드려요.' : '표시할 알림이 없어요.') + '</p>';
+    var notice = !prefs.all
+      ? '<div class="warn-box" role="status">전체 알림이 꺼져 있어요. 사이트 설정의 ‘알림 받기’에서 다시 켤 수 있어요.</div>'
+      : (hidden > 0 ? '<p class="hint">사이트 설정에서 꺼 둔 알림 ' + hidden + '개는 표시하지 않고 있어요.</p>' : '');
     return '<div class="sheet-handle"></div>' +
       '<h2 id="sheetTitle">알림</h2>' +
       '<p class="sheet-sub">웹 알림이에요. 이메일·알림톡 발송은 아직 붙이지 않았어요(자리만 있음).</p>' +
+      notice +
       '<div style="padding-top:8px">' + rows + '</div>' +
-      (state.me.unread ? '<button type="button" class="btn primary big wide" data-act="notif-read">모두 읽음 처리</button>' : '') +
+      (anyUnread ? '<button type="button" class="btn primary big wide" data-act="notif-read">모두 읽음 처리</button>' : '') +
       '<button type="button" class="btn ghost big wide" data-act="close-sheet">닫기</button>';
+  }
+
+  function sheetTerms() {
+    return '<div class="sheet-handle"></div>' +
+      '<h2 id="sheetTitle">이용약관 <span style="font-size: calc(13px * var(--fs));color:var(--sub)">(초안)</span></h2>' +
+      '<p class="sheet-sub">베베 릴레이 이용약관 · 2026년 12월 23일 시행</p>' +
+      '<div class="policy">' +
+        '<h3>1. 서비스 소개</h3>' +
+        '<p>베베 릴레이는 같은 개월 수 아이를 둔 보호자끼리 옷·용품을 1년 터울로 이어 주고, 받은 날 인증과 넘기는 날 후기 같은 기록을 남기는 무료 서비스예요. 참가비는 없고, 옷·용품은 당사자끼리 직접 주고받아요.</p>' +
+        '<h3>2. 회원가입</h3>' +
+        '<p>가입은 카카오 로그인으로 시작하며, 받는 정보는 보호자 닉네임·아이 태명(닉네임)·아이의 출생 연·월(또는 생년월일·출생 예정일)과 성별뿐이에요. 실명·전화번호·주소·비밀번호는 받지 않아요.</p>' +
+        '<h3>3. 서비스 이용</h3>' +
+        '<ul><li>옷·용품의 거래는 보호자 당사자끼리 직접 하고, 서비스는 기록과 짝짓기만 도와요.</li>' +
+        '<li>금전 거래·판매를 목적으로 하지 않으며, 각 보호자는 받은 물품을 아이에게 맞게 사용하고 상태를 솔직하게 기록해요.</li>' +
+        '<li>다음 사람에게 넘길 때는 세탁·확인된 상태를 지켜 주세요.</li></ul>' +
+        '<h3>4. 포인트·샘플 캠페인</h3>' +
+        '<p>받은 인증과 넘김 후기 등 기록으로 포인트가 쌓이고, 샘플 캠페인 신청에 쓸 수 있어요. 포인트는 현금으로 환전되지 않아요. 샘플은 브랜드가 제공하며, 배송을 위해 신청 시 입력한 받는 분 정보는 해당 캠페인 배송 목적으로만 쓰고 배송 후 파기해요.</p>' +
+        '<h3>5. 후기·사진</h3>' +
+        '<p>후기 사진은 기본으로 앱 안에서만 보여요. 브랜드가 홍보에 쓰려면 선택 동의를 체크한 사진만 쓸 수 있고, 동의는 마이페이지에서 언제든 철회할 수 있어요. 회원 탈퇴 시 기록·사진·후기는 즉시 파기돼요.</p>' +
+        '<h3>6. 회원의 의무</h3>' +
+        '<ul><li>다른 사람의 정보를 사칭하거나 허위로 입력하지 않아요.</li>' +
+        '<li>서비스를 이용해 다른 보호자에게 피해를 주거나 광고·영업 목적으로 연락하지 않아요.</li></ul>' +
+        '<h3>7. 서비스 변경·중단</h3>' +
+        '<p>서비스는 베타 운영 중이며, 기능과 약관이 바뀔 수 있어요. 중요한 변경은 시행 7일 전에 앱 공지로 알려요.</p>' +
+        '<h3>8. 문의</h3>' +
+        '<p>운영: 베베 릴레이 운영팀 · 문의 채널은 운영 이메일·카카오 채널 확정 후 여기에 적어요.</p>' +
+        '<p class="policy-foot">이 문서는 베타 운영을 위한 실무 초안이며, 개인정보 처리방침과 함께 배포 전에 최종 검토를 거쳐요.</p>' +
+      '</div>' +
+      '<button type="button" class="btn ghost big wide" style="margin-top:14px" data-act="close-sheet">닫기</button>';
   }
 
   function sheetWithdraw() {
@@ -4218,15 +4620,19 @@
     var f = state.signupForm;
     if (!f || !f.privacy || !f.guardianOk) { toast('두 가지 필수 동의를 체크해 주세요.'); return; }
     var editing = !!(state.me && state.me.profile && state.editingProfile);
+    var curP = (editing && state.me && state.me.profile) ? state.me.profile : null;
+    var ym = f.y + '-' + pad2(Number(f.m));
     var payload = {
       guardian: String(f.guardian || '').trim(),
       baby: String(f.baby || '').trim(),
-      birthYm: f.y + '-' + pad2(Number(f.m)),
+      birthYm: ym,
       sex: f.sex,
       privacyConsent: true,
       guardianConsent: true,
       brandConsent: !!f.brand
     };
+    // 날짜 단위(생년월일·출생 예정일)는 설정 > 우리 아기에서 바꾼다. 여기서는 연·월이 그대로일 때만 유지한다.
+    if (curP && curP.birthDate && curP.birthDate.slice(0, 7) === ym) payload.birthDate = curP.birthDate;
     if (!payload.guardian || !payload.baby) { toast('닉네임을 적어 주세요.'); return; }
     state.busy = true; updateSignupSubmit();
     try {
@@ -4242,6 +4648,41 @@
       refresh(false);
     } catch (e) {
       state.busy = false; updateSignupSubmit();
+      toast(e.message || '저장하지 못했어요. 다시 해 주세요.');
+    }
+  }
+
+  async function submitBabyProfile() {
+    if (state.busy) return;
+    var f = syncBabyFormFromDom();
+    if (!f) return;
+    var guardian = String(f.guardian || '').trim();
+    var baby = String(f.baby || '').trim();
+    var date = String(f.date || '').trim();
+    if (!guardian || guardian.length > 20) { toast('보호자 닉네임을 1~20자로 적어 주세요.'); return; }
+    if (!baby || baby.length > 20) { toast('아이 태명·닉네임을 1~20자로 적어 주세요.'); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast(f.pregnant ? '출생 예정일을 골라 주세요.' : '생년월일을 골라 주세요.'); return; }
+    var today = todayStr();
+    if (f.pregnant && date <= today) { toast('출생 예정일은 오늘 이후 날짜로 골라 주세요.'); return; }
+    if (!f.pregnant && date > today) { toast('생년월일은 오늘이나 그 이전 날짜로 골라 주세요.'); return; }
+    var c = (state.me && state.me.consents) || {};
+    var payload = {
+      guardian: guardian, baby: baby,
+      birthDate: date, birthYm: date.slice(0, 7), sex: f.sex === '여아' ? '여아' : '남아',
+      privacyConsent: !!c.privacy, guardianConsent: !!c.guardian, brandConsent: !!c.brand
+    };
+    state.busy = true;
+    var btn = el('setBabySave'); if (btn) btn.disabled = true;
+    try {
+      var res = await api('profile', { method: 'POST', body: JSON.stringify(payload) });
+      applyMe(res);
+      state.busy = false;
+      state.babyForm = null;
+      toast(f.pregnant ? '출생 예정일을 저장했어요. 태어나기 전으로 표시돼요.' : '생년월일을 저장했어요. 개월 수에 바로 반영돼요.');
+      refresh(true);
+    } catch (e) {
+      state.busy = false;
+      if (btn) btn.disabled = false;
       toast(e.message || '저장하지 못했어요. 다시 해 주세요.');
     }
   }
@@ -4576,6 +5017,7 @@
       applyMe(res);
       await loadSizeAlerts();
       state.busy = false; state.signupForm = null; state.editingProfile = false; state.tab = 'home';
+      state.settingsFrom = null; clearSettingsHash();
       closeSheet();
       refresh(false);
     } catch (e) {
@@ -4804,8 +5246,66 @@
     }
   }
 
+  /* ── 사이트 설정 진입·뒤로가기 (해시 #settings · 브라우저 뒤로가기 연동) ── */
+  function clearSettingsHash() {
+    if (window.location.hash === '#settings') {
+      try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+    }
+  }
+  function openSettings() {
+    if (state.tab === 'settings') return;
+    state.settingsFrom = state.tab || 'me';
+    state.tab = 'settings';
+    if (window.location.hash !== '#settings') {
+      try { history.pushState({ relayView: 'settings' }, '', '#settings'); }
+      catch (e) { window.location.hash = '#settings'; }
+    }
+    try { sessionStorage.setItem('relay.tab', 'me'); } catch (e2) {}
+    refresh(false);
+  }
+  function goBackFromSettings() {
+    if (state.tab !== 'settings') return;
+    if ((state.settingsFrom || 'me') === 'me' && window.history.state && window.history.state.relayView === 'settings') {
+      history.back();
+      return;
+    }
+    state.tab = 'me';
+    try { sessionStorage.setItem('relay.tab', 'me'); } catch (e) {}
+    clearSettingsHash();
+    refresh(false);
+  }
+  function syncSettingsRoute() {
+    if (!state.booted) return;
+    var onSettings = window.location.hash === '#settings';
+    if (onSettings && state.tab !== 'settings') {
+      state.settingsFrom = state.tab || 'me';
+      state.tab = 'settings';
+      try { sessionStorage.setItem('relay.tab', 'me'); } catch (e) {}
+      refresh(false);
+    } else if (!onSettings && state.tab === 'settings') {
+      var back = state.settingsFrom || 'me';
+      state.tab = back;
+      try { sessionStorage.setItem('relay.tab', back); } catch (e2) {}
+      refresh(false);
+    }
+  }
+  window.addEventListener('popstate', syncSettingsRoute);
+  window.addEventListener('hashchange', syncSettingsRoute);
+
+  function gotoMeSection(targetId) {
+    state.tab = 'me';
+    state.settingsFrom = null;
+    try { sessionStorage.setItem('relay.tab', 'me'); } catch (e) {}
+    clearSettingsHash();
+    refresh(false);
+    var target = targetId ? el(targetId) : null;
+    if (target && target.scrollIntoView) target.scrollIntoView({ block: 'start' });
+  }
+
   /* ── 이벤트 ─────────────────────────── */
   function switchTab(tab) {
+    clearSettingsHash();
+    state.settingsFrom = null;
     state.tab = tab;
     if (tab === 'brands') { state.brandSlug = null; state.brandDetail = null; }
     sessionStorage.setItem('relay.tab', tab);
@@ -4815,6 +5315,7 @@
 
   async function openBrand(slug) {
     if (!slug) return;
+    clearSettingsHash();
     state.tab = 'brands';
     state.brandSlug = slug;
     state.brandDetail = null;
@@ -4840,10 +5341,41 @@
       openSheet({ type: 'item', form: newItemForm('') });
     }
     else if (act === 'font-set') { applyFontSize(t.getAttribute('data-size')); }
-    else if (act === 'font-quick') {
-      var fq = getFontSize();
-      applyFontSize(fq === 'md' ? 'lg' : (fq === 'lg' ? 'xl' : 'md'));
+    else if (act === 'settings-open') { openSettings(); }
+    else if (act === 'settings-back') { goBackFromSettings(); }
+    else if (act === 'settings-goto') { gotoMeSection(t.getAttribute('data-target')); }
+    else if (act === 'settings-soon') { toast((t.getAttribute('data-label') || '이 설정') + ' 설정은 아직 준비 중이에요.'); }
+    else if (act === 'terms-open') { openSheet({ type: 'terms' }); }
+    else if (act === 'notif-pref-toggle') {
+      var prk = t.getAttribute('data-pref');
+      if (prk === 'all' || prk === 'size' || prk === 'samples') {
+        var np = notifPrefs();
+        np[prk] = !np[prk];
+        saveNotifPrefs();
+        toast((prk === 'all' ? '알림 받기' : (prk === 'size' ? '다음 사이즈 알림' : '샘플 마감 알림')) + ' · ' + (np[prk] ? '켬' : '끔'));
+        refresh(true);
+      }
     }
+    else if (act === 'set-baby-sex') {
+      var bf = syncBabyFormFromDom();
+      if (bf) { bf.sex = t.getAttribute('data-sex') === '여아' ? '여아' : '남아'; refresh(true); }
+    }
+    else if (act === 'set-baby-status') {
+      var bf2 = syncBabyFormFromDom();
+      if (bf2) {
+        var wantPreg = t.getAttribute('data-status') === 'pregnant';
+        if (bf2.pregnant !== wantPreg) {
+          bf2.pregnant = wantPreg;
+          if (bf2.date) {
+            var td = todayStr();
+            if (wantPreg && bf2.date <= td) bf2.date = '';
+            if (!wantPreg && bf2.date > td) bf2.date = '';
+          }
+        }
+        refresh(true);
+      }
+    }
+    else if (act === 'set-baby-save') { submitBabyProfile(); }
     else if (act === 'retry') { boot(); }
     else if (act === 'kakao') { openSheet({ type: 'soon' }); }
     else if (act === 'dev-login') { devLogin(); }
@@ -5086,6 +5618,14 @@
 
   document.addEventListener('input', function (ev) {
     var t = ev.target;
+    if (t.id === 'setBabyGuardian' || t.id === 'setBabyName') {
+      if (state.babyForm) state.babyForm[t.id === 'setBabyGuardian' ? 'guardian' : 'baby'] = t.value;
+    }
+    if (t.id === 'setBabyDate') {
+      if (state.babyForm) state.babyForm.date = t.value;
+      var ageEl = el('setBabyAge');
+      if (ageEl) ageEl.textContent = t.value ? profileAgeText(t.value) : '';
+    }
     if (t.id === 'homeSearch') {
       state.feedQ = t.value || '';
       updateFeed();

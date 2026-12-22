@@ -104,7 +104,7 @@ def main():
         check(cfg["kakaoEnabled"] is False, "카카오 키 없음 → kakaoEnabled false (준비 중 화면)")
         check(cfg["devLogin"] is True, "로컬 개발 로그인 허용")
         check(cfg["seedEnabled"] is True, "예시 데이터 기본 켜짐")
-        check(cfg["schemaVersion"] == 7, "스키마 버전 7")
+        check(cfg["schemaVersion"] == 8, "스키마 버전 8")
         check(cfg["prefill"]["baby"] == "알콩이", "로컬 시연용 미리 채우기 제공")
         html = requests.get(B + "/").text
         check("베베 릴레이" in html and 'id="view"' in html and 'src="http' not in html, "첫 화면 HTML 제공 (외부 리소스 없음)")
@@ -130,6 +130,24 @@ def main():
                                              "birthYm": "2025-10", "sex": "남아", "privacyConsent": True, "guardianConsent": True, "brandConsent": False})
         me = r.json()
         check(r.status_code == 200 and me["profile"]["birthYm"] == "2025-10", "A 프로필 저장")
+        check(me["profile"]["birthDate"] is None, "연·월만 보낸 기존 프로필은 birthDate null")
+        r = a.post(B + "/api/profile", json={"guardian": "복숭아 엄마", "baby": "복숭아",
+                                             "birthDate": "2027-02-30", "sex": "남아", "privacyConsent": True, "guardianConsent": True})
+        check(r.status_code == 400, "달력에 없는 날짜 birthDate → 400")
+        r = a.post(B + "/api/profile", json={"guardian": "복숭아 엄마", "baby": "복숭아",
+                                             "birthDate": "2027-03-15", "sex": "남아", "privacyConsent": True, "guardianConsent": True})
+        me = r.json()
+        check(r.status_code == 200 and me["profile"]["birthDate"] == "2027-03-15" and me["profile"]["birthYm"] == "2027-03",
+              "임신 중: 출생 예정일(birthDate) 저장 → birthYm 도 그 달로")
+        r = a.post(B + "/api/profile", json={"guardian": "복숭아 엄마", "baby": "복숭아",
+                                             "birthDate": "2025-10-08", "sex": "남아", "privacyConsent": True, "guardianConsent": True})
+        me = r.json()
+        check(r.status_code == 200 and me["profile"]["birthDate"] == "2025-10-08" and me["profile"]["birthYm"] == "2025-10",
+              "태어난 뒤: 생년월일로 바꾸면 birthYm 도 갱신")
+        r = a.post(B + "/api/profile", json={"guardian": "복숭아 엄마", "baby": "복숭아",
+                                             "birthYm": "2025-10", "sex": "남아", "privacyConsent": True, "guardianConsent": True})
+        me = r.json()
+        check(r.status_code == 200 and me["profile"]["birthDate"] is None, "birthDate 없이 저장하면 날짜 비움(연·월 폴백)")
         check(me["consents"]["privacy"] is True and me["consents"]["guardian"] is True and me["consents"]["brand"] is False, "동의 기록 (필수 2 + 선택)")
         check(me["points"]["balance"] == 100 and me["points"]["verified"] is False and me["profile"]["verified"] is False,
               "가입 보너스 100P 적립 · 본인 인증 전(응모 잠김)")
@@ -853,7 +871,7 @@ def main():
     check(con.execute("SELECT COUNT(*) FROM sample_requests").fetchone()[0] == 1, "샘플 신청 이전")
     cols = [r["name"] for r in con.execute("PRAGMA table_info(profiles)")]
     check(not any(c in cols for c in ("real_name", "email", "phone", "address", "birth_day", "password")), "프로필에 금지 컬럼 없음")
-    check(con.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone()[0] == "7", "마이그레이션 DB 스키마 버전 7")
+    check(con.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone()[0] == "8", "마이그레이션 DB 스키마 버전 8")
     check(con.execute("SELECT COUNT(*) FROM brands").fetchone()[0] == 4, "마이그레이션 DB 에 예시 브랜드 4곳")
     mig_cols = [r["name"] for r in con.execute("PRAGMA table_info(user_items)")]
     check("brand_id" in mig_cols, "마이그레이션 DB user_items.brand_id 컬럼")
@@ -863,6 +881,7 @@ def main():
     mig_tables = {r["name"] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     check({"size_alerts", "size_alert_matches", "item_interests", "points_ledger", "item_applications", "photo_fingerprints"} <= mig_tables, "마이그레이션 DB 사이즈 알림·포인트 테이블")
     check("verified_at" in cols, "마이그레이션 DB profiles.verified_at 컬럼")
+    check("birth_date" in cols, "마이그레이션 DB profiles.birth_date 컬럼")
     con.close()
     # 스키마 v5 파일(v6 컬럼 없음)에 ALTER TABLE 로 올라가는지
     old_db = os.path.join(tmp, "v5.sqlite3")
@@ -892,7 +911,8 @@ def main():
     otables = {r[0] for r in oc.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     check({"size_alerts", "size_alert_matches", "item_interests", "points_ledger", "item_applications", "photo_fingerprints"} <= otables, "v5 → v7: 사이즈 알림·포인트 테이블 생성")
     check("verified_at" in [r[1] for r in oc.execute("PRAGMA table_info(profiles)")], "v5 → v7: profiles.verified_at 컬럼 추가")
-    check(oc.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone()[0] == "7", "v5 → v7: 스키마 버전 7")
+    check("birth_date" in [r[1] for r in oc.execute("PRAGMA table_info(profiles)")], "v5 → v8: profiles.birth_date 컬럼 추가")
+    check(oc.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone()[0] == "8", "v5 → v8: 스키마 버전 8")
     oc.close()
     # 마이그레이션 DB 로 서버가 그대로 뜨는지
     srv3 = Server(os.path.join(tmp, "data3"), {"RELAY_DB_PATH": migrated})

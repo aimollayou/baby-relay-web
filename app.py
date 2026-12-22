@@ -34,7 +34,7 @@ DB_PATH = os.environ.get("RELAY_DB_PATH") or os.path.join(DATA_DIR, "relay-web.s
 UPLOAD_DIR = os.environ.get("RELAY_UPLOAD_DIR") or os.path.join(DATA_DIR, "uploads")
 
 KST = timezone(timedelta(hours=9))
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 BRAND_KEY = os.environ.get("RELAY_BRAND_KEY", "").strip()
 
 KAKAO_REST_API_KEY = os.environ.get("KAKAO_REST_API_KEY", "").strip()
@@ -435,6 +435,7 @@ CREATE TABLE IF NOT EXISTS profiles (
     guardian_nick TEXT NOT NULL,
     baby_nick TEXT NOT NULL,
     birth_ym TEXT NOT NULL,
+    birth_date TEXT,                      -- 선택: 생년월일 또는 출생 예정일 (YYYY-MM-DD). 없으면 birth_ym 으로 폴백
     sex TEXT NOT NULL,
     privacy_consent INTEGER NOT NULL DEFAULT 0,
     privacy_at TEXT,
@@ -664,6 +665,8 @@ def _migrate(con):
     _ensure_column(con, "profiles", "guardian_at", "TEXT")
     # 스키마 v7: 본인 인증 시각(첫 응모 전에 한 번 확인)
     _ensure_column(con, "profiles", "verified_at", "TEXT")
+    # 스키마 v8: 생년월일·출생 예정일 (날짜 단위, 선택). 없으면 birth_ym 의 1일로 본다
+    _ensure_column(con, "profiles", "birth_date", "TEXT")
     # 스키마 v4: 넘겨준 옷 연결
     _ensure_column(con, "user_items", "giver_item_id", "TEXT")
     _ensure_column(con, "user_items", "giver_key", "TEXT")
@@ -1261,7 +1264,9 @@ def me_payload(con, key):
     if row:
         profile = {
             "guardian": row["guardian_nick"], "baby": row["baby_nick"],
-            "birthYm": row["birth_ym"], "sex": row["sex"],
+            "birthYm": row["birth_ym"],
+            "birthDate": (row["birth_date"] if "birth_date" in row.keys() else None) or None,
+            "sex": row["sex"],
             "verified": bool(row["verified_at"]), "verifiedAt": row["verified_at"],
             "startedAt": row["created_at"], "updatedAt": row["updated_at"],
         }
@@ -1569,6 +1574,7 @@ def api_profile():
     guardian = str(body.get("guardian", "")).strip()
     baby = str(body.get("baby", "")).strip()
     birth_ym = str(body.get("birthYm", "")).strip()
+    birth_date = str(body.get("birthDate", "") or "").strip() or None
     sex = str(body.get("sex", "")).strip()
     privacy = bool(body.get("privacyConsent"))
     guardian_ok = bool(body.get("guardianConsent"))
@@ -1578,7 +1584,18 @@ def api_profile():
         return err("보호자 닉네임을 1~20자로 적어 주세요.")
     if not baby or len(baby) > 20:
         return err("아이 태명·닉네임을 1~20자로 적어 주세요.")
-    if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", birth_ym):
+    if birth_date:
+        # 날짜 단위(생년월일 또는 출생 예정일). 오늘 이전이면 생년월일, 이후면 출생 예정일로 쓴다.
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", birth_date):
+            return err("아이 생년월일(또는 출생 예정일)을 날짜로 골라 주세요.")
+        try:
+            bd = datetime.strptime(birth_date, "%Y-%m-%d")
+        except ValueError:
+            return err("아이 생년월일(또는 출생 예정일)을 날짜로 골라 주세요.")
+        if bd.year < 2000 or bd.year > datetime.now(KST).year + 2:
+            return err("아이 생년월일(또는 출생 예정일)을 날짜로 골라 주세요.")
+        birth_ym = birth_date[:7]
+    elif not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", birth_ym):
         return err("아이 생년월은 연·월까지만 골라 주세요.")
     if sex not in ("남아", "여아"):
         return err("성별을 골라 주세요.")
@@ -1600,18 +1617,18 @@ def api_profile():
             if not brand:
                 brand_at = None
             con.execute(
-                """UPDATE profiles SET guardian_nick=?, baby_nick=?, birth_ym=?, sex=?,
+                """UPDATE profiles SET guardian_nick=?, baby_nick=?, birth_ym=?, birth_date=?, sex=?,
                    privacy_consent=?, privacy_at=?, guardian_consent=?, guardian_at=?,
                    brand_consent=?, brand_at=?, updated_at=?
                    WHERE user_key=?""",
-                (guardian, baby, birth_ym, sex, 1, privacy_at, 1, guardian_at, 1 if brand else 0, brand_at, stamp, key),
+                (guardian, baby, birth_ym, birth_date, sex, 1, privacy_at, 1, guardian_at, 1 if brand else 0, brand_at, stamp, key),
             )
         else:
             con.execute(
-                """INSERT INTO profiles (user_key, guardian_nick, baby_nick, birth_ym, sex,
+                """INSERT INTO profiles (user_key, guardian_nick, baby_nick, birth_ym, birth_date, sex,
                    privacy_consent, privacy_at, guardian_consent, guardian_at, brand_consent, brand_at, created_at, updated_at)
-                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                (key, guardian, baby, birth_ym, sex, 1, stamp, 1, stamp, 1 if brand else 0, stamp if brand else None, stamp, stamp),
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (key, guardian, baby, birth_ym, birth_date, sex, 1, stamp, 1, stamp, 1 if brand else 0, stamp if brand else None, stamp, stamp),
             )
             # 가입 보너스 100P — 인증 전에는 보이기만 하고 응모 버튼은 막힌다.
             award_points(con, key, "signup", ref_item_id="signup", note="가입 보너스")
