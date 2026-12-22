@@ -13,7 +13,7 @@ services:
       - key: FLASK_SECRET_KEY
         generateValue: true
       - key: RELAY_ADMIN_KEY
-        value: rCKtNl304xou5qZD
+        generateValue: true
       - key: RELAY_SEED_EXAMPLES
         value: "1"
       - key: RELAY_HTTPS
