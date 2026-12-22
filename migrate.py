@@ -8,7 +8,12 @@
 구 DB(mini-apps/baby-relay-idea/app.py)의 테이블: users(user_key, created_at),
 profiles, item_records, sample_requests.
 새 DB(relay-web/app.py)는 같은 이름에 users 컬럼이 늘고(auth_provider, kakao_id, status, is_admin, last_login_at),
-user_items / matches / notifications / email_outbox 가 추가된다.
+user_items / matches / notifications / email_outbox / brands / reviews / review_requests /
+brand_campaigns / brand_campaign_targets 가 추가된다.
+스키마 버전은 app.py 의 SCHEMA_VERSION(현재 5)을 따른다 — brands 테이블과
+user_items·sample_requests·reviews·brand_campaigns 의 brand_id 연결(브랜드관),
+reviews.rating(후기 별점)이 v5 에서 늘었다. app.py 를 import 할 때 init_db() 가
+대상 DB 에 스키마를 만들고, 예전(v4 이하) DB 파일이면 ALTER TABLE 로 새 컬럼을 붙인다.
 몇 번을 다시 돌려도 같은 결과가 나온다(INSERT OR REPLACE).
 """
 import argparse
@@ -98,9 +103,14 @@ def main():
     dst.commit()
     dst.close()
     src.close()
-    print("마이그레이션 완료 →", os.path.abspath(args.dst))
+    print("마이그레이션 완료 →", os.path.abspath(args.dst), "(스키마 v%d)" % webapp.SCHEMA_VERSION)
     for k, v in counts.items():
         print("  %-16s %d행" % (k, v))
+    con = sqlite3.connect(os.path.abspath(args.dst))
+    brand_rows = con.execute("SELECT COUNT(*) FROM brands").fetchone()[0]
+    ver = con.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone()
+    con.close()
+    print("  brands           %d행 (예시 브랜드 포함 · 스키마 버전 %s)" % (brand_rows, ver[0] if ver else "?"))
     print("참고: 사진은 구 DB의 item_records.cert_json 안 data URL 그대로 살아 있다(새 화면이 그대로 표시).")
     return 0
 

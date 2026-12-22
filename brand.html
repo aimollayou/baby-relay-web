@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<title>아기 릴레이 · 브랜드 캠페인</title>
+<title>베베 릴레이 · 브랜드 캠페인</title>
 <style>
   :root { --bg:#FAF3E9; --card:#fff; --fill:#F4ECE1; --line:#EADFD1; --ink:#2B241E; --sub:#6B5F53; --faint:#9A8D7F; --accent:#B4522A; --accent-bg:#FBEADF; --sage:#3F6B3A; --sage-bg:#E7F1E3; }
   * { box-sizing: border-box; }
@@ -36,7 +36,11 @@
 <div class="wrap">
   <h1>브랜드 캠페인 · <span id="brandName">-</span></h1>
   <p class="sub">월령 구간과 선배 등급으로 대상을 골라 샘플 캠페인을 보내는 브랜드 전용 화면입니다. (회원 계정과 완전히 분리)</p>
-  <div class="note"><b>보이는 정보는 닉네임·아이 태명·월령·등급·후기 수까지</b>입니다. 주소·연락처·실명은 보이지 않습니다 — 배송은 브랜드가 직접 하는 설계이고, 배송 연계 지점은 주석으로 표시했습니다. <b>우수 후기 보상(포인트·추가 샘플·정품·할인권)</b>은 브랜드가 정하고 운영진이 선정·전달을 맡습니다.</div>
+  <div class="note"><b>보이는 정보는 닉네임·아이 태명·월령·등급·후기 수까지</b>입니다. 주소·연락처·실명은 보이지 않습니다 — 배송은 브랜드가 직접 하는 설계이고, 배송 연계 지점은 주석으로 표시했습니다. <b>샘플 배송</b>은 회원이 신청 화면에서 <b>별도 체크 동의(필수)</b>한 경우에만 받는 분 성함·주소·연락처가 브랜드에 전달되고, <b>배송 완료 후 파기</b>합니다. 샘플 물량·배송비는 브랜드 부담입니다. <b>우수 후기 보상(포인트·추가 샘플·정품·할인권)</b>은 브랜드가 정하고 운영진이 선정·전달을 맡습니다. 회원 참여 보상은 <b>넘김 완료 +30P(가장 큼) · 받음 인증 +10P · 후기 +10P · 가입 100P</b>이고, 응모는 <b>낙찰 때만 차감</b>됩니다(첫 응모는 본인 인증 후).</div>
+  <div class="note" id="photoRuleNote"><b>사진 사용 원칙</b> — 브랜드에는 <b>동의된 사진만</b> 넘어갑니다. 얼굴이 가려진 사진(뒷모습·손·옷만)은 기본 허용이고, <b>얼굴이 노출된 사진은 별도 동의</b>(언제든 철회 가능)를 받은 것만 쓸 수 있습니다. 옷·사이즈 같은 지표는 비식별 집계로만 제공합니다.</div>
+
+  <h2>내 브랜드 소개 (회원 사이트 브랜드관에 보이는 내용)</h2>
+  <div class="card" id="brandInfo"><div class="empty">불러오는 중…</div></div>
 
   <h2>① 대상 고르기 — 월령 · 등급</h2>
   <div class="card">
@@ -54,18 +58,19 @@
     </div>
     <div class="bar"><button type="button" id="preview">대상 미리보기</button><span id="previewInfo" class="sub"></span></div>
     <div id="members"></div>
+    <div class="note"><b>파일럿 목표 규모</b> — 첫 3개월 출생월 6개 층 × 40가정 ≈ 240가정, 첫 캠페인은 그중 20~30가정(제안 단계 목표치).</div>
   </div>
 
   <h2>② 캠페인 내용 — 추가로 물어볼 후기 질문</h2>
   <div class="card">
     <label class="f" for="title">캠페인 제목 (예: 신제품 보습워시 체험)</label>
     <input id="title" type="text" maxlength="40" placeholder="예: 신제품 보습워시 체험">
-    <label class="f" for="q1">추가 질문 1 (선택 — 답하면 회원 포인트가 더 쌓여요)</label>
+    <label class="f" for="q1">추가 질문 1 (선택 — 답할수록 후기가 자세해져요)</label>
     <input id="q1" type="text" maxlength="80" placeholder="예: 거품이 어땠나요?">
     <label class="f" for="q2">추가 질문 2 (선택)</label>
     <input id="q2" type="text" maxlength="80" placeholder="예: 첫날 밤 사용감은?">
     <div class="bar"><button type="button" id="send">선택한 월령·등급으로 캠페인 보내기</button><span id="sendInfo" class="sub"></span></div>
-    <div class="note">보내는 방식: 선택된 회원에게 <b>사이트 안 알림</b>이 가고, 각자 마이페이지·샘플 화면에서 확인합니다(회원에게 연락처가 없어 이메일·알림톡 발송은 다음 단계). 배송 연계가 필요해지면 회원 동의를 받은 뒤 별도 연결 지점을 만듭니다.</div>
+    <div class="note">보내는 방식: 선택된 회원에게 <b>사이트 안 알림</b>이 가고, 각자 마이페이지·샘플 화면에서 확인합니다(회원에게 연락처가 없어 이메일·알림톡 발송은 다음 단계). 배송 연계는 회원이 신청 화면에서 <b>별도 체크 동의</b>한 경우에만 진행하고, 받는 분 성함·주소·연락처는 그 캠페인 배송에만 쓰고 <b>배송 완료 후 파기</b>합니다.<br>샘플 캠페인으로 받은 제품의 후기에는 <b>‘제공받음’ 표시가 서비스에서 자동으로 붙습니다</b>. 회원이 자발적으로 쓰는 후기라 브랜드가 내용을 고치거나 지울 수 없습니다.</div>
   </div>
 
   <h2>③ 보낸 캠페인</h2>
@@ -130,7 +135,42 @@
   }
   el('preview').addEventListener('click', preview);
   el('send').addEventListener('click', send);
-  preview(); loadCampaigns();
+  async function loadProfile() {
+    try {
+      var d = await api('api/brand/profile');
+      var box = el('brandInfo');
+      if (!d.brand) {
+        box.innerHTML = '<div class="empty">아직 브랜드관에 등록된 소개가 없어요. 운영자가 관리자 화면에서 브랜드 정보를 등록하면 여기에 보여요.</div>';
+        return;
+      }
+      var b = d.brand, st = (d.brand && d.brand.stats) || d.stats || {};
+      var items = (b.items || []).map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join(' ');
+      var g = st.gender || {};
+      box.innerHTML =
+        '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">' +
+          '<span style="flex:0 0 auto;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;background:' + esc(b.accent || '#B4522A') + '">' + esc(b.initial || '?') + '</span>' +
+          '<div><b style="font-size:16px">' + esc(b.name) + '</b>' + (b.example ? ' <span class="chip warn">예시</span>' : '') + '<div class="sub">' + esc(b.tagline || '') + '</div></div>' +
+          (b.slug ? '<a style="margin-left:auto" href="/?brand=' + encodeURIComponent(b.slug) + '" target="_blank">회원 브랜드관에서 보기 →</a>' : '') +
+        '</div>' +
+        '<p class="sub" style="margin-top:10px;white-space:pre-line">' + esc(b.intro || '') + '</p>' +
+        (items ? '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px">' + items + '</div>' : '') +
+        '<div class="note" style="margin-top:10px"><b>데이터 지표</b>' + ((b.example || st.exampleRecords) ? ' <span class="chip warn">가정치</span>' : '') + ' — ' + esc(st.summary || '아직 기록이 없어요.') + '<br>' +
+          '기록 ' + (st.totalRecords || 0) + '건 · 받은 인증 ' + (st.certCount || 0) + '건 · 넘김 ' + (st.passCount || 0) + '건 · 후기 ' + (st.reviewCount || 0) + '개<br>' +
+          '성별: 남아 ' + (g.male || 0) + '명(' + (g.malePct || 0) + '%) / 여아 ' + (g.female || 0) + '명(' + (g.femalePct || 0) + '%)' +
+          ' · 평균 사용: ' + (st.avgMonths == null ? '—' : st.avgMonths + '개월') +
+          ' · 후기 만족도: ' + (st.avgRating == null ? '—' : st.avgRating + '/5') + '</div>' +
+        '<div class="note" style="margin-top:6px">월령 분포: ' + (st.ageBands || []).map(function (x) { return esc(x.label) + ' ' + x.count + '건'; }).join(' · ') + '</div>' +
+        '<div class="note" style="margin-top:6px">상태 분포: ' + (st.conditions || []).map(function (x) { return esc(x.label) + ' ' + x.count + '건(' + x.pct + '%)'; }).join(' · ') + '</div>' +
+        (st.conditionGradeSample ? '<div class="note" style="margin-top:6px">상태 등급: ' + (st.conditionGrades || []).map(function (x) { return esc(x.label) + ' ' + x.count + '건(' + x.pct + '%)'; }).join(' · ') + '</div>' : '') +
+        (st.usageSample ? '<div class="note" style="margin-top:6px">사용 횟수: ' + (st.usageCountBands || []).map(function (x) { return esc(x.label) + ' ' + x.count + '건(' + x.pct + '%)'; }).join(' · ') + '</div>' : '') +
+        (st.laundrySample ? '<div class="note" style="margin-top:6px">세탁 상태: ' + (st.laundryStatuses || []).map(function (x) { return esc(x.label) + ' ' + x.count + '건(' + x.pct + '%)'; }).join(' · ') + '</div>' : '') +
+        ((b.example || st.exampleRecords) ? '<div class="note" style="margin-top:6px"><b>가정치</b> — 예시 브랜드 기록 ' + (st.exampleRecords || 0) + '건이 포함돼 있어요. 예시 숫자는 화면용 가정치이고 실제 데이터가 아니에요.</div>' : '') +
+        '<div class="note" style="margin-top:6px"><b>1년 뒤 사이즈 교체 시점</b> 리포트는 캠페인 시작 후 <b>최소 12개월</b>이 지나야 제공합니다. 파일럿 단계에서는 받은 인증·넘김 후기까지만 제공해요.</div>';
+    } catch (e) {
+      el('brandInfo').innerHTML = '<div class="empty">' + esc(e.message) + '</div>';
+    }
+  }
+  preview(); loadCampaigns(); loadProfile();
 })();
 </script>
 </body>

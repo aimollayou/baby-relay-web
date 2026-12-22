@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>아기 릴레이</title>
+<title>베베 릴레이</title>
 <style>
   /*
-    아기 릴레이 — 개월 수로 잇는 옷·용품 릴레이 (미니앱 미리보기 · 웹사이트 원본)
+    베베 릴레이 — 개월 수로 잇는 옷·용품 릴레이 (미니앱 미리보기 · 웹사이트 원본)
     이 페이지가 무엇인가: 아기 옷 안쪽에 달린 천 라벨과 종이 성장표.
     후보 셋: ① 아기 옷의 천 라벨(따뜻한 베이지 천에 붉은 실땀) ② 쌓아 올린 원목 층 블록 ③ 성장표의 모눈 종이.
     고른 것: ① 라벨과 성장표 — 따뜻한 크림 천 바탕(--bg), 토마토빛 실땀(--accent), 세이지 잎(--sage)을 표시에 쓰고,
@@ -160,9 +160,9 @@
   /* ── 하단 탭바 ──────────────────────── */
   .tabbar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
-    display: grid; grid-template-columns: repeat(7, 1fr);
+    display: grid; grid-template-columns: repeat(8, 1fr);
     max-width: 680px; margin: 0 auto;
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
     background: color-mix(in srgb, var(--card) 94%, transparent);
     -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
     border-top: 1px solid var(--line);
@@ -171,13 +171,13 @@
   }
   .tabbar[hidden] { display: none; }
   .tab {
-    min-height: 54px; padding: 4px 2px;
+    min-height: 54px; padding: 4px 0;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    border: 0; border-radius: 14px; background: transparent;
-    color: var(--faint); font-size: 10.5px; font-weight: 700; letter-spacing: -0.02em;
+    border: 0; border-radius: 13px; background: transparent;
+    color: var(--faint); font-size: 9.8px; font-weight: 700; letter-spacing: -0.03em; white-space: nowrap;
     cursor: pointer; transition: transform .12s ease-out, color .15s, background-color .15s;
   }
-  .tab .glyph { width: 23px; height: 23px; }
+  .tab .glyph { width: 22px; height: 22px; }
   .tab[aria-current="page"] { color: var(--accent-deep); background: var(--accent-bg); }
   .tab:active { transform: scale(.95); }
 
@@ -421,6 +421,55 @@
   .notice { margin-top: 12px; padding: 12px 13px; border-radius: 15px; background: var(--fill); font-size: 12.5px; line-height: 1.55; color: var(--sub); }
   .notice b { color: var(--ink); }
 
+  /* ── 브랜드관 ───────────────────────── */
+  .bcard { display: block; width: 100%; text-align: left; background: var(--card); border: 0; border-radius: 22px; padding: 15px 16px; margin-top: 10px; box-shadow: var(--shadow); cursor: pointer; color: inherit; }
+  .bcard:active { transform: scale(.99); }
+  .b-head { display: flex; align-items: center; gap: 12px; }
+  .blogo { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; color: #fff; font-family: Jua, Pretendard, sans-serif; font-size: 22px; overflow: hidden; background: var(--accent); }
+  .blogo img { width: 100%; height: 100%; object-fit: cover; }
+  .blogo.lg { width: 64px; height: 64px; border-radius: 20px; font-size: 30px; }
+  .b-name { font-size: 16.5px; font-weight: 800; line-height: 1.25; }
+  .b-tag { margin-top: 2px; font-size: 12.5px; color: var(--sub); line-height: 1.4; }
+  .b-counts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .b-items { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .b-arrow { margin-left: auto; color: var(--faint); font-size: 18px; }
+  .b-hero { background: var(--card); border-radius: 24px; padding: 18px 16px; margin-top: 10px; box-shadow: var(--shadow); }
+  .b-hero .b-head { align-items: flex-start; }
+  .b-desc { margin-top: 12px; font-size: 14px; line-height: 1.65; }
+  .b-link { margin-top: 10px; }
+  .stat-sentence { padding: 13px 14px; border-radius: 16px; background: var(--accent-bg); color: var(--accent-deep); font-size: 13.5px; font-weight: 700; line-height: 1.55; }
+  .stat-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .stat-num { padding: 10px 6px; border-radius: 14px; background: var(--fill); text-align: center; }
+  .stat-num b { display: block; font-family: Jua, Pretendard, sans-serif; font-size: 20px; font-weight: 400; line-height: 1.2; }
+  .stat-num span { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 700; color: var(--sub); line-height: 1.3; }
+  .bar-list { margin-top: 6px; }
+  .bar-row { display: grid; grid-template-columns: 84px 1fr 44px; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; }
+  .bar-row .bl { color: var(--sub); font-weight: 700; white-space: normal; line-height: 1.25; overflow-wrap: anywhere; }
+  .bar-row .bt { display: block; height: 10px; border-radius: 99px; background: var(--fill); overflow: hidden; }
+  .bar-row .bf { display: block; height: 100%; border-radius: 99px; background: var(--accent); min-width: 2px; }
+  .bar-row.zero .bf { background: transparent; min-width: 0; }
+  .bar-row .bv { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .b-sub { margin-top: 16px; font-size: 12.5px; font-weight: 800; color: var(--sub); }
+  .brev { background: var(--card); border-radius: 20px; padding: 13px 14px; margin-top: 10px; box-shadow: var(--shadow); }
+  .brev-top { display: flex; gap: 11px; align-items: flex-start; }
+  .brev-photo, .brev-ph { flex: 0 0 76px; width: 76px; height: 76px; border-radius: 14px; object-fit: cover; background: var(--fill); }
+  .brev-ph { display: grid; place-items: center; color: var(--faint); font-size: 10.5px; font-weight: 700; text-align: center; padding: 4px; line-height: 1.3; }
+  .brev-meta { font-size: 12px; color: var(--sub); line-height: 1.45; }
+  .brev-meta b { color: var(--ink); font-size: 13px; }
+  .brev-stars { color: var(--gold); letter-spacing: 1px; font-size: 13px; }
+  .brev-comment { margin-top: 8px; font-size: 13.5px; line-height: 1.55; }
+  .camp { border-top: 1px solid var(--line); padding: 12px 0; }
+  .camp:first-child { border-top: 0; padding-top: 2px; }
+  .camp h3 { font-size: 15px; font-weight: 800; line-height: 1.3; }
+  .camp-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .camp-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 12.5px; color: var(--sub); }
+  .camp-foot .btn { min-height: 42px; padding: 0 13px; font-size: 13.5px; border-radius: 13px; }
+  .b-actions { display: grid; gap: 8px; margin-top: 10px; }
+  .backbtn { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 4px; border: 0; background: transparent; color: var(--sub); font-size: 13px; font-weight: 800; cursor: pointer; }
+  .rate-opts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .rate-opts button { min-height: 48px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); color: var(--faint); font-size: 15px; font-weight: 800; cursor: pointer; }
+  .rate-opts button[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-bg); color: var(--gold); }
+
   /* ── 가입 화면 ──────────────────────── */
   .su-hero { margin-top: 8px; }
   .su-hero h2 { font-family: Jua, Pretendard, sans-serif; font-size: 30px; font-weight: 400; line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
@@ -523,6 +572,66 @@
   .policy li { margin-top: 1px; }
   .policy-foot { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--faint); }
 
+  /* ── 10초 등록: AI 사진 인식·원터치 칩 ── */
+  .ai-zone { margin-top: 12px; }
+  .ai-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ai-photo {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    min-height: 132px; width: 100%; margin-top: 0; padding: 10px; border-radius: 18px;
+    border: 2px dashed var(--line); background: var(--fill); color: var(--ink); cursor: pointer; overflow: hidden;
+  }
+  .ai-photo.has { border-style: solid; border-color: var(--accent); padding: 0; background: var(--card); }
+  .ai-photo img { display: block; width: 100%; height: 92px; max-height: none; object-fit: contain; background: var(--fill); }
+  .ai-photo.has .ai-photo-ic { display: none; }
+  .ai-photo-ic { width: 40px; height: 40px; border-radius: 14px; background: var(--card); color: var(--accent-deep); display: grid; place-items: center; }
+  .ai-photo-ic .glyph { width: 22px; height: 22px; }
+  .ai-photo-cap { display: block; text-align: center; line-height: 1.3; }
+  .ai-photo-cap b { display: block; font-size: 12.5px; font-weight: 800; }
+  .ai-photo-cap small, .ai-photo.has .ai-photo-cap small { display: block; margin-top: 2px; font-size: 11px; color: var(--sub); }
+  .ai-photo.has .ai-photo-cap { padding: 5px 4px 6px; width: 100%; }
+  .ai-photo.has .ai-photo-cap b { font-size: 11.5px; }
+  .preset-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+  .preset-label { flex: 0 0 100%; font-size: 11.5px; font-weight: 800; color: var(--sub); }
+  .preset-chip {
+    min-height: 38px; padding: 0 11px; border-radius: 99px; border: 1.5px solid var(--line);
+    background: var(--card); color: var(--ink); font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .preset-chip:active { transform: scale(.96); }
+  .ai-banner { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; padding: 11px 12px; border-radius: 15px; background: var(--accent-bg); color: var(--accent-deep); font-size: 12.5px; line-height: 1.5; font-weight: 600; }
+  .ai-banner b { flex: 0 0 auto; font-weight: 800; }
+  .ai-banner.error { background: var(--amber-bg); color: var(--amber); }
+  .ai-dot { flex: 0 0 10px; width: 10px; height: 10px; margin-top: 4px; border-radius: 50%; background: var(--accent); animation: ai-pulse 1s ease-in-out infinite alternate; }
+  @keyframes ai-pulse { from { opacity: .25; transform: scale(.8); } to { opacity: 1; transform: scale(1.1); } }
+  .age-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .age-row .hint { margin-top: 0; font-size: 12px; }
+  .age-badge { display: inline-block; padding: 4px 10px; border-radius: 99px; background: var(--sage-bg); color: var(--sage); font-size: 12.5px; font-weight: 800; }
+  .pick-group .fld-label { margin-bottom: 6px; }
+  .pick-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pick-chip {
+    min-height: 44px; padding: 0 14px; border-radius: 99px; border: 1.5px solid var(--line);
+    background: var(--card); color: var(--sub); font-size: 13.5px; font-weight: 700; cursor: pointer;
+  }
+  .pick-chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); box-shadow: 0 2px 8px -3px rgba(180, 82, 42, .55); }
+  .pick-chip:active { transform: scale(.96); }
+  .item-photo { display: block; width: 100%; max-height: 210px; object-fit: contain; background: var(--fill); border-radius: 16px; margin-top: 10px; }
+  .item-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .care-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .care-row .hint { margin-top: 0; font-size: 12px; }
+  .care-thumb { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; background: var(--fill); flex: 0 0 auto; }
+  .alert-list { display: grid; gap: 8px; }
+  .alert-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px; border-radius: 14px; background: var(--fill); }
+  .alert-chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+  .alert-del { min-height: 38px !important; padding: 0 10px !important; font-size: 12px !important; border-radius: 11px !important; flex: 0 0 auto; }
+  .quick-sizes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .alert-match { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; margin-top: 8px; padding: 9px 10px; border: 0; border-radius: 15px; background: var(--fill); color: inherit; cursor: pointer; }
+  .alert-match img, .alert-ph { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 12px; object-fit: cover; background: var(--card); display: grid; place-items: center; color: var(--accent-deep); }
+  .alert-match-t { flex: 1 1 auto; min-width: 0; }
+  .alert-match-t b { display: block; font-size: 14px; font-weight: 800; line-height: 1.3; }
+  .alert-match-t small { display: block; margin-top: 2px; font-size: 12px; color: var(--sub); }
+  .alert-photo { display: block; width: 100%; max-height: 230px; object-fit: contain; background: var(--fill); border-radius: 16px; margin-top: 12px; }
+  .notif.clickable { cursor: pointer; }
+  .notif-go { flex: 0 0 auto; align-self: center; font-size: 12px; font-weight: 800; color: var(--accent-deep); white-space: nowrap; }
+
   /* ── 토스트 ─────────────────────────── */
   .toast {
     position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(10px);
@@ -561,6 +670,7 @@
     <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.6 13.4 7 21l5-2.6L17 21l-1.6-7.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 11h16v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM3 8h18v3H3zM12 8v12M12 8c-1.8 0-4-.8-4-2.5S10 4 12 8zm0 0c1.8 0 4-.8 4-2.5S14 4 12 8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.6 8.6a1.2 1.2 0 0 1 0 1.7l-7.7 7.7a1.2 1.2 0 0 1-1.7 0z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/></symbol>
     <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 19 6v5.4c0 4.3-2.8 7.4-7 9.1-4.2-1.7-7-4.8-7-9.1V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9.2 12 2 2 3.6-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -572,7 +682,7 @@
     <div class="brand">
       <span class="brand-mark" aria-hidden="true"><svg class="glyph"><use href="#i-leaf"></use></svg></span>
       <div class="brand-txt">
-        <h1>아기 릴레이</h1>
+        <h1>베베 릴레이</h1>
         <p>개월 수로 잇는 옷·용품 릴레이</p>
       </div>
     </div>
@@ -590,6 +700,7 @@
     <button type="button" class="tab" data-act="tab" data-tab="journey"><svg class="glyph"><use href="#i-route"></use></svg>옷 여정</button>
     <button type="button" class="tab" data-act="tab" data-tab="grade"><svg class="glyph"><use href="#i-medal"></use></svg>선배 등급</button>
     <button type="button" class="tab" data-act="tab" data-tab="samples"><svg class="glyph"><use href="#i-gift"></use></svg>샘플</button>
+    <button type="button" class="tab" data-act="tab" data-tab="brands"><svg class="glyph"><use href="#i-tag"></use></svg>브랜드</button>
     <button type="button" class="tab" data-act="tab" data-tab="me"><svg class="glyph"><use href="#i-user"></use></svg>마이</button>
   </nav>
 </div>
@@ -607,6 +718,8 @@
   'use strict';
 
   var CONDITIONS = ['깨끗', '조금 낡음', '오염'];
+  var ITEM_OPTIONS = { statusTypes: ['새상품', '중고'], conditionGrades: ['최상', '상', '중'], boxTagStatuses: ['있음', '택만 있음', '없음'], usageCountBands: ['미사용', '1~3회', '4~10회', '10회 이상'], laundryStatuses: ['세탁 완료', '세탁 미완료', '사용 전 세탁 권장'] };
+  var SIZE_ALERT_OPTIONS = { sizes: ['60호', '70호', '75호', '80호', '85호', '90호', '95호', '100호', '110호'], categories: ['전체', '바디슈트', '우주복', '외출복', '실내복', '잠옷', '모자', '양말', '신발', '턱받이', '장난감', '용품'], seasons: ['봄/가을', '여름', '겨울', '사계절'] };
   var CONSENT_TEXT = '개인정보 수집·이용 동의 — 항목: 닉네임, 아이 태명·닉네임, 아이의 출생 연·월과 성별. 목적: 개월 수 기준 짝짓기와 주고받은 기록 관리. 보유: 탈퇴 시까지.';
 
   var state = {
@@ -614,12 +727,17 @@
     baseItems: [],
     config: null,
     me: null,
+    brands: null,
+    brandSlug: null,
+    brandDetail: null,
     tab: sessionStorage.getItem('relay.tab') || 'home',
     wardrobeFilter: sessionStorage.getItem('relay.wardrobe') || 'all',
     journeyItem: sessionStorage.getItem('relay.journey') || null,
     signupForm: null,
     editingProfile: false,
     sheet: null,
+    photoTarget: 'photo',
+    sizeAlerts: null,
     busy: false,
     toastTimer: null,
     booted: false
@@ -682,6 +800,73 @@
     state.seed.items = merged;
   }
   function seedOn() { return !!(state.config && state.config.seedEnabled); }
+  function itemOptions() { return (state.config && state.config.itemOptions) || ITEM_OPTIONS; }
+  function photoPresets() { return (state.config && state.config.photoPresets) || []; }
+  function sizeAlertOptions() { return (state.config && state.config.sizeAlertOptions) || SIZE_ALERT_OPTIONS; }
+  function pointsRules() {
+    return (state.config && state.config.pointRules) || { signup: 100, pass: 30, cert: 10, review: 10, register: 0, applyMin: 1, applyMax: 20 };
+  }
+  function photoRules() {
+    return (state.config && state.config.photoRules) || {
+      defaultBlocked: true, faceHiddenDefaultAllowed: true, consentOptional: true, revocable: true,
+      consentText: '이 사진을 협찬 브랜드가 홍보에 사용하는 데 동의합니다(선택, 언제든 철회 가능)'
+    };
+  }
+  function photoConsents() { return (state.me && state.me.photoConsents) || []; }
+  function certPhotoStatusText(cert) {
+    if (!cert || !cert.photo) return '사진 없음';
+    if (cert.revokedAt) return '브랜드 사용 철회됨';
+    if (cert.faceHidden) return '얼굴 가려짐 · 브랜드 사용 허용(기본)';
+    if (cert.brandUseConsent) return '브랜드 사용 동의함 · 허용';
+    return '브랜드 사용 안 함(앱 안에서만)';
+  }
+  function photoFaceControls(form) {
+    var fh = !!form.faceHidden;
+    return '<div class="fld"><span class="fld-label">사진에 아이 얼굴이 나오나요? <span class="opt">(브랜드 사용 범위)</span></span>' +
+      '<div class="opts" role="group" aria-label="얼굴 노출 여부">' +
+        '<button type="button" data-act="face-choice" data-face="shown" aria-pressed="' + (!fh) + '">얼굴 나옴</button>' +
+        '<button type="button" data-act="face-choice" data-face="hidden" aria-pressed="' + fh + '">얼굴 안 나옴 · 뒷모습·손·옷만</button>' +
+      '</div>' +
+      '<p class="hint">얼굴이 안 나온 사진(뒷모습·손·옷만)은 협찬 브랜드 홍보에 <b>기본으로</b> 쓸 수 있어요. 얼굴이 나온 사진은 아래 <b>선택 동의</b>를 체크한 경우에만 브랜드가 쓸 수 있어요.</p>' +
+    '</div>';
+  }
+  function photoConsentControl(form, id) {
+    if (form.faceHidden) {
+      return '<p class="sheet-note">얼굴이 안 나온 사진이라 브랜드 사용이 <b>기본 허용</b>돼요. 동의 체크는 필요 없고, 마이페이지에서 언제든 브랜드 사용을 막을 수 있어요.</p>';
+    }
+    return '<label class="check-row">' +
+      '<input type="checkbox" id="' + id + '"' + (form.brandUseConsent ? ' checked' : '') + '>' +
+      '<span class="box">' + icon('check') + '</span>' +
+      '<span class="cr-text"><b>[선택] 이 사진을 협찬 브랜드가 홍보에 사용하는 데 동의합니다</b>' +
+      '<small>체크하지 않으면 이 사진은 앱 안에서만 보이고 협찬 브랜드는 쓸 수 없어요. 체크해도 마이페이지에서 언제든 철회할 수 있어요.</small></span></label>';
+  }
+  function myPoints() {
+    return (state.me && state.me.points) || { balance: 0, verified: false, rules: pointsRules(), ledger: [], applications: [], incomingApplications: 0 };
+  }
+  function applyStatusLabel(st) {
+    return st === 'won' ? '낙찰' : st === 'lost' ? '미낙첨' : st === 'cancelled' ? '취소' : '응모 중';
+  }
+
+  function itemTagChips(it) {
+    if (!it) return '';
+    var out = [];
+    if (it.itemStatusType) out.push('<span class="chip ' + (it.itemStatusType === '새상품' ? 'accent' : 'info') + '">' + esc(it.itemStatusType) + '</span>');
+    if (it.conditionGrade) out.push('<span class="chip ' + (it.conditionGrade === '최상' ? 'ok' : (it.conditionGrade === '중' ? 'wait' : 'info')) + '">상태 ' + esc(it.conditionGrade) + '</span>');
+    if (it.boxTagStatus) out.push('<span class="chip info">박스·택 ' + esc(it.boxTagStatus) + '</span>');
+    if (it.usageCountBand) out.push('<span class="chip info">사용 ' + esc(it.usageCountBand) + '</span>');
+    if (it.laundryStatus) out.push('<span class="chip accent">' + esc(it.laundryStatus) + '</span>');
+    if (it.aiRecognized) out.push('<span class="chip ok">✦ AI 인식</span>');
+    return out.length ? '<div class="item-tags">' + out.join('') + '</div>' : '';
+  }
+  function itemTitle(it) {
+    return (it && it.brand ? esc(it.brand) + ' ' : '') + esc(it ? it.name : '');
+  }
+
+  async function loadSizeAlerts() {
+    if (!state.me || !state.me.auth || !state.me.auth.loggedIn || !state.me.profile) { state.sizeAlerts = null; return; }
+    try { state.sizeAlerts = await api('size-alerts'); }
+    catch (e) { state.sizeAlerts = { alerts: [], matches: [], options: sizeAlertOptions() }; }
+  }
 
   async function boot() {
     try {
@@ -690,9 +875,20 @@
         state.seed = await api('load');
         state.baseItems = (state.seed.items || []).slice();
       }
+      if (!state.brands) {
+        try { state.brands = (await api('brands')).brands || []; } catch (e2) { state.brands = []; }
+      }
       applyMe(await api('me'));
+      await loadSizeAlerts();
       state.booted = true;
       if (state.me.auth && state.me.auth.loggedIn && state.me.profile) state.tab = state.tab === 'signup' ? 'home' : state.tab;
+      var wantBrand = null;
+      try { wantBrand = new URLSearchParams(window.location.search).get('brand'); } catch (e3) {}
+      if (wantBrand && state.me.auth && state.me.auth.loggedIn && state.me.profile) {
+        state.tab = 'brands'; state.brandSlug = wantBrand;
+        try { state.brandDetail = await api('brands/' + encodeURIComponent(wantBrand)); }
+        catch (e4) { state.brandSlug = null; state.brandDetail = null; }
+      }
       renderAll();
     } catch (e) {
       el('tabbar').hidden = true;
@@ -863,7 +1059,7 @@
     }
     tabbar.hidden = false;
     renderTopbar(true, (state.me && state.me.unread) || 0);
-    if (['home', 'wardrobe', 'floors', 'journey', 'grade', 'samples', 'me'].indexOf(state.tab) === -1) state.tab = 'home';
+    if (['home', 'wardrobe', 'floors', 'journey', 'grade', 'samples', 'brands', 'me'].indexOf(state.tab) === -1) state.tab = 'home';
     [].forEach.call(tabbar.querySelectorAll('.tab'), function (b) {
       b.setAttribute('aria-current', b.getAttribute('data-tab') === state.tab ? 'page' : 'false');
     });
@@ -875,6 +1071,7 @@
     else if (state.tab === 'journey') html = viewJourney();
     else if (state.tab === 'grade') html = viewGrade();
     else if (state.tab === 'samples') html = viewSamples();
+    else if (state.tab === 'brands') html = viewBrands();
     else if (state.tab === 'me') html = viewMe();
     view.innerHTML = html;
   }
@@ -1019,11 +1216,9 @@
         '<label class="check-row">' +
           '<input type="checkbox" id="suBrand" data-su-check="brand"' + (f.brand ? ' checked' : '') + '>' +
           '<span class="box">' + icon('check') + '</span>' +
-          '<span class="cr-text">' +
-            '<b>[선택] 후기·사진을 브랜드 마케팅에 사용하는 데 동의</b>' +
-            '<small>동의한 경우에만 후기와 사진을 브랜드에 전달해요. 아이 얼굴은 모자이크 처리하고, 닉네임·연락처는 전달하지 않아요.</small>' +
-          '</span>' +
-        '</label>' +
+          '<span class="cr-text"><b>[선택] 후기·사진을 브랜드 마케팅에 사용하는 데 동의</b>' +
+          '<small>동의한 경우에만 후기와 사진을 브랜드에 전달해요. 사진은 후기 작성 때 사진마다 별도로 동의한 것(또는 얼굴이 가려진 사진)만 쓸 수 있고, 언제든 철회할 수 있어요. 닉네임·연락처는 전달하지 않아요.</small></span>' +
+      '</label>' +
 
         '<button type="button" class="linkbtn" data-act="policy-open">개인정보 처리방침 전문 보기 ›</button>' +
       '</section>' +
@@ -1139,6 +1334,24 @@
     var rs = state.me.reviewStats || { count: 0, grade: null, next: { name: '씨앗 후기', remain: 1 } };
     var gradeTxt = rs.grade ? rs.grade.name : '아직 후기 전';
     var gradeNext = rs.next ? (rs.next.name + '까지 ' + rs.next.remain + '개') : '최고 후기 등급이에요';
+    var pt = myPoints(), pr = pointsRules();
+    var homePointsHtml = '<section class="sec">' +
+      '<div class="sec-head"><h2>내 포인트</h2><span class="sec-meta">나눔 참여 보상</span></div>' +
+      '<div class="card">' +
+        '<div class="metrics" style="margin-top:0">' +
+          '<div class="metric"><b id="myPointsBalance">' + pt.balance + 'P</b><span>내 포인트</span></div>' +
+          '<div class="metric"><b>' + (pt.verified ? '인증 ✓' : '인증 전') + '</b><span>본인 인증</span></div>' +
+          '<div class="metric"><b>' + (pt.incomingApplications || 0) + '</b><span>받은 응모</span></div>' +
+        '</div>' +
+        '<p class="hint" style="margin-top:6px"><b>넘김 완료 +' + pr.pass + 'P</b> (가장 큼) · 받음 인증 +' + pr.cert + 'P · 후기 +' + pr.review + 'P · 가입 +' + pr.signup + 'P · 등록만 ' + pr.register + 'P</p>' +
+        '<p class="hint">포인트로 <b>응모</b>하고 <b>낙찰 때만 차감</b>돼요. 첫 응모는 본인 인증 후에 열려요.</p>' +
+        (pt.verified ? '' : '<div class="notice" style="margin-top:8px">아직 본인 인증 전이에요. 인증하면 응모할 수 있어요.</div>') +
+        '<div class="actions">' +
+          '<button type="button" class="btn ghost" data-act="points-open">포인트 내역·규칙</button>' +
+          (pt.verified ? '' : '<button type="button" class="btn primary" data-act="verify-open">본인 인증하기</button>') +
+        '</div>' +
+      '</div></section>';
+
     var homeGradeHtml = '<section class="sec">' +
       '<div class="sec-head"><h2>레벨 · 등급</h2><span class="sec-meta">등급 높은 선배 먼저</span></div>' +
       '<div class="card">' +
@@ -1156,16 +1369,45 @@
         '<button type="button" class="btn ghost wide" style="margin-top:10px" data-act="tab" data-tab="grade">선배 등급 자세히 보기</button>' +
       '</div></section>';
 
-    var brandNames = (state.seed.samples || []).map(function (s) { return s.brand; });
-    var homeBrandsHtml = '<section class="sec">' +
-      '<div class="sec-head"><h2>함께하는 브랜드</h2><span class="sec-meta">샘플 캠페인 파트너</span></div>' +
+    var alertsData = state.sizeAlerts || { alerts: [], matches: [] };
+    var alertListHtml = (alertsData.alerts || []).map(function (a) {
+      var tags = [];
+      (a.sizes || []).forEach(function (x) { tags.push('<span class="chip accent">' + esc(x) + '</span>'); });
+      (a.categories || []).forEach(function (x) { tags.push('<span class="chip info">' + esc(x) + '</span>'); });
+      (a.seasons || []).forEach(function (x) { tags.push('<span class="chip info">' + esc(x) + '</span>'); });
+      if (a.brand) tags.push('<span class="chip info">' + esc(a.brand) + '</span>');
+      return '<div class="alert-item"><div class="alert-chips">' + tags.join('') + '</div>' +
+        '<button type="button" class="btn ghost alert-del" data-act="size-alert-del" data-id="' + a.id + '">삭제</button></div>';
+    }).join('');
+    var alertMatchHtml = (alertsData.matches || []).slice(0, 3).map(function (m) {
+      return '<button type="button" class="alert-match" data-act="notif-item" data-id="' + esc(m.itemId) + '">' +
+        (m.photoUrl ? '<img src="' + esc(m.photoUrl) + '" alt="옷 사진">' : '<span class="alert-ph" aria-hidden="true">' + icon('hanger') + '</span>') +
+        '<span class="alert-match-t"><b>' + esc((m.brand ? m.brand + ' ' : '') + m.name) + '</b><small>' + esc(m.size || '') + (m.conditionGrade ? ' · 상태 ' + esc(m.conditionGrade) : '') + (m.itemStatusType ? ' · ' + esc(m.itemStatusType) : '') + '</small></span>' +
+        '<span class="b-arrow" aria-hidden="true">›</span></button>';
+    }).join('');
+    var quickSizes = (sizeAlertOptions().sizes || []).map(function (sz) {
+      return '<button type="button" class="pick-chip" data-act="size-alert-quick" data-size="' + esc(sz) + '">' + esc(sz) + '</button>';
+    }).join('');
+    var homeAlertsHtml = '<section class="sec">' +
+      '<div class="sec-head"><h2>다음 사이즈 알림</h2><span class="sec-meta">곧 80호 필요할 때</span></div>' +
       '<div class="card">' +
-        '<div class="s-chips" style="margin-top:0">' +
-          (brandNames.length ? brandNames.map(function (b) { return '<span class="chip info">' + esc(b) + '</span>'; }).join('') : '<span class="chip info">첫 브랜드 자리</span>') +
-          '<span class="tag-ex">브랜드 확정 시 여기에</span>' +
+        (alertListHtml ? '<div class="alert-list">' + alertListHtml + '</div>'
+          : '<p class="hint" style="margin-top:0">곧 필요할 사이즈를 미리 찜해 두면, 딱 맞는 옷이 새로 올라오는 순간 알려 드려요.</p>') +
+        (alertMatchHtml ? '<p class="chain-title">딱 맞는 새 옷이 올라왔어요</p>' + alertMatchHtml : '') +
+        '<p class="fld-label" style="margin-top:12px;margin-bottom:0">빠른 찜 — 사이즈 한 번에</p>' +
+        '<div class="quick-sizes">' + quickSizes + '</div>' +
+        '<button type="button" class="btn primary wide" style="margin-top:10px" data-act="size-alert-open">🔔 다음 사이즈 알림 받기</button>' +
+      '</div></section>';
+
+    var brandList = state.brands || [];
+    var homeBrandsHtml = '<section class="sec">' +
+      '<div class="sec-head"><h2>함께하는 브랜드</h2><span class="sec-meta">브랜드관</span></div>' +
+      '<div class="card">' +
+        '<div class="b-items" style="margin-top:0">' +
+          (brandList.length ? brandList.map(function (b) { return '<button type="button" class="chip accent" style="border:0;cursor:pointer" data-act="brand-open" data-slug="' + esc(b.slug) + '">' + esc(b.name) + (b.example ? ' · 예시' : '') + '</button>'; }).join('') : '<span class="chip info">첫 브랜드 자리</span>') +
         '</div>' +
-        '<p class="hint">' + (seedOn() ? '지금은 예시 브랜드예요. ' : '') + '샘플 캠페인을 함께한·제휴한 브랜드가 여기에 이름을 올려요.</p>' +
-        '<button type="button" class="btn ghost wide" style="margin-top:10px" data-act="tab" data-tab="samples">샘플 캠페인 보기</button>' +
+        '<p class="hint">' + (seedOn() ? '지금 보이는 예시 브랜드는 화면을 보여 드리기 위한 가상의 브랜드예요. ' : '') + '브랜드를 누르면 소개·샘플 캠페인·옷 후기·기록 지표를 볼 수 있어요.</p>' +
+        '<button type="button" class="btn ghost wide" style="margin-top:10px" data-act="tab" data-tab="brands">브랜드관 보기</button>' +
       '</div></section>';
 
     var homeSamplesHtml = '<section class="sec">' +
@@ -1195,7 +1437,11 @@
         '<div class="stat"><span class="stat-label">내가 인증</span><b>' + stats.certified + '/' + stats.total + '</b><small>받은 것 중 인증한 수</small></div>' +
       '</div>' +
 
+      homePointsHtml +
+
       homeGradeHtml +
+
+      homeAlertsHtml +
 
       '<div class="home-cols">' +
 
@@ -1228,12 +1474,24 @@
           '<div class="sec-head"><h2>꼭 지켜 주세요</h2></div>' +
           '<div class="card rules"><ul>' +
             '<li>입에 넣는 장난감은 <b>세척 후 전달</b>해 주세요.</li>' +
+            '<li><b>세탁은 의무</b>예요. 세탁·건조 후 포장해 보내고, <b>오염·파손 제품은 발송하지 않아요.</b></li>' +
+            '<li>상태가 다르면 <b>수령 후 24시간 이내 앱에서만</b> 이의를 접수해요. 그 뒤 사용 중 생긴 마모는 선배에게 묻지 않아요.</li>' +
             '<li><b>전기·배터리 장난감</b>은 주고받지 않아요.</li>' +
             '<li>KC 표시가 있는 국내 구매 제품만 주고받아요.</li>' +
-            '<li><b>돈은 주고받지 않아요.</b> 참가비 없이 전액 무료, 판매가 아니에요.</li>' +
+            '<li><b>돈은 주고받지 않아요.</b> 이용료·옷값은 무료예요(판매가 아님). 택배비만 아래 원칙대로 나눠요.</li>' +
+            '<li><b>포인트는 나눔 참여 보상이에요.</b> 넘김 완료 +' + pointsRules().pass + 'P(가장 큼) · 받음 인증 +' + pointsRules().cert + 'P · 후기 +' + pointsRules().review + 'P. 응모에 쓰고 <b>낙찰 때만 차감</b>, 첫 응모는 본인 인증 후요.</li>' +
             '<li>아기 얼굴·실명·정확한 생일·연락처는 올리지 않아요.</li>' +
-            '<li>브랜드에는 이름·연락처 없이 <b>비식별 집계</b>만 전달해요.</li>' +
+            '<li>브랜드에는 이름·연락처 없이 <b>비식별 집계</b>만 전달해요. 단, 샘플 배송을 <b>별도 동의</b>한 경우에만 그 캠페인 배송 목적으로 받는 분 성함·주소·연락처를 전달하고 <b>배송 완료 후 파기</b>해요.</li>' +
           '</ul></div>' +
+          '<div class="card" style="margin-top:10px">' +
+            '<h3 class="card-h">택배비 — 옷값은 무료, 배송비만 이렇게</h3>' +
+            '<ul class="rules" style="margin-top:6px">' +
+              '<li><b>파일럿 기간(첫 30건)</b> — 플랫폼 부담, 최대 10만 원 한도. 선배가 방문접수로 보내고 영수증 사진을 올리면 정산해요.</li>' +
+              '<li><b>정식 운영 이후</b> — 받는 사람(후배) <b>착불</b>. 옷값은 계속 무료예요.</li>' +
+              '<li><b>브랜드가 후원하는 샘플·릴레이 배송</b> — 브랜드 부담.</li>' +
+              '<li><b>도서산간(제주·섬)</b> — 같은 원칙에 할증 3,000~4,000원 추가.</li>' +
+            '</ul>' +
+          '</div>' +
         '</section>' +
 
         '<section class="sec">' +
@@ -1271,18 +1529,21 @@
 
     var h = '<article class="item">' +
       '<div class="item-top"><div>' +
-        '<h3>' + esc(def.name) + ' <span class="size">' + esc(def.size) + '</span></h3>' +
+        '<h3>' + itemTitle(def) + ' <span class="size">' + esc(def.size) + '</span></h3>' +
         '<p class="item-from">' + fromLabel + ' · ' + fmtDate(def.receivedAt) + '</p>' +
         '<p class="item-rule">' + esc(def.rule) + '</p>' +
       '</div>' + statusChip + '</div>';
 
+    if (!st.cert && def.photo) h += '<img class="item-photo" src="' + esc(def.photo) + '" alt="옷 사진">';
+    h += itemTagChips(def);
+    if (def.careLabelPhoto) h += '<div class="care-row"><img class="care-thumb" src="' + esc(def.careLabelPhoto) + '" alt="케어라벨 사진"><span class="hint">케어라벨·사이즈 택 사진</span></div>';
     if (def.safety) h += '<p class="safety">' + icon('shield') + '<span>' + esc(def.safety) + '</span></p>';
 
     if (st.pass) {
       h += '<div class="review">' +
         '<p class="rev-line"><b>' + st.pass.months + '개월 입힘</b> · ' + esc(st.pass.condition) + '</p>' +
         (st.pass.comment ? '<p class="quote">“' + esc(st.pass.comment) + '”</p>' : '') +
-        '<p class="rev-meta">보냄 완료 ' + fmtDate(st.pass.at) + ' · 사진 사용 동의 ' + (st.pass.photoConsent ? '예' : '아니요') + ' · 다음: ' + esc(nextStopLabel(def)) + '</p>' +
+        '<p class="rev-meta">보냄 완료 ' + fmtDate(st.pass.at) + ' · 사진: ' + esc(certPhotoStatusText(st.cert)) + ' · 다음: ' + esc(nextStopLabel(def)) + '</p>' +
       '</div>';
     } else if (st.cert) {
       var cphoto = st.cert.photo || def.photo;
@@ -1311,7 +1572,8 @@
     var html = '<section class="sec" style="margin-top:10px">' +
       '<div class="sec-head"><h2>옷장</h2><span class="sec-meta">내 기록</span></div>' +
       '<p class="hint">받는 날 인증, 넘기는 날 후기 — 두 번만 남기면 돼요. 옷은 당사자끼리 직접 주고받고, 앱에는 기록만 남겨요.</p>' +
-      '<button type="button" class="btn primary wide" style="margin-top:12px" data-act="item-new">+ 옷·용품 추가 등록</button>' +
+      '<button type="button" class="btn primary wide" style="margin-top:12px" data-act="item-new">+ 옷·용품 추가 등록 <span class="btn-sub">10초</span></button>' +
+      '<button type="button" class="btn ghost wide" style="margin-top:8px" data-act="size-alert-open">🔔 다음 사이즈 알림 받기</button>' +
       '<div class="seg" role="group" aria-label="옷장 분류">' +
         '<button type="button" data-act="wardrobe-filter" data-filter="all" aria-pressed="' + (filter === 'all') + '">받은 옷 ' + items.length + '</button>' +
         '<button type="button" data-act="wardrobe-filter" data-filter="wearing" aria-pressed="' + (filter === 'wearing') + '">지금 입는 중 ' + wearing.length + '</button>' +
@@ -1550,6 +1812,177 @@
     '</section>';
   }
 
+  /* ── 브랜드관 ───────────────────────── */
+  function brandLogo(b, big) {
+    var cls = 'blogo' + (big ? ' lg' : '');
+    var bg = b.accent ? ' style="background:' + esc(b.accent) + '"' : '';
+    if (b.logo) return '<span class="' + cls + '"' + bg + '><img src="' + esc(b.logo) + '" alt="' + esc(b.name) + ' 로고"></span>';
+    return '<span class="' + cls + '"' + bg + ' aria-hidden="true">' + esc(b.initial || String(b.name || '?').slice(0, 1)) + '</span>';
+  }
+  function starTxt(n) {
+    var k = Math.max(0, Math.min(5, Math.round(Number(n) || 0)));
+    var s = '';
+    for (var i = 0; i < 5; i++) s += i < k ? '★' : '☆';
+    return s;
+  }
+  function barRows(rows, unit) {
+    return rows.map(function (r) {
+      var w = Math.max(0, Math.min(100, Number(r.pct) || 0));
+      return '<div class="bar-row' + (r.count ? '' : ' zero') + '">' +
+        '<span class="bl">' + esc(r.label) + '</span>' +
+        '<span class="bt"><span class="bf" style="width:' + w + '%"></span></span>' +
+        '<span class="bv">' + (unit === 'pct' ? (r.pct || 0) + '%' : (r.count || 0) + (unit || '건')) + '</span></div>';
+    }).join('');
+  }
+  function viewBrands() {
+    if (state.brandSlug) return viewBrandDetail();
+    var list = state.brands || [];
+    var cards = list.length ? list.map(function (b) {
+      var items = (b.items || []).slice(0, 4).map(function (t) { return '<span class="chip info">' + esc(t) + '</span>'; }).join('');
+      return '<button type="button" class="bcard" data-act="brand-open" data-slug="' + esc(b.slug) + '">' +
+        '<div class="b-head">' + brandLogo(b) +
+          '<div style="min-width:0">' +
+            '<div class="b-name">' + esc(b.name) + (b.example ? ' <span class="tag-ex">예시</span>' : '') + '</div>' +
+            '<div class="b-tag">' + esc(b.tagline || '') + '</div>' +
+          '</div>' +
+          '<span class="b-arrow" aria-hidden="true">›</span>' +
+        '</div>' +
+        '<div class="b-counts">' +
+          '<span class="chip accent">캠페인 ' + (b.campaignCount || 0) + '개</span>' +
+          '<span class="chip ok">옷 후기 ' + (b.reviewCount || 0) + '개</span>' +
+          (b.openCampaignCount ? '<span class="chip wait">진행 중 ' + b.openCampaignCount + '개</span>' : '') +
+        '</div>' +
+        (items ? '<div class="b-items">' + items + '</div>' : '') +
+      '</button>';
+    }).join('') : '<div class="empty" style="margin-top:10px">아직 소개된 브랜드가 없어요. 샘플 캠페인을 함께하는 브랜드가 생기면 여기에 보여요.</div>';
+
+    return '<section class="sec" style="margin-top:10px">' +
+      '<div class="sec-head"><h2>브랜드관</h2><span class="sec-meta">' + list.length + '곳</span></div>' +
+      '<p class="hint">샘플 캠페인을 함께하거나 릴레이에 옷을 보내 주는 브랜드를 소개해요. 브랜드를 누르면 소개·진행 중인 캠페인·이 브랜드 옷 후기·기록 지표를 볼 수 있어요.</p>' +
+      cards +
+      (seedOn() ? '<p class="hint">예시라고 적힌 브랜드는 화면을 보여 드리기 위한 가상의 브랜드예요.</p>' : '') +
+    '</section>';
+  }
+
+  function viewBrandDetail() {
+    var d = state.brandDetail;
+    if (!d || !d.brand) {
+      return '<section class="sec" style="margin-top:6px">' +
+        '<button type="button" class="backbtn" data-act="brand-back">‹ 브랜드관</button>' +
+        '<div class="empty" style="margin-top:10px">브랜드 정보를 불러오는 중이에요.</div></section>';
+    }
+    var b = d.brand, st = d.stats || {};
+    var items = (b.items || []).map(function (t) { return '<span class="chip info">' + esc(t) + '</span>'; }).join('');
+    var total = st.totalRecords || 0;
+    var exRec = st.exampleRecords || 0;
+    var g = st.gender || {};
+    var avgM = (st.avgMonths == null) ? '—' : Number(st.avgMonths).toFixed(1);
+    var avgR = (st.avgRating == null) ? '—' : Number(st.avgRating).toFixed(1);
+    var genderRows = [
+      { label: '남아 ' + (g.male || 0) + '명', count: g.male || 0, pct: g.malePct || 0 },
+      { label: '여아 ' + (g.female || 0) + '명', count: g.female || 0, pct: g.femalePct || 0 }
+    ];
+    var statsHtml = '<section class="sec">' +
+      '<div class="sec-head"><h2>데이터 지표</h2><span class="sec-meta">이 브랜드 옷 기록 ' + total + '건' + (exRec ? ' · <span class="tag-ex">가정치</span>' : '') + '</span></div>' +
+      '<div class="card">' +
+        '<div class="stat-sentence">' + esc(st.summary || '아직 기록이 0건이에요.') + '</div>' +
+        (exRec ? '<p class="hint" style="margin-top:4px"><span class="tag-ex">가정치</span> 예시 브랜드 기록 ' + exRec + '건이 포함돼 있어요. 예시 숫자는 화면을 보여 드리기 위한 가정치이고 실제 데이터가 아니에요.</p>' : '') +
+        '<div class="stat-nums">' +
+          '<div class="stat-num"><b>' + avgM + '</b><span>평균 사용(개월)</span></div>' +
+          '<div class="stat-num"><b>' + avgR + '</b><span>후기 만족도(5점)</span></div>' +
+          '<div class="stat-num"><b>' + (st.certCount || 0) + ' / ' + (st.passCount || 0) + '</b><span>받은 인증 · 넘김</span></div>' +
+        '</div>' +
+        (total && st.lowData ? '<p class="hint">아직 기록 ' + total + '건이에요. 기록이 쌓일수록 지표가 정확해져요.</p>' : '') +
+        (total ?
+          '<p class="b-sub">성별 분포</p><div class="bar-list">' + barRows(genderRows, 'pct') + '</div>' +
+          '<p class="b-sub">어느 월령에 가장 많이 입었나요</p><div class="bar-list">' + barRows(st.ageBands || [], '건') + '</div>' +
+          '<p class="b-sub">다음 아기에게 간 상태</p><div class="bar-list">' + barRows(st.conditions || [], 'pct') + '</div>' +
+          ((st.conditionGradeSample || 0) ? '<p class="b-sub">상태 등급</p><div class="bar-list">' + barRows(st.conditionGrades || [], 'pct') + '</div>' : '') +
+          ((st.usageSample || 0) ? '<p class="b-sub">사용 횟수</p><div class="bar-list">' + barRows(st.usageCountBands || [], 'pct') + '</div>' : '') +
+          ((st.laundrySample || 0) ? '<p class="b-sub">세탁 상태</p><div class="bar-list">' + barRows(st.laundryStatuses || [], 'pct') + '</div>' : '') +
+          ((st.itemStatusSample || 0) ? '<p class="b-sub">구분</p><div class="bar-list">' + barRows(st.itemStatusTypes || [], 'pct') + '</div>' : '') +
+          ((st.boxTagSample || 0) ? '<p class="b-sub">박스·택</p><div class="bar-list">' + barRows(st.boxTagStatuses || [], 'pct') + '</div>' : '') +
+          '<p class="hint" style="margin-top:6px">평균 사용 기간은 넘김 기록 ' + (st.monthsSample || 0) + '건, 후기 만족도는 별점을 남긴 후기 ' + (st.ratingSample || 0) + '개 기준이에요. 상태 등급·사용 횟수·세탁 상태는 ' + (st.conditionGradeSample || 0) + '건의 옷에서 입력된 칩을 집계했어요.</p>'
+          : '') +
+        '<p class="hint" style="margin-top:8px">이 브랜드 옷으로 남긴 인증·넘김·후기 기록에서 자동으로 집계해요. ‘1년 뒤 사이즈 교체 시점’ 데이터는 캠페인 시작 후 최소 12개월이 지나야 쌓여요 — 파일럿 단계에서는 받은 인증·넘김 후기까지만 보여요.</p>' +
+      '</div></section>';
+
+    var camps = d.campaigns || [];
+    var campsHtml = camps.length ? camps.map(function (c) {
+      var chip = c.open ? '<span class="chip ok">진행 중</span>' : '<span class="chip info">마감</span>';
+      var btn = '';
+      if (c.open) {
+        if (c.sampleId) btn = '<button type="button" class="btn primary" data-act="sample-apply" data-id="' + esc(c.sampleId) + '">샘플 신청</button>';
+        else btn = '<button type="button" class="btn ghost" data-act="tab" data-tab="samples">샘플 화면에서 보기</button>';
+      }
+      return '<div class="camp">' +
+        '<h3>' + esc(c.title) + '</h3>' +
+        '<div class="camp-meta">' + chip +
+          '<span class="chip accent">' + esc(c.band) + '</span>' +
+          (c.typeLabel ? '<span class="chip info">' + esc(c.typeLabel) + '</span>' : '') +
+          '<span class="chip info">모집 ' + (c.targetCount || 0) + '명' + (c.sent ? ' · 신청 ' + c.sent + '명' : '') + '</span>' +
+        '</div>' +
+        '<div class="camp-foot"><span>' + (c.closeAt ? (c.open ? '마감 ' + fmtDate(c.closeAt) : fmtDate(c.closeAt) + ' 마감') : '마감일 미정') + '</span>' + btn + '</div>' +
+      '</div>';
+    }).join('') : '<p class="hint" style="margin-top:2px">지금 열린 샘플 캠페인이 없어요.</p>';
+
+    var revs = d.reviews || [];
+    var revCount = revs.filter(function (r) { return r.comment; }).length;
+    var revHtml = revs.length ? revs.map(function (r) {
+      var photoBlocked = r.photoStatus === 'blocked' || r.photoStatus === 'revoked';
+      var photo = r.photo ? '<img class="brev-photo" src="' + esc(r.photo) + '" alt="인증 사진">' : '<span class="brev-ph" aria-hidden="true">' + (photoBlocked ? '사진 비공개' : '사진 없음') + '</span>';
+      var meta = [];
+      if (r.ageMonths != null) meta.push('만 ' + r.ageMonths + '개월 때');
+      if (r.months != null) meta.push(r.months + '개월 사용');
+      if (r.condition) meta.push(esc(r.condition));
+      var rvTags = [];
+      if (r.itemStatusType) rvTags.push('<span class="chip ' + (r.itemStatusType === '새상품' ? 'accent' : 'info') + '">' + esc(r.itemStatusType) + '</span>');
+      if (r.conditionGrade) rvTags.push('<span class="chip ' + (r.conditionGrade === '최상' ? 'ok' : (r.conditionGrade === '중' ? 'wait' : 'info')) + '">상태 ' + esc(r.conditionGrade) + '</span>');
+      if (r.boxTagStatus) rvTags.push('<span class="chip info">박스·택 ' + esc(r.boxTagStatus) + '</span>');
+      if (r.usageCountBand) rvTags.push('<span class="chip info">사용 ' + esc(r.usageCountBand) + '</span>');
+      if (r.laundryStatus) rvTags.push('<span class="chip accent">' + esc(r.laundryStatus) + '</span>');
+      return '<article class="brev"><div class="brev-top">' + photo +
+        '<div style="min-width:0;flex:1 1 auto">' +
+          '<div class="brev-meta"><b>' + esc(r.baby || '아기') + '</b> · ' + esc(r.author || '') + (r.example ? ' <span class="tag-ex">예시</span>' : '') + '</div>' +
+          '<div class="brev-meta">' + meta.join(' · ') + '</div>' +
+          (r.rating ? '<div class="brev-stars" aria-label="별점 ' + r.rating + '점">' + starTxt(r.rating) + ' <span class="brev-meta">' + r.rating + '점</span></div>' : '') +
+          '<div class="brev-meta">' + fmtDate(r.createdAt) + '</div>' +
+        '</div></div>' +
+        (rvTags.length ? '<div class="item-tags">' + rvTags.join('') + '</div>' : '') +
+        (r.comment ? '<p class="brev-comment">“' + esc(r.comment) + '”</p>' : '') +
+      '</article>';
+    }).join('') : '<div class="empty" style="margin-top:10px">아직 이 브랜드 옷 후기가 없어요.</div>';
+
+    var openSample = null;
+    for (var i = 0; i < camps.length; i++) if (camps[i].open && camps[i].sampleId) { openSample = camps[i].sampleId; break; }
+    var sampleBtn = openSample
+      ? '<button type="button" class="btn primary wide" data-act="sample-apply" data-id="' + esc(openSample) + '">샘플 신청</button>'
+      : '<button type="button" class="btn ghost wide" data-act="tab" data-tab="samples">샘플 캠페인 보기</button>';
+
+    return '<section class="sec" style="margin-top:6px">' +
+      '<button type="button" class="backbtn" data-act="brand-back">‹ 브랜드관</button>' +
+      '<div class="b-hero">' +
+        '<div class="b-head">' + brandLogo(b, true) +
+          '<div style="min-width:0">' +
+            '<div class="b-name" style="font-size:20px">' + esc(b.name) + (b.example ? ' <span class="tag-ex">예시</span>' : '') + '</div>' +
+            '<div class="b-tag">' + esc(b.tagline || '') + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<p class="b-desc">' + esc(b.intro || '') + '</p>' +
+        (items ? '<div class="b-items">' + items + '</div>' : '') +
+        (b.link ? '<div class="b-link"><a class="btn ghost" href="' + esc(b.link) + '" target="_blank" rel="noopener nofollow">브랜드 공식 페이지 ↗</a></div>' : '') +
+        '<div class="b-actions">' +
+          '<button type="button" class="btn soft wide" data-act="brand-item-new" data-slug="' + esc(b.slug) + '">이 브랜드 옷 릴레이에 올리기</button>' +
+          sampleBtn +
+        '</div>' +
+      '</div>' +
+      statsHtml +
+      '<section class="sec"><div class="sec-head"><h2>진행 중인 샘플 캠페인</h2><span class="sec-meta">' + camps.length + '개 · 후기 ‘제공받음’ 자동 표시</span></div><div class="card">' + campsHtml + '</div></section>' +
+      '<section class="sec"><div class="sec-head"><h2>이 브랜드 옷 후기</h2><span class="sec-meta">후기 ' + revCount + '개</span></div>' +
+        '<p class="hint">사진은 보호자가 동의했거나 얼굴이 가려진 사진만 보여요. 얼굴이 나온 사진은 기본적으로 앱 안에서만 보이고, 협찬 브랜드가 쓰려면 별도 동의가 필요해요.</p>' + revHtml + '</section>' +
+    '</section>';
+  }
+
   /* ── 샘플 ───────────────────────────── */
   function viewSamples() {
     var brandOn = !!(state.me.consents && state.me.consents.brand);
@@ -1593,8 +2026,13 @@
       cards +
       '<div class="card">' +
         '<h3 class="card-h">샘플 동의·개인정보</h3>' +
-        '<ul class="rules" style="margin-top:6px"><li><b>[선택] 동의한 경우에만</b> 후기·사진을 브랜드에 전달해요. 아이 얼굴은 모자이크 처리하고, 닉네임·연락처는 전달하지 않아요.</li>' +
-        '<li>브랜드에는 개별 정보가 아니라 <b>비식별 집계</b>(배포 가정 수, 인증 건수, 사진 동의 후기 건수)만 전달해요.</li>' +
+        '<ul class="rules" style="margin-top:6px">' +
+        '<li><b>샘플 배송은 별도 체크 동의(필수)</b>가 있어야 신청돼요. 받는 분 성함·주소·연락처는 그 캠페인 배송 목적으로만 발송 브랜드에 전달하고, <b>배송 완료 후 파기</b>해요. 회원 정보에 주소는 저장하지 않아요.</li>' +
+        '<li><b>[선택] 동의한 경우에만</b> 후기·사진을 브랜드에 전달해요. 사진은 <b>얼굴이 가려진 사진은 기본 허용</b>, <b>얼굴이 노출된 사진은 후기 작성 시 별도 선택 동의</b>를 받은 것만 쓰고 닉네임·연락처는 전달하지 않아요. 동의는 마이페이지에서 언제든 철회할 수 있어요.</li>' +
+        '<li>브랜드에는 개별 정보가 아니라 <b>비식별 집계</b>(배포 가정 수, 인증 건수, 사진 동의 후기 건수)만 전달해요. 샘플 배송 동의로 전달한 성함·주소·연락처는 그 배송에만 쓰고 배송 완료 후 파기해요.</li>' +
+        '<li>샘플 캠페인으로 받은 제품의 후기에는 <b>‘제공받음’ 표시가 서비스에서 자동으로 붙어요</b>. 회원이 자발적으로 쓰는 후기라 브랜드가 내용을 고치거나 지울 수 없어요.</li>' +
+        '<li><b>1년 뒤 사이즈 교체 리포트</b>는 캠페인 시작 후 <b>최소 12개월</b>이 지나야 나와요. 파일럿 단계에서는 받은 인증·넘김 후기까지만 드려요.</li>' +
+        '<li>샘플 배송비는 브랜드가 부담해요(회원 부담 없음).</li>' +
         '<li>동의하지 않아도 릴레이와 옷장 기록은 그대로 쓸 수 있어요.</li>' +
         '<li><b>전기·배터리 장난감</b> 샘플은 받지 않아요.</li></ul>' +
         '<p class="hint">지금 선택 동의: <b>' + (brandOn ? '동의함' : '동의 안 함') + '</b> · <button type="button" class="linkbtn" style="margin-top:0;min-height:36px" data-act="edit-profile">동의 바꾸기</button></p>' +
@@ -1628,6 +2066,28 @@
     var reqs = state.me.incomingRequests || {};
     var items = state.seed.items;
     var received = items.filter(function (it) { return !!itemState(it.id).cert; });
+    var ptMe = myPoints(), prMe = pointsRules();
+    var ledgerHtml = (ptMe.ledger || []).slice(0, 8).map(function (l) {
+      return '<div class="me-row"><div><h3>' + esc(l.label) + ' <span class="chip ' + (l.delta > 0 ? 'ok' : 'wait') + '">' + (l.delta > 0 ? '+' : '') + l.delta + 'P</span></h3>' +
+        '<p class="meta">' + fmtDate(l.createdAt) + (l.note && l.note !== l.label ? ' · ' + esc(l.note) : '') + '</p></div></div>';
+    }).join('') || '<p class="sec-empty">아직 포인트 내역이 없어요.</p>';
+    var appHtml = (ptMe.applications || []).slice(0, 8).map(function (a) {
+      return '<div class="me-row"><div><h3>' + esc((a.brand ? a.brand + ' ' : '') + a.name) + (a.size ? ' <span class="size">' + esc(a.size) + '</span>' : '') + '</h3>' +
+        '<p class="meta">' + a.points + 'P 응모 · ' + esc(a.ownerBaby || a.ownerGuardian || '') + ' 엄마 · ' + fmtDate(a.updatedAt) + '</p></div>' +
+        '<div class="side"><span class="chip ' + (a.status === 'won' ? 'ok' : (a.status === 'applied' ? 'wait' : 'info')) + '">' + applyStatusLabel(a.status) + '</span></div></div>';
+    }).join('') || '<p class="sec-empty">아직 응모한 옷이 없어요. 다음 사이즈 알림에서 딱 맞는 옷을 보고 포인트로 응모해 보세요.</p>';
+    var pointsSectionHtml = '<section class="sec"><div class="sec-head"><h2>내 포인트</h2><span class="sec-meta">본인 인증 ' + (ptMe.verified ? '완료 ✓' : '전') + '</span></div>' +
+      '<div class="card me-card">' +
+        '<p><span>내 포인트</span><b>' + ptMe.balance + 'P</b></p>' +
+        '<p><span>본인 인증</span><b>' + (ptMe.verified ? '완료 ✓ ' + fmtDate(p.verifiedAt) : '인증 전 — 첫 응모 전에 필요해요') + '</b></p>' +
+        '<p><span>보상 규칙</span><b>넘김 완료 +' + prMe.pass + 'P · 받음 인증 +' + prMe.cert + 'P · 후기 +' + prMe.review + 'P · 가입 +' + prMe.signup + 'P</b></p>' +
+        '<div class="actions">' +
+          (ptMe.verified ? '' : '<button type="button" class="btn primary" data-act="verify-open">본인 인증하기</button>') +
+          '<button type="button" class="btn ghost" data-act="points-open">포인트 내역·규칙</button>' +
+        '</div>' +
+        '<p class="hint">응모는 포인트로 하고 낙찰 때만 차감돼요. 등록만으로는 포인트가 쌓이지 않아요.</p>' +
+      '</div>' +
+      '<div class="card"><h3 class="card-h">최근 포인트</h3>' + ledgerHtml + '<h3 class="card-h" style="margin-top:12px">내 응모</h3>' + appHtml + '</div></section>';
 
     var searchHtml = '<section class="sec">' +
       '<div class="sec-head"><h2>검색</h2><span class="sec-meta">닉네임·아이 태명</span></div>' +
@@ -1646,7 +2106,8 @@
       var srcTxt = from ? esc(from.guardian) + (from.example ? '(예시)' : '') : (it.fromLabel || '직접 등록');
       var asked = !!(it.giverItemId && reqs[it.giverItemId]);
       return '<div class="me-row"><div>' +
-        '<h3>' + esc(it.name) + (it.size ? ' <span class="size">' + esc(it.size) + '</span>' : '') + '</h3>' +
+        '<h3>' + itemTitle(it) + (it.size ? ' <span class="size">' + esc(it.size) + '</span>' : '') + '</h3>' +
+        itemTagChips(it) +
         '<p class="meta">' + srcTxt + ' · ' + fmtDate(st.cert.at) + ' 받음' + (st.pass ? ' · ' + fmtDate(st.pass.at) + ' 넘김' : '') + '</p>' +
         (rv ? '<p class="quote">“' + esc(rv.comment) + '” <span class="sec-meta">· 내가 쓴 후기 ' + fmtDate(rv.createdAt) + '</span></p>'
             : '<p class="meta">내가 쓴 후기: 아직 안 씀' + (asked ? ' · <b>선배가 후기를 부탁했어요</b>' : '') + '</p>') +
@@ -1681,7 +2142,7 @@
       var st = itemState(it.id), rv = reviews[it.id];
       if (st.cert) records.push('<div class="me-row"><div><h3>' + esc(it.name) + ' <span class="chip ok">받음 인증</span></h3><p class="meta">' + fmtDate(st.cert.at) + ' 받았습니다 인증' + (st.cert.photo ? ' · 사진 1장' : '') + '</p></div></div>');
       if (rv) records.push('<div class="me-row"><div><h3>' + esc(it.name) + ' <span class="chip accent">받은 상품 후기</span></h3><p class="meta">' + fmtDate(rv.createdAt) + (rv.condition ? ' · ' + esc(rv.condition) : '') + '</p><p class="quote">“' + esc(rv.comment) + '”</p></div></div>');
-      if (st.pass) records.push('<div class="me-row"><div><h3>' + esc(it.name) + ' <span class="chip ok">넘김 후기</span></h3><p class="meta">' + fmtDate(st.pass.at) + ' · ' + st.pass.months + '개월 입힘 · ' + esc(st.pass.condition) + ' · 사진 사용 동의 ' + (st.pass.photoConsent ? '예' : '아니요') + '</p>' + (st.pass.comment ? '<p class="quote">“' + esc(st.pass.comment) + '”</p>' : '') + '</div></div>');
+      if (st.pass) records.push('<div class="me-row"><div><h3>' + esc(it.name) + ' <span class="chip ok">넘김 후기</span></h3><p class="meta">' + fmtDate(st.pass.at) + ' · ' + st.pass.months + '개월 입힘 · ' + esc(st.pass.condition) + ' · 사진: ' + esc(certPhotoStatusText(st.cert)) + '</p>' + (st.pass.comment ? '<p class="quote">“' + esc(st.pass.comment) + '”</p>' : '') + '</div></div>');
     });
     var recordsHtml = records.length ? records.join('') : '<p class="sec-empty">아직 남긴 기록이 없어요.</p>';
 
@@ -1693,6 +2154,33 @@
         '<div class="side"><span class="chip ' + (ss.receivedAt ? 'ok' : 'wait') + '">' + (ss.receivedAt ? '수령 완료' : '신청 완료') + '</span></div></div>';
     }).filter(Boolean).join('');
     var samplesHtml = sampleRows || '<p class="sec-empty">샘플 신청 내역이 없어요.</p>';
+
+    var pcList = photoConsents();
+    var pcSum = (state.me && state.me.photoConsentSummary) || { photoTotal: 0, photoBrandUsable: 0, photoFaceHidden: 0, photoConsented: 0, photoRevoked: 0, photoBlocked: 0 };
+    var pcRows = pcList.length ? pcList.map(function (x) {
+      var usable = x.status === 'face_hidden' || x.status === 'consented';
+      var chipCls = usable ? 'ok' : (x.status === 'revoked' ? 'wait' : 'info');
+      var meta = '';
+      if (x.status === 'consented' && x.consentAt) meta = ' · 동의 ' + fmtDate(x.consentAt);
+      if (x.status === 'revoked' && x.revokedAt) meta = ' · 철회 ' + fmtDate(x.revokedAt);
+      if (x.status === 'face_hidden') meta = ' · 얼굴 가려짐(기본 허용)';
+      return '<div class="me-row"><div><h3>' + esc(x.name) + ' <span class="chip ' + chipCls + '">' + esc(x.statusLabel || '') + '</span></h3>' +
+        '<p class="meta">후기 사진' + meta + '</p>' +
+        '<div class="row-actions">' +
+          (usable ? '<button type="button" class="btn ghost" data-act="photo-consent-revoke" data-id="' + esc(x.itemId) + '">동의 철회</button>' : '') +
+          '<button type="button" class="btn ghost" data-act="cert-open" data-id="' + esc(x.itemId) + '">사진 설정 바꾸기</button>' +
+        '</div></div>' +
+        (x.photo ? '<div class="side"><img src="' + esc(x.photo) + '" alt="후기 사진" style="width:56px;height:56px;border-radius:12px;object-fit:cover"></div>' : '') +
+      '</div>';
+    }).join('') : '<p class="sec-empty">받음 인증 사진이 아직 없어요.</p>';
+    var photoConsentHtml = '<section class="sec" id="mePhotoConsent"><div class="sec-head"><h2>후기 사진 브랜드 사용 동의</h2><span class="sec-meta">언제든 철회</span></div>' +
+      '<div class="card me-card">' +
+        '<p class="hint" style="display:block;margin-top:0">후기 사진은 기본으로 <b>앱 안에서만</b> 보여요. 협찬 브랜드가 홍보에 쓰려면 <b>선택 동의</b>를 체크한 사진만 쓸 수 있고, <b>얼굴이 가려진 사진</b>(뒷모습·손·옷만)은 기본으로 허용돼요. 동의는 여기서 언제든 철회할 수 있고, 철회하면 이후 브랜드 사용이 멈춰요.</p>' +
+        '<p><span>브랜드 사용 가능한 사진</span><b>' + (pcSum.photoBrandUsable || 0) + '장 / 사진 ' + (pcSum.photoTotal || 0) + '장</b></p>' +
+        '<p><span>얼굴 가려짐 · 동의 · 철회</span><b>' + (pcSum.photoFaceHidden || 0) + ' · ' + (pcSum.photoConsented || 0) + ' · ' + (pcSum.photoRevoked || 0) + '</b></p>' +
+        pcRows +
+        ((pcSum.photoBrandUsable || 0) > 0 ? '<div class="actions"><button type="button" class="btn ghost" data-act="photo-consent-revoke-all">브랜드 사진 사용 전체 철회</button></div>' : '') +
+      '</div></section>';
 
     return '<section class="sec" style="margin-top:10px">' +
       '<div class="sec-head"><h2>마이페이지</h2>' + rgradeChip(rs) + '</div>' +
@@ -1712,6 +2200,8 @@
           '<div class="actions"><button type="button" class="btn ghost" data-act="edit-profile">가입 정보·동의 바꾸기</button>' +
           '<button type="button" class="btn ghost" data-act="policy-open">개인정보 처리방침</button></div>' +
         '</div></section>' +
+
+      pointsSectionHtml +
 
       '<section class="sec"><div class="sec-head"><h2>받은 상품</h2><span class="sec-meta">인증 · 후기 쓰기</span></div>' +
         '<div class="card" id="meReceived">' + receivedHtml + '</div></section>' +
@@ -1736,6 +2226,8 @@
           '</div>' +
           '<p class="hint">필수 동의는 철회하면 서비스 이용(매칭·기록)이 어려워요. 선택 동의는 언제든 철회할 수 있어요.</p>' +
         '</div></section>' +
+
+      photoConsentHtml +
 
       '<section class="sec"><div class="sec-head"><h2>계정</h2></div>' +
         '<div class="card me-card">' +
@@ -1771,7 +2263,11 @@
     else if (s.type === 'notif') html = sheetNotif();
     else if (s.type === 'withdraw') html = sheetWithdraw();
     else if (s.type === 'item') html = sheetItem();
+    else if (s.type === 'size-alert') html = sheetSizeAlert(s);
+    else if (s.type === 'alert-item') html = sheetAlertItem(s);
     else if (s.type === 'review') html = sheetReview(s);
+    else if (s.type === 'points') html = sheetPoints();
+    else if (s.type === 'verify') html = sheetVerify();
     el('sheet').innerHTML = html;
   }
 
@@ -1781,14 +2277,18 @@
     var conds = CONDITIONS.map(function (c) {
       return '<button type="button" data-act="rev-cond" data-cond="' + c + '" aria-pressed="' + (f.condition === c) + '">' + c + '</button>';
     }).join('');
+    var rates = [1, 2, 3, 4, 5].map(function (n) {
+      return '<button type="button" data-act="rev-rate" data-rate="' + n + '" aria-pressed="' + (f.rating === n) + '">★ ' + n + '</button>';
+    }).join('');
     return '<div class="sheet-handle"></div>' +
       '<h2 id="sheetTitle">받은 상품 후기 쓰기</h2>' +
       '<p class="sheet-sub">' + esc(def ? def.name : '') + ' — 한마디만 남겨 주세요. 1년 선배에게도 이 후기가 보여요.</p>' +
       '<div class="fld"><label class="fld-label" for="revComment">한마디</label>' +
       '<textarea id="revComment" class="input" maxlength="120" placeholder="예: 가볍고 따뜻해서 겨울 내내 잘 입혔어요.">' + esc(f.comment) + '</textarea></div>' +
       '<div class="fld"><span class="fld-label">상태 <span class="opt">(선택)</span></span><div class="opts">' + conds + '</div></div>' +
+      '<div class="fld"><span class="fld-label">별점 <span class="opt">(선택 · 같은 별을 다시 누르면 지워져요)</span></span><div class="rate-opts">' + rates + '</div></div>' +
       '<button type="button" class="btn primary big wide" data-act="submit-review"' + (state.busy ? ' disabled' : '') + '>후기 남기기</button>' +
-      '<p class="sheet-note">자세한 후기일수록 브랜드가 주는 <b>우수 후기 보상(포인트·추가 샘플·정품·할인권)</b>에 더 잘 걸려요. 브랜드가 추가 질문을 넣은 캠페인에서는 답변할 때 포인트가 더 쌓여요.</p>';
+      '<p class="sheet-note">받음 인증을 남긴 뒤 후기를 쓰면 <b>+' + pointsRules().review + 'P</b>가 쌓여요. 자세한 후기일수록 브랜드가 주는 <b>우수 후기 보상(포인트·추가 샘플·정품·할인권)</b>에 더 잘 걸려요.</p>';
   }
 
   function sheetSoon() {
@@ -1805,11 +2305,14 @@
     var list = (state.me && state.me.notifications) || [];
     var rows = list.length
       ? list.map(function (n) {
-          var k = n.kind === 'match' ? ' · 짝 제안' : n.kind === 'cert' ? ' · 인증 받음' : n.kind === 'relay' ? ' · 릴레이' : n.kind === 'sample' ? ' · 샘플' : n.kind === 'item' ? ' · 옷장' : '';
-          return '<div class="notif' + (n.read ? ' read' : '') + '">' +
+          var k = n.kind === 'match' ? ' · 짝 제안' : n.kind === 'cert' ? ' · 인증 받음' : n.kind === 'relay' ? ' · 릴레이' : n.kind === 'sample' ? ' · 샘플' : n.kind === 'item' ? ' · 옷장' : n.kind === 'size_alert' ? ' · 사이즈 알림' : n.kind === 'interest' ? ' · 관심' : n.kind === 'apply' ? ' · 응모' : n.kind === 'win' ? ' · 낙찰' : '';
+          var clickable = !!(n.refItemId && (n.kind === 'size_alert' || n.kind === 'interest' || n.kind === 'apply' || n.kind === 'win'));
+          return '<div class="notif' + (n.read ? ' read' : '') + (clickable ? ' clickable' : '') + '"' +
+            (clickable ? ' role="button" tabindex="0" data-act="notif-item" data-id="' + esc(n.refItemId) + '" data-nid="' + n.id + '"' : '') + '>' +
             '<span class="notif-dot" aria-hidden="true"></span>' +
-            '<div><b>' + esc(n.title) + '</b>' + (n.body ? '<p>' + esc(n.body) + '</p>' : '') +
-            '<small>' + esc(n.createdAt) + k + '</small></div></div>';
+            '<div style="flex:1 1 auto;min-width:0"><b>' + esc(n.title) + '</b>' + (n.body ? '<p>' + esc(n.body) + '</p>' : '') +
+            '<small>' + esc(n.createdAt) + k + '</small></div>' +
+            (clickable ? '<span class="notif-go">' + (n.kind === 'size_alert' ? '확인 ›' : '보기 ›') + '</span>' : '') + '</div>';
         }).join('')
       : '<p class="hint" style="margin-top:6px">아직 알림이 없어요. 짝이 맺어지거나 후배가 인증을 남기면 여기에 알려 드려요.</p>';
     return '<div class="sheet-handle"></div>' +
@@ -1834,32 +2337,219 @@
 
   function sheetItem() {
     var f = state.sheet.form;
+    var opts = itemOptions();
+    var presets = photoPresets();
     var kinds = [['clothes', '옷'], ['toy', '장난감'], ['supply', '용품']].map(function (k) {
       return '<button type="button" data-act="item-kind" data-kind="' + k[0] + '" aria-pressed="' + (f.kind === k[0]) + '">' + k[1] + '</button>';
     }).join('');
-    var conds = CONDITIONS.map(function (c) {
-      return '<button type="button" data-act="item-cond" data-cond="' + c + '" aria-pressed="' + (f.condition === c) + '">' + c + '</button>';
-    }).join('');
+    var brandName = f.brand || '';
+    if (f.brandSlug && !brandName) {
+      (state.brands || []).forEach(function (b) { if (b.slug === f.brandSlug) brandName = b.name; });
+    }
+    function chipGroup(group, label, values, hint) {
+      var cur = f[group];
+      var btns = (values || []).map(function (v) {
+        var on = cur === v;
+        return '<button type="button" class="pick-chip" data-act="item-chip" data-group="' + group + '" data-value="' + esc(v) + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '') + esc(v) + '</button>';
+      }).join('');
+      return '<div class="fld pick-group"><span class="fld-label">' + label + (hint ? ' <span class="opt">' + hint + '</span>' : '') + '</span>' +
+        '<div class="pick-chips" role="group" aria-label="' + label + '">' + btns + '</div></div>';
+    }
+    var ai = f.ai || null;
+    var aiBanner = '';
+    if (ai && ai.status === 'analyzing') {
+      aiBanner = '<div class="ai-banner analyzing" role="status"><span class="ai-dot" aria-hidden="true"></span><span>AI가 사진을 보고 있어요…</span></div>';
+    } else if (ai && ai.status === 'done') {
+      aiBanner = '<div class="ai-banner done" role="status"><b>✦ AI 인식</b><span>' + esc(ai.message || '사진에서 정보를 읽었어요. 아래에서 직접 고칠 수 있어요.') + '</span></div>';
+    } else if (ai && ai.status === 'error') {
+      aiBanner = '<div class="ai-banner error" role="status"><b>AI 인식</b><span>' + esc(ai.message || 'AI 인식에 실패했어요. 아래 칸에 직접 적어 주세요.') + '</span></div>';
+    }
+    var presetsHtml = presets.length
+      ? '<div class="preset-row"><span class="preset-label">샘플 사진으로 AI 인식 체험</span>' +
+          presets.map(function (p) {
+            return '<button type="button" class="preset-chip" data-act="ai-preset" data-preset="' + esc(p.id) + '">' + esc(p.label) + '</button>';
+          }).join('') + '</div>'
+      : '';
+    var ageBadge = f.recommendedAge ? '<div class="age-row"><span class="age-badge">추천 월령 ' + esc(f.recommendedAge) + '</span><span class="hint">사이즈 칸은 직접 고쳐도 돼요</span></div>' : '';
     return '<div class="sheet-handle"></div>' +
-      '<h2 id="sheetTitle">옷·용품 추가 등록</h2>' +
-      '<p class="sheet-sub">받은 옷이든, 내가 처음 넘기는 옷이든 여기에 올려요. 주소·연락처는 받지 않아요.</p>' +
-      '<div class="fld"><span class="fld-label">종류</span><div class="opts">' + kinds + '</div></div>' +
-      '<div class="fld"><label class="fld-label" for="itemName">이름</label><input class="input" id="itemName" data-item="name" type="text" maxlength="40" placeholder="예: 기모 우주복" value="' + esc(f.name) + '"></div>' +
-      '<div class="su-row2">' +
-        '<div class="fld"><label class="fld-label" for="itemSize">사이즈 <span class="opt">(선택)</span></label><input class="input" id="itemSize" data-item="size" type="text" maxlength="12" placeholder="예: 60·M" value="' + esc(f.size) + '"></div>' +
-        '<div class="fld"><label class="fld-label" for="itemDate">받은 날</label><input class="input" id="itemDate" data-item="receivedAt" type="date" value="' + esc(f.receivedAt) + '"></div>' +
+      '<h2 id="sheetTitle">10초 물려주기 등록</h2>' +
+      '<p class="sheet-sub">사진만 찍으면 AI가 브랜드·제품명·사이즈·추천 월령을 채워요. 나머지는 칩을 톡톡 눌러 10초면 끝나요.</p>' +
+      (f.brandSlug ? '<div class="notice" style="margin-top:8px">브랜드: <b>' + esc(brandName || f.brandSlug) + '</b> — 이 브랜드 옷으로 기록돼요.</div>' : '') +
+      '<div class="ai-zone">' +
+        '<div class="ai-photos">' +
+          '<button type="button" class="ai-photo photo-drop' + (f.photo ? ' has' : '') + '" data-act="photo-pick" id="aiProductPhoto">' +
+            (f.photo ? '<img src="' + esc(f.photo) + '" alt="제품 사진">' : '<span class="ai-photo-ic">' + icon('camera') + '</span>') +
+            '<span class="ai-photo-cap"><b>' + (f.photo ? '제품 사진 바꾸기' : '제품 사진') + '</b><small>' + (f.photo ? 'AI가 다시 읽어요' : '찍거나 고르기 · 권장') + '</small></span>' +
+          '</button>' +
+          '<button type="button" class="ai-photo' + (f.carePhoto ? ' has' : '') + '" data-act="care-photo-pick" id="aiCarePhoto">' +
+            (f.carePhoto ? '<img src="' + esc(f.carePhoto) + '" alt="케어라벨 사진">' : '<span class="ai-photo-ic">' + icon('tag') + '</span>') +
+            '<span class="ai-photo-cap"><b>' + (f.carePhoto ? '케어라벨 바꾸기' : '케어라벨·사이즈 택') + '</b><small>' + (f.carePhoto ? '사이즈를 다시 읽어요' : '선택 · 사이즈 자동 반영') + '</small></span>' +
+          '</button>' +
+        '</div>' +
+        presetsHtml +
+        aiBanner +
       '</div>' +
-      '<div class="fld"><span class="fld-label">상태</span><div class="opts">' + conds + '</div></div>' +
-      '<div class="fld"><label class="fld-label" for="itemFrom">누구에게서 받았나요? <span class="opt">(선택 · 닉네임만)</span></label><input class="input" id="itemFrom" data-item="fromLabel" type="text" maxlength="20" placeholder="예: 복숭아 엄마" value="' + esc(f.fromLabel) + '"></div>' +
+      '<div class="su-row2">' +
+        '<div class="fld"><label class="fld-label" for="itemBrand">브랜드 <span class="opt">(AI 자동 · 수정 가능)</span></label><input class="input" id="itemBrand" data-item="brand" type="text" maxlength="30" placeholder="예: 블루독" value="' + esc(brandName) + '"></div>' +
+        '<div class="fld"><label class="fld-label" for="itemSize">사이즈 <span class="opt">(직접 기입 가능)</span></label><input class="input" id="itemSize" data-item="size" type="text" maxlength="12" placeholder="예: 75호" value="' + esc(f.size) + '"></div>' +
+      '</div>' +
+      ageBadge +
+      '<div class="fld"><label class="fld-label" for="itemName">제품명</label><input class="input" id="itemName" data-item="name" type="text" maxlength="40" placeholder="예: 바디슈트" value="' + esc(f.name) + '"></div>' +
+      '<div class="fld"><span class="fld-label">종류</span><div class="opts">' + kinds + '</div></div>' +
+      chipGroup('itemStatusType', '구분', opts.statusTypes) +
+      chipGroup('conditionGrade', '상태', opts.conditionGrades) +
+      chipGroup('boxTagStatus', '박스·택', opts.boxTagStatuses) +
+      chipGroup('usageCountBand', '사용 횟수', opts.usageCountBands) +
+      chipGroup('laundryStatus', '세탁 여부', opts.laundryStatuses) +
+      '<div class="su-row2">' +
+        '<div class="fld"><label class="fld-label" for="itemDate">받은 날</label><input class="input" id="itemDate" data-item="receivedAt" type="date" value="' + esc(f.receivedAt) + '"></div>' +
+        '<div class="fld"><label class="fld-label" for="itemFrom">누구에게서 받았나요? <span class="opt">(선택)</span></label><input class="input" id="itemFrom" data-item="fromLabel" type="text" maxlength="20" placeholder="예: 복숭아 엄마" value="' + esc(f.fromLabel) + '"></div>' +
+      '</div>' +
       '<div class="fld"><label class="fld-label" for="itemNote">한마디 <span class="opt">(선택)</span></label><textarea class="input" id="itemNote" data-item="note" maxlength="80" placeholder="예: 6개월까지 잘 입혔어요.">' + esc(f.note) + '</textarea></div>' +
-      '<button type="button" class="photo-drop' + (f.photo ? ' has' : '') + '" data-act="photo-pick">' +
-        (f.photo ? '<img src="' + f.photo + '" alt="옷 사진">' : '') +
-        '<span class="photo-ic">' + icon('camera') + '</span>' +
-        '<span class="photo-t">' + (f.photo ? '사진 바꾸기' : '사진 1장 찍거나 고르기') + '</span>' +
-        '<small>' + (f.photo ? '사진을 다시 골라도 돼요' : '사진이 없어도 등록할 수 있어요') + '</small>' +
-      '</button>' +
-      '<button type="button" class="btn primary big wide" data-act="submit-item"' + (state.busy ? ' disabled' : '') + '>옷장에 등록하기</button>' +
+      '<button type="button" class="btn primary big wide" data-act="submit-item"' + (state.busy ? ' disabled' : '') + '>옷장에 등록하기 <span class="btn-sub">10초</span></button>' +
       '<p class="sheet-note">등록하면 옷장에 ‘인증 전’으로 들어가요. 받은 날 사진 1장 + “받았습니다”면 기록이 시작돼요.</p>';
+  }
+
+  function _alertTags(a) {
+    var tags = [];
+    (a.sizes || []).forEach(function (x) { tags.push('<span class="chip accent">' + esc(x) + '</span>'); });
+    (a.categories || []).forEach(function (x) { tags.push('<span class="chip info">' + esc(x) + '</span>'); });
+    (a.seasons || []).forEach(function (x) { tags.push('<span class="chip info">' + esc(x) + '</span>'); });
+    if (a.brand) tags.push('<span class="chip info">' + esc(a.brand) + '</span>');
+    return tags.join('');
+  }
+
+  function sheetSizeAlert(s) {
+    var f = s.form;
+    var o = sizeAlertOptions();
+    var alerts = (state.sizeAlerts && state.sizeAlerts.alerts) || [];
+    function group(key, label, values, hint) {
+      var cur = f[key] || [];
+      var btns = (values || []).map(function (v) {
+        var on = cur.indexOf(v) !== -1;
+        return '<button type="button" class="pick-chip" data-act="size-alert-chip" data-group="' + key + '" data-value="' + esc(v) + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '') + esc(v) + '</button>';
+      }).join('');
+      return '<div class="fld pick-group"><span class="fld-label">' + label + (hint ? ' <span class="opt">' + hint + '</span>' : '') + '</span>' +
+        '<div class="pick-chips" role="group" aria-label="' + label + '">' + btns + '</div></div>';
+    }
+    var existing = alerts.length
+      ? '<div class="fld"><span class="fld-label">내가 걸어 둔 알림</span><div class="alert-list">' +
+          alerts.map(function (a) {
+            return '<div class="alert-item"><div class="alert-chips">' + _alertTags(a) + '</div>' +
+              '<button type="button" class="btn ghost alert-del" data-act="size-alert-del" data-id="' + a.id + '">삭제</button></div>';
+          }).join('') + '</div></div>'
+      : '';
+    return '<div class="sheet-handle"></div>' +
+      '<h2 id="sheetTitle">다음 사이즈 알림 받기</h2>' +
+      '<p class="sheet-sub">원하는 조건을 칩으로 찜해 두면, 딱 맞는 옷이 새로 올라오는 순간 알림으로 알려 드려요. 예: “곧 80호 바디슈트 필요해요.”</p>' +
+      group('sizes', '① 희망 사이즈', o.sizes, '(여러 개 선택 가능)') +
+      group('categories', '② 어떤 옷?', o.categories, '(여러 개 선택 가능 · 안 고르면 전체)') +
+      group('seasons', '③ 희망 계절', o.seasons, '(선택 · 안 고르면 계절 무관)') +
+      '<div class="fld"><label class="fld-label" for="sizeAlertBrand">④ 원하는 브랜드 <span class="opt">(선택)</span></label>' +
+        '<input class="input" id="sizeAlertBrand" data-sa="brand" type="text" maxlength="30" placeholder="예: 블루독 (비우면 모든 브랜드)" value="' + esc(f.brand || '') + '"></div>' +
+      '<button type="button" class="btn primary big wide" data-act="submit-size-alert"' + (state.busy ? ' disabled' : '') + '>🔔 알림 받기</button>' +
+      existing +
+      '<button type="button" class="btn ghost wide" style="margin-top:8px" data-act="close-sheet">닫기</button>';
+  }
+
+  function sheetAlertItem(s) {
+    if (s.error) {
+      return '<div class="sheet-handle"></div><h2 id="sheetTitle">새 옷 미리보기</h2>' +
+        '<div class="warn-box">' + esc(s.error) + '</div>' +
+        '<button type="button" class="btn ghost big wide" data-act="close-sheet">닫기</button>';
+    }
+    var d = s.data;
+    if (!d) {
+      return '<div class="sheet-handle"></div><h2 id="sheetTitle">새 옷 미리보기</h2><p class="sheet-sub">불러오는 중이에요…</p>';
+    }
+    var cats = (d.categories || []).filter(function (c) { return c !== '기타'; }).map(function (c) { return '<span class="chip info">' + esc(c) + '</span>'; }).join('');
+    var pr = pointsRules();
+    var applyBlock = '';
+    if (d.isMine) {
+      var apps = d.applications || [];
+      applyBlock = '<h3 class="card-h" style="margin-top:12px">받은 응모 ' + apps.length + '개</h3>' +
+        (apps.length ? apps.map(function (a) {
+          return '<div class="alert-item" style="flex-direction:column;align-items:stretch;gap:6px">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>' + esc(a.applicantBaby || '') + ' <span class="sec-meta">(' + esc(a.applicantGuardian || '') + ')</span></b>' +
+            '<span><b>' + a.points + ' P</b> · ' + applyStatusLabel(a.status) + '</span></div>' +
+            (a.status === 'applied' ? '<button type="button" class="btn primary" data-act="apply-accept" data-id="' + a.id + '" data-item="' + esc(d.id) + '"' + (state.busy ? ' disabled' : '') + '>이 응모로 낙찰하기 (낙찰 때 ' + a.points + 'P 차감)</button>' : '') +
+          '</div>';
+        }).join('') : '<p class="hint">아직 응모가 없어요. 누군가 응모하면 알림으로 알려 드려요.</p>') +
+        '<p class="sheet-note">응모 시점에는 포인트를 차감하지 않고, <b>낙찰된 응모만</b> 그때 차감해요.</p>';
+    } else {
+      var minP = d.applyMin || pr.applyMin || 1;
+      var maxP = Math.min(d.applyMax || pr.applyMax || 20, d.myPoints || 0);
+      var myApp = d.myApplication;
+      var defP = myApp ? myApp.points : Math.max(minP, Math.min(Math.max(maxP, minP), 10));
+      var curP = (s.applyPoints != null) ? s.applyPoints : defP;
+      if (maxP >= minP) curP = Math.max(minP, Math.min(maxP, curP));
+      var won = !!(myApp && myApp.status === 'won');
+      var verified = !!d.verified;
+      applyBlock = '<h3 class="card-h" style="margin-top:12px">포인트로 응모하기</h3>' +
+        '<p class="hint">내 포인트 <b>' + (d.myPoints || 0) + 'P</b> · 응모 한도 ' + minP + '~' + (d.applyMax || 20) + 'P · <b>낙찰 때만 차감</b>돼요.</p>' +
+        (verified ? '' : '<div class="notice">본인 인증 후에 응모할 수 있어요. 중복·가족 계정으로 가입 포인트를 쓸어가지 못하게 한 번 확인해요.</div>') +
+        (won ? '<div class="notice">이 응모로 <b>낙찰</b>됐어요. 포인트가 차감됐어요.</div>' : '') +
+        (myApp && myApp.status === 'applied' && !won ? '<p class="hint">지금 응모 중: <b>' + myApp.points + 'P</b> (아직 차감 전이에요)</p>' : '') +
+        '<div class="stepper"' + (verified && !won ? '' : ' style="opacity:.45"') + '>' +
+          '<button type="button" data-act="apply-minus" data-item="' + esc(d.id) + '" aria-label="응모 포인트 줄이기"' + (verified && !won ? '' : ' disabled') + '>−</button>' +
+          '<output id="applyPointsOut" aria-live="polite">' + curP + ' P</output>' +
+          '<button type="button" data-act="apply-plus" data-item="' + esc(d.id) + '" aria-label="응모 포인트 늘리기"' + (verified && !won ? '' : ' disabled') + '>+</button>' +
+        '</div>' +
+        '<button type="button" class="btn primary big wide" data-act="submit-apply" data-item="' + esc(d.id) + '"' + ((verified && !won && maxP >= minP && !state.busy) ? '' : ' disabled') + '>' +
+          (won ? '낙찰 완료' : (myApp && myApp.status === 'applied' ? '이 포인트로 응모 바꾸기' : '이 포인트로 응모하기')) + '</button>' +
+        ((myApp && myApp.status === 'applied') ? '<button type="button" class="btn ghost wide" data-act="apply-cancel" data-id="' + myApp.id + '" data-item="' + esc(d.id) + '">응모 취소</button>' : '') +
+        (verified ? '' : '<button type="button" class="btn ghost wide" data-act="verify-open">본인 인증하기</button>') +
+        (maxP < minP && verified ? '<p class="sheet-note">포인트가 부족해서 응모할 수 없어요. 옷을 넘기거나 받은 옷을 인증하면 포인트가 쌓여요.</p>' : '');
+    }
+    return '<div class="sheet-handle"></div>' +
+      '<h2 id="sheetTitle">' + esc((d.brand ? d.brand + ' ' : '') + d.name) + '</h2>' +
+      '<p class="sheet-sub">다음 사이즈 알림과 딱 맞은 새 옷이에요 · ' + esc(d.size || '') + (d.season ? ' · ' + esc(d.season) : '') + '</p>' +
+      (d.photoUrl ? '<img class="alert-photo" src="' + esc(d.photoUrl) + '" alt="옷 사진">' : '') +
+      itemTagChips(d) +
+      '<div class="item-tags">' + cats + (d.ownerBaby ? '<span class="chip accent">' + esc(d.ownerBaby) + ' 엄마가 올림</span>' : '') + '</div>' +
+      (d.carePhotoUrl ? '<div class="care-row"><img class="care-thumb" src="' + esc(d.carePhotoUrl) + '" alt="케어라벨 사진"><span class="hint">케어라벨·사이즈 택 사진</span></div>' : '') +
+      '<button type="button" class="btn primary big wide" data-act="item-interest" data-id="' + esc(d.id) + '"' + (d.interested || d.isMine ? ' disabled' : '') + '>' +
+        (d.isMine ? '내가 올린 옷이에요' : (d.interested ? '관심 보냄 ✓' : '받고 싶어요 🔔')) + '</button>' +
+      '<p class="sheet-note">관심만 보내도 되고, 포인트로 응모할 수도 있어요. 주인에게 알림이 가고 연락처는 주고받지 않아요.</p>' +
+      applyBlock +
+      '<button type="button" class="btn ghost wide" style="margin-top:10px" data-act="close-sheet">닫기</button>';
+  }
+
+  function sheetPoints() {
+    var pt = myPoints(), pr = pointsRules();
+    var rows = (pt.ledger || []).map(function (l) {
+      return '<div class="notif' + (l.delta > 0 ? '' : ' read') + '"><div style="flex:1 1 auto;min-width:0"><b>' + esc(l.label) + '</b>' +
+        (l.note && l.note !== l.label ? '<p>' + esc(l.note) + '</p>' : '') +
+        '<small>' + esc(l.createdAt) + '</small></div><b>' + (l.delta > 0 ? '+' : '') + l.delta + 'P</b></div>';
+    }).join('') || '<p class="hint">아직 포인트 내역이 없어요. 가입 보너스 100P가 첫 줄이에요.</p>';
+    return '<div class="sheet-handle"></div>' +
+      '<h2 id="sheetTitle">포인트 내역 · 규칙</h2>' +
+      '<p class="sheet-sub">내 포인트 <b>' + pt.balance + 'P</b> · 본인 인증 ' + (pt.verified ? '완료 ✓' : '전') + '</p>' +
+      '<div class="card rules"><ul>' +
+        '<li><b>넘김 완료 +' + pr.pass + 'P</b> — 옷을 다음 후배에게 넘긴 선배에게. 단일 항목 중 가장 커요.</li>' +
+        '<li><b>받음 인증 +' + pr.cert + 'P</b> — 받은 날 사진 1장으로 인증하면.</li>' +
+        '<li><b>후기 +' + pr.review + 'P</b> — 받음 인증을 남긴 뒤 후기를 쓰면. 같은 사진 재사용은 막힙니다.</li>' +
+        '<li><b>가입 +' + pr.signup + 'P</b> — 첫 가입 보너스. <b>등록만</b> 한 경우는 ' + pr.register + 'P예요.</li>' +
+        '<li><b>응모</b> — 물건마다 ' + (pr.applyMin || 1) + '~' + (pr.applyMax || 20) + 'P로 응모하고, <b>낙찰 때 그 응모 포인트가 차감</b>돼요.</li>' +
+        '<li><b>첫 응모는 본인 인증 후</b>에만 — 가입 포인트를 중복 계정으로 쓸어가지 못하게 해요.</li>' +
+      '</ul></div>' +
+      '<div style="padding-top:8px">' + rows + '</div>' +
+      (pt.verified ? '' : '<button type="button" class="btn primary big wide" data-act="verify-open">본인 인증하기</button>') +
+      '<button type="button" class="btn ghost big wide" data-act="close-sheet">닫기</button>';
+  }
+
+  function sheetVerify() {
+    var pt = myPoints();
+    return '<div class="sheet-handle"></div>' +
+      '<h2 id="sheetTitle">본인 인증</h2>' +
+      '<p class="sheet-sub">첫 응모 전에 한 번 확인해요. 중복·가족 계정으로 가입 포인트(' + pointsRules().signup + 'P)를 쓸어가지 못하게 하려는 거예요.</p>' +
+      (pt.verified ? '<div class="notice"><b>이미 본인 인증을 마쳤어요.</b> 이제 포인트로 응모할 수 있어요.</div>'
+        : '<div class="notice">파일럿에서는 <b>보호자 확인 체크</b>로 대신해요. 정식 운영 전에 카카오·휴대폰 본인 인증을 붙입니다.</div>' +
+          '<label class="check-row"><input type="checkbox" id="verifyConfirm"><span class="box">' + icon('check') + '</span>' +
+          '<span class="cr-text"><b>본인은 이 아이의 보호자(법정대리인)이고, 한 아이에 한 계정만 씁니다.</b>' +
+          '<small>다른 가족·중복 계정으로 응모하지 않아요.</small></span></label>' +
+          '<button type="button" class="btn primary big wide" id="verifySubmit" data-act="submit-verify" disabled>본인 인증 완료하기</button>') +
+      '<button type="button" class="btn ghost big wide" data-act="close-sheet">닫기</button>';
   }
 
   function sheetCert(s) {
@@ -1879,8 +2569,11 @@
         '<span class="photo-t">' + (photo ? '사진 바꾸기' : '사진 1장 찍거나 고르기') + '</span>' +
         '<small>' + (photo ? '사진을 다시 골라도 돼요' : '사진이 없어도 인증할 수 있어요') + '</small>' +
       '</button>' +
+      (photo
+        ? photoFaceControls(s.form) + photoConsentControl(s.form, 'certBrandConsent')
+        : '<p class="sheet-note">사진을 넣으면 협찬 브랜드 사용 범위(얼굴 가려짐·선택 동의)를 고를 수 있어요. 사진이 없으면 브랜드에 넘길 사진도 없어요.</p>') +
       '<button type="button" class="btn primary big wide" data-act="submit-cert"' + (state.busy ? ' disabled' : '') + '>받았습니다</button>' +
-      '<p class="sheet-note">사진 1장 + 버튼 한 번이면 끝나요. 이 인증은 ' + esc(fromName) + '의 기록(인증 받은 횟수)에 남아요.</p>';
+      '<p class="sheet-note">사진 1장 + 버튼 한 번이면 끝나요. 이 인증은 ' + esc(fromName) + '의 기록(인증 받은 횟수)에 남아요. 받은 상태가 다르면 <b>수령 후 24시간 이내</b> 앱에서만 이의를 접수해 주세요 — 그 뒤 생긴 마모는 선배에게 묻지 않아요.</p>';
   }
   function sheetPass(s) {
     var def = itemDef(s.id);
@@ -1890,6 +2583,8 @@
     var conds = CONDITIONS.map(function (c) {
       return '<button type="button" data-act="cond" data-cond="' + c + '" aria-pressed="' + (f.condition === c) + '">' + c + '</button>';
     }).join('');
+    var cst = itemState(s.id).cert;
+    var certPhoto = cst && cst.photo;
     return '<div class="sheet-handle"></div>' +
       '<h2 id="sheetTitle">넘기고 후기 남기기</h2>' +
       '<p class="sheet-sub">' + esc(def.name) + ' · 다음은 ' + esc(nextLabel) + '이에요</p>' +
@@ -1903,14 +2598,11 @@
       '<div class="fld"><span class="fld-label">② 상태는 어땠나요?</span><div class="opts">' + conds + '</div></div>' +
       '<div class="fld"><label class="fld-label" for="passComment">③ 한마디 <span class="opt">(선택)</span></label>' +
         '<textarea id="passComment" class="input" maxlength="80" placeholder="예: 가볍고 따뜻해서 겨울 내내 입혔어요.">' + esc(f.comment) + '</textarea></div>' +
-      '<label class="check-row">' +
-        '<input type="checkbox" id="passPhotoConsent"' + (f.photoConsent ? ' checked' : '') + '>' +
-        '<span class="box">' + icon('check') + '</span>' +
-        '<span class="cr-text"><b>④ 사진 사용 동의</b>' +
-          '<small>사진을 브랜드 마케팅과 ‘우리 아가’ 소개에 쓸 수 있게 해요. 동의한 경우에만 전달하고, 아이 얼굴은 모자이크하며 닉네임·연락처는 전달하지 않아요.</small></span>' +
-      '</label>' +
+      (certPhoto
+        ? '<div class="sheet-sub" style="margin-top:4px"><b>④ 받음 인증 사진 — 협찬 브랜드 사용 범위</b></div>' + photoFaceControls(f) + photoConsentControl(f, 'passBrandConsent')
+        : '<p class="sheet-note">④ 받음 인증에 사진이 없어 브랜드에 넘길 사진이 없어요.</p>') +
       '<button type="button" class="btn primary big wide" data-act="submit-pass"' + (state.busy ? ' disabled' : '') + '>넘김 기록 남기기</button>' +
-      '<p class="sheet-note">주소는 받지 않아요. 주소는 두 분이 1:1로 직접 주고받고, 앱에는 ‘보냄 완료’만 남겨요.</p>';
+      '<p class="sheet-note">보내기 전 <b>세탁은 의무</b>예요. 세탁·건조 후 포장하고, <b>오염·파손 제품은 보내지 않아요.</b> 택배비는 파일럿 첫 30건 플랫폼 부담(최대 10만 원), 이후 받는 사람 착불이에요. 주소는 두 분이 1:1로 직접 주고받고 앱에는 ‘보냄 완료’만 남겨요.</p>';
   }
 
   function sheetSample(s) {
@@ -1919,15 +2611,21 @@
     return '<div class="sheet-handle"></div>' +
       '<h2 id="sheetTitle">샘플 신청</h2>' +
       '<p class="sheet-sub">' + esc(def.brand) + ' <span class="tag-ex">예시</span> · ' + esc(def.name) + ' (' + esc(def.typeLabel) + ')</p>' +
-      '<div class="notice">신청하면 ‘' + esc(def.band) + ' 아이’ 같은 <b>비식별 집계</b>만 브랜드에 전달돼요. 이름·연락처·개별 응답은 넘기지 않아요.</div>' +
+      '<div class="notice">신청하면 ‘' + esc(def.band) + ' 아이’ 같은 <b>비식별 집계</b>만 브랜드에 전달돼요. 개별 응답·후기 내용은 동의 없이 넘기지 않아요. 다만 <b>샘플 배송 동의</b>를 체크하면 그 캠페인 배송 목적으로만 받는 분 성함·주소·연락처가 발송 브랜드에 전달되고 <b>배송 완료 후 파기</b>돼요.<br>이 캠페인으로 받은 제품의 후기에는 <b>‘제공받음’ 표시가 자동으로 붙어요</b>.</div>' +
+      '<label class="check-row">' +
+        '<input type="checkbox" id="sampleShipConsent"' + (f.shipConsent ? ' checked' : '') + '>' +
+        '<span class="box">' + icon('check') + '</span>' +
+        '<span class="cr-text"><b>[필수] 샘플 배송 동의</b>' +
+          '<small>이 캠페인 샘플 배송을 위해서만 받는 분 성함·주소·연락처를 발송 브랜드에 전달하고, <b>배송 완료 후 파기</b>해요. 주소는 회원 정보에 저장하지 않아요.</small></span>' +
+      '</label>' +
       '<label class="check-row">' +
         '<input type="checkbox" id="sampleBrandConsent"' + (f.brandConsent ? ' checked' : '') + '>' +
         '<span class="box">' + icon('check') + '</span>' +
         '<span class="cr-text"><b>[선택] 후기·사진을 브랜드 마케팅에 사용하는 데 동의</b>' +
-          '<small>동의한 경우에만 후기와 사진을 브랜드에 전달해요. 아이 얼굴은 모자이크 처리하고, 닉네임·연락처는 전달하지 않아요.</small></span>' +
+          '<small>동의한 경우에만 후기와 사진을 브랜드에 전달해요. 사진은 후기 작성 때 사진마다 별도로 동의한 것(또는 얼굴이 가려진 사진)만 쓸 수 있고, 언제든 철회할 수 있어요. 닉네임·연락처는 전달하지 않아요.</small></span>' +
       '</label>' +
-      '<button type="button" class="btn primary big wide" id="sampleSubmit" data-act="submit-sample"' + ((f.brandConsent && !state.busy) ? '' : ' disabled') + '>샘플 신청하기</button>' +
-      '<p class="sheet-note">샘플은 옷과 따로 와요. 브랜드 → 우리(운영) → 각 가정, 별도 배송이에요.</p>';
+      '<button type="button" class="btn primary big wide" id="sampleSubmit" data-act="submit-sample"' + ((f.shipConsent && f.brandConsent && !state.busy) ? '' : ' disabled') + '>샘플 신청하기</button>' +
+      '<p class="sheet-note">샘플 배송비는 브랜드가 부담해요. 샘플은 옷과 따로 와요 — 브랜드 → 우리(운영) → 각 가정, 별도 배송이에요.</p>';
   }
 
   function sheetPolicy() {
@@ -1942,11 +2640,12 @@
         '<h3>2. 수집 방법</h3>' +
         '<p>회원가입 화면에서 보호자가 직접 입력합니다. 로그인은 카카오 계정으로만 하며, 카카오에서는 <b>닉네임만</b> 받아 가입 화면의 보호자 닉네임 칸에 미리 채워 줍니다(저장하지 않고, 보호자가 확인해 저장한 닉네임만 남습니다). 카카오에서 이메일·전화번호·성별·생일은 받지 않으며, 비밀번호도 저장하지 않습니다.</p>' +
         '<h3>3. 이용 목적</h3>' +
-        '<ul><li>같은 개월 수 아이 보호자끼리의 짝짓기</li><li>옷·용품의 이동 기록 관리</li><li>(동의한 회원에 한해) 브랜드 마케팅용 후기·사진 전달</li></ul>' +
+        '<ul><li>같은 개월 수 아이 보호자끼리의 짝짓기</li><li>옷·용품의 이동 기록 관리</li><li>(동의한 회원에 한해) 브랜드 마케팅용 후기·사진 전달 — 사진은 얼굴이 가려진 사진은 기본 허용, 얼굴이 노출된 사진은 후기 작성 시 별도 선택 동의를 받은 경우에만 제공하며 동의는 언제든 철회할 수 있습니다</li></ul>' +
         '<h3>4. 보유 및 파기</h3>' +
-        '<p>회원 탈퇴 시 즉시 파기합니다. 후기·사진은 브랜드 전달 후 30일 이내 파기하며, 전자적 파일은 복구할 수 없는 방법으로 삭제합니다.</p>' +
+        '<p>회원 탈퇴 시 즉시 파기합니다. 후기·사진은 브랜드 전달 후 30일 이내 파기하며, 샘플 배송을 위해 발송 브랜드에 전달한 받는 분 성함·주소·연락처는 <b>배송 완료 후 파기</b>합니다. 동의를 철회하면 이후부터 브랜드 제공이 멈춥니다. 전자적 파일은 복구할 수 없는 방법으로 삭제합니다.</p>' +
         '<h3>5. 제3자 제공</h3>' +
-        '<p>원칙적으로 제공하지 않습니다. 다만 [선택] 동의한 회원의 후기·사진에 한해, 아이 얼굴을 모자이크하고 닉네임을 빼서 브랜드에 전달합니다. 브랜드에는 개별 회원 정보가 아니라 <b>집계된 숫자</b>(배포 가정 수, 인증 건수, 사진 동의 후기 건수)만 전달합니다.</p>' +
+        '<p>원칙적으로 제공하지 않습니다. 다만 [선택] 동의한 회원의 <b>후기</b>와 <b>동의된 사진</b>만 브랜드에 전달합니다. 후기 사진은 기본적으로 브랜드에 제공하지 않고 서비스(앱) 안에서만 보입니다 — <b>얼굴이 가려진 사진</b>(뒷모습·손·옷만)은 기본으로 브랜드 홍보에 쓸 수 있고, <b>얼굴이 노출된 사진은 후기 작성 시 별도 선택 동의</b>를 받은 경우에만 제공합니다(닉네임 제외). 동의는 마이페이지에서 언제든 철회할 수 있고, 철회하면 이후 브랜드 사용이 멈춥니다. 브랜드에는 개별 회원 정보가 아니라 <b>집계된 숫자</b>(배포 가정 수, 인증 건수, 사진 동의 후기 건수)도 함께 전달합니다.</p>' +
+        '<p>샘플 캠페인 신청 시에는 <b>신청 화면의 별도 체크 동의(필수)</b>를 받은 회원에 한해, 그 캠페인 샘플 배송 목적으로만 받는 분 성함·주소·연락처를 발송 브랜드에 전달하고 <b>배송 완료 후 파기</b>합니다. 회원 정보(데이터베이스)에는 주소를 저장하지 않습니다.</p>' +
         '<h3>6. 처리 위탁</h3>' +
         '<p>실제로 쓰는 서비스가 정해지면 여기에 적습니다. (예: 구글 스프레드시트, 카카오 알림톡)</p>' +
         '<h3>7. 보호자의 권리</h3>' +
@@ -1954,7 +2653,7 @@
         '<h3>8. 만 14세 미만 아동의 정보</h3>' +
         '<p>아이 정보는 보호자(법정대리인)가 직접 입력하며, 가입 시 두 가지 필수 동의(개인정보 수집·이용 동의 / 아이 정보 수집에 대한 보호자 동의)를 받습니다. 아이의 실명은 수집하지 않으며, 태명이나 닉네임만 사용합니다. 보호자는 언제든지 아이 정보의 삭제를 요구할 수 있습니다.</p>' +
         '<h3>9. 안전성 확보 조치</h3>' +
-        '<p>주소는 수집하지 않습니다. 옷 발송에 필요한 주소는 당사자끼리 1:1로 직접 주고받습니다. 접속 기록은 최소한으로 보관하고, 관리자 권한은 운영자 1인에게만 둡니다.</p>' +
+        '<p>주소는 회원 정보로 수집·저장하지 않습니다. 샘플 배송은 캠페인 신청 시 별도 체크 동의를 받은 경우에만 그 캠페인 배송 목적으로 발송 브랜드에 전달하고, 배송 완료 후 파기합니다. 옷 발송에 필요한 주소는 당사자끼리 1:1로 직접 주고받습니다. 접속 기록은 최소한으로 보관하고, 관리자 권한은 운영자 1인에게만 둡니다.</p>' +
         '<h3>10. 개인정보 보호 책임자</h3>' +
         '<p>성명: 김은정 (연락처는 운영 이메일·카카오 채널 확정 후 기재)</p>' +
         '<h3>11. 고지 의무</h3>' +
@@ -1984,6 +2683,7 @@
     try {
       var res = await api('profile', { method: 'POST', body: JSON.stringify(payload) });
       applyMe(res);
+      await loadSizeAlerts();
       state.busy = false;
       state.editingProfile = false;
       state.signupForm = null;
@@ -2006,7 +2706,11 @@
     try {
       var res = await api('items/' + encodeURIComponent(s.id) + '/cert', {
         method: 'POST',
-        body: JSON.stringify({ photo: s.form.photo || null })
+        body: JSON.stringify({
+          photo: s.form.photo || null,
+          faceHidden: !!s.form.faceHidden,
+          brandUseConsent: !!s.form.brandUseConsent
+        })
       });
       applyMe(res); state.busy = false; closeSheet();
       var fromName = from ? from.guardian : '선배 엄마';
@@ -2031,7 +2735,8 @@
           months: f.months,
           condition: f.condition,
           comment: String(f.comment || '').trim(),
-          photoConsent: !!f.photoConsent
+          faceHidden: !!f.faceHidden,
+          brandUseConsent: !!f.brandUseConsent
         })
       });
       applyMe(res); state.busy = false; closeSheet();
@@ -2052,12 +2757,13 @@
   async function submitSample() {
     if (state.busy || !state.sheet || state.sheet.type !== 'sample') return;
     var s = state.sheet;
+    if (!s.form.shipConsent) { toast('샘플 배송 동의(필수)를 체크해 주세요.'); return; }
     if (!s.form.brandConsent) { toast('동의를 체크하면 신청할 수 있어요.'); return; }
     state.busy = true; renderSheet();
     try {
       var res = await api('samples/' + encodeURIComponent(s.id) + '/apply', {
         method: 'POST',
-        body: JSON.stringify({ brandConsent: true })
+        body: JSON.stringify({ brandConsent: true, shippingConsent: true })
       });
       applyMe(res); state.busy = false; closeSheet();
       toast('샘플을 신청했어요. 신청 완료로 표시했어요.');
@@ -2091,7 +2797,7 @@
     try {
       var res = await api('items/' + encodeURIComponent(s.id) + '/review', {
         method: 'POST',
-        body: JSON.stringify({ comment: String(f.comment).trim(), condition: f.condition || '' })
+        body: JSON.stringify({ comment: String(f.comment).trim(), condition: f.condition || '', rating: f.rating || null })
       });
       applyMe(res); state.busy = false; closeSheet();
       toast('후기를 남겼어요. ' + (res.reviewStats && res.reviewStats.grade ? '지금 ‘' + res.reviewStats.grade.name + '’ 등급이에요.' : '고마워요!'));
@@ -2134,6 +2840,34 @@
     }
   }
 
+  async function revokePhotoConsent(id) {
+    if (state.busy) return;
+    state.busy = true;
+    try {
+      var res = await api('items/' + encodeURIComponent(id) + '/photo-consent/revoke', { method: 'POST', body: '{}' });
+      applyMe(res); state.busy = false;
+      toast('이 사진의 브랜드 사용을 철회했어요. 이후로는 브랜드가 쓸 수 없어요.');
+      refresh(true);
+    } catch (e) {
+      state.busy = false;
+      toast(e.message || '철회하지 못했어요.');
+    }
+  }
+
+  async function revokeAllPhotoConsents() {
+    if (state.busy) return;
+    state.busy = true;
+    try {
+      var res = await api('photo-consents/revoke', { method: 'POST', body: '{}' });
+      applyMe(res); state.busy = false;
+      toast('브랜드 사진 사용을 모두 철회했어요. (' + (res.revokedCount || 0) + '장)');
+      refresh(true);
+    } catch (e) {
+      state.busy = false;
+      toast(e.message || '철회하지 못했어요.');
+    }
+  }
+
   async function runSearch() {
     var inp = el('meSearch');
     var q = inp ? String(inp.value || '').trim() : '';
@@ -2169,7 +2903,19 @@
           q = Math.max(0.4, q - 0.08);
         }
         var sh = state.sheet;
-        if (sh && (sh.type === 'cert' || sh.type === 'item')) {
+        if (sh && sh.type === 'item') {
+          // 10초 등록: 제품 사진 / 케어라벨 사진을 나눠 담고 서버 AI 분석으로 칸을 채운다.
+          if (state.photoTarget === 'carePhoto') {
+            sh.form.carePhoto = dataUrl; sh.form.carePhotoName = file.name || 'care.jpg';
+          } else {
+            sh.form.photo = dataUrl; sh.form.photoName = file.name || 'photo.jpg';
+          }
+          sh.form.ai = { status: 'analyzing' };
+          renderSheet();
+          runAnalyzeItem();
+          return;
+        }
+        if (sh && sh.type === 'cert') {
           sh.form.photo = dataUrl;
           renderSheet();
           // 사진을 로컬 업로드(/api/photos → DATA_DIR/uploads)로 먼저 올려 두고, 실패하면 data URL 그대로 저장해요.
@@ -2188,6 +2934,69 @@
     reader.readAsDataURL(file);
   }
 
+  async function runAnalyzeItem(presetId) {
+    var sh = state.sheet;
+    if (!sh || sh.type !== 'item') return;
+    var f = sh.form;
+    if (!presetId && !f.photo && !f.carePhoto) { toast('사진을 먼저 골라 주세요.'); return; }
+    f.ai = { status: 'analyzing' };
+    renderSheet();
+    try {
+      var res;
+      if (presetId) {
+        res = await api('items/analyze-photo', { method: 'POST', body: JSON.stringify({ preset: presetId }) });
+      } else {
+        var fd = new FormData();
+        var sentAny = false;
+        if (f.photo && f.photo.indexOf('/media/') === 0) {
+          fd.append('photoUrl', f.photo); sentAny = true;
+        } else if (f.photo && f.photo.indexOf('data:image/') === 0 && f.photo.indexOf('data:image/svg') !== 0) {
+          var blob = await (await fetch(f.photo)).blob();
+          fd.append('photo', blob, f.photoName || 'photo.jpg'); sentAny = true;
+        }
+        if (f.carePhoto && f.carePhoto.indexOf('/media/') === 0) {
+          fd.append('carePhotoUrl', f.carePhoto); sentAny = true;
+        } else if (f.carePhoto && f.carePhoto.indexOf('data:image/') === 0) {
+          var blob2 = await (await fetch(f.carePhoto)).blob();
+          fd.append('carePhoto', blob2, f.carePhotoName || 'care.jpg'); sentAny = true;
+        }
+        if (!sentAny) { f.ai = { status: 'done', message: '샘플 사진은 이미 인식했어요. 아래에서 직접 고칠 수 있어요.' }; renderSheet(); return; }
+        res = await api('items/analyze-photo', { method: 'POST', body: fd });
+      }
+      if (state.sheet !== sh) return;
+      if (res.photoUrl) f.photo = res.photoUrl;
+      if (res.carePhotoUrl) f.carePhoto = res.carePhotoUrl;
+      if (res.brand) {
+        f.brand = res.brand;
+        var ob = '';
+        (state.brands || []).forEach(function (b) { if (b.slug && b.slug === f.originBrandSlug) ob = b.name; });
+        if (res.brandSlug) f.brandSlug = res.brandSlug;
+        else if (f.originBrandSlug && ob && ob === res.brand) f.brandSlug = f.originBrandSlug;
+        else f.brandSlug = '';
+      }
+      if (res.name) f.name = res.name;
+      if (res.kind) f.kind = res.kind;
+      if (res.size) f.size = res.size;
+      f.recommendedAge = res.recommendedAge || f.recommendedAge || '';
+      f.aiRecognized = !!res.aiRecognized;
+      f.ai = { status: 'done', message: res.message || '', source: res.source || '', confidence: res.confidence || '', notes: res.notes || [] };
+      renderSheet();
+    } catch (e) {
+      if (state.sheet !== sh) return;
+      f.ai = { status: 'error', message: (e && e.message) ? e.message : 'AI 인식에 실패했어요. 아래 칸에 직접 적어 주세요.' };
+      renderSheet();
+    }
+  }
+
+  function newItemForm(brandSlug) {
+    var brand = '';
+    if (brandSlug) (state.brands || []).forEach(function (b) { if (b.slug === brandSlug) brand = b.name; });
+    return { kind: 'clothes', brand: brand, name: '', size: '', conditionGrade: null, itemStatusType: '중고',
+      boxTagStatus: null, usageCountBand: null, laundryStatus: null, fromLabel: '', receivedAt: todayStr(),
+      note: '', photo: null, carePhoto: null, brandSlug: brandSlug || '', originBrandSlug: brandSlug || '',
+      recommendedAge: '', aiRecognized: false, ai: null };
+  }
+
   async function uploadPhotoDataUrl(dataUrl) {
     try {
       var blob = await (await fetch(dataUrl)).blob();
@@ -2202,7 +3011,8 @@
 
   /* ── 계정·추가 등록·알림 동작 ────────── */
   function signedOutMe() {
-    return { auth: { loggedIn: false }, profile: null, consents: {}, items: {}, samples: {}, myItems: [], notifications: [], unread: 0, matches: [] };
+    return { auth: { loggedIn: false }, profile: null, consents: {}, items: {}, samples: {}, myItems: [], notifications: [], unread: 0, matches: [],
+      points: { balance: 0, verified: false, rules: pointsRules(), ledger: [], applications: [], incomingApplications: 0 } };
   }
   function todayStr() {
     var d = new Date();
@@ -2215,6 +3025,7 @@
     try {
       var res = await api('auth/dev', { method: 'POST', body: '{}' });
       applyMe(res);
+      await loadSizeAlerts();
       state.busy = false; state.signupForm = null; state.editingProfile = false; state.tab = 'home';
       closeSheet();
       refresh(false);
@@ -2230,6 +3041,7 @@
     try {
       await api('auth/logout', { method: 'POST', body: '{}' });
       applyMe(signedOutMe());
+      state.sizeAlerts = null;
       state.busy = false; state.signupForm = null; state.editingProfile = false;
       closeSheet();
       toast('로그아웃했어요.');
@@ -2247,6 +3059,7 @@
     try {
       await api('account/withdraw', { method: 'POST', body: '{}' });
       state.busy = false; closeSheet();
+      state.sizeAlerts = null;
       applyMe(signedOutMe());
       state.signupForm = null; state.editingProfile = false;
       toast('탈퇴 완료. 모든 정보가 즉시 지워졌어요.');
@@ -2264,9 +3077,14 @@
     state.busy = true; renderSheet();
     try {
       var res = await api('items', { method: 'POST', body: JSON.stringify({
-        kind: f.kind, name: String(f.name).trim(), size: String(f.size || '').trim(),
-        condition: f.condition, fromLabel: String(f.fromLabel || '').trim(),
-        receivedAt: f.receivedAt || '', note: String(f.note || '').trim(), photo: f.photo || null
+        kind: f.kind, name: String(f.name).trim(), brand: String(f.brand || '').trim(),
+        size: String(f.size || '').trim(),
+        conditionGrade: f.conditionGrade || '', itemStatusType: f.itemStatusType || '',
+        boxTagStatus: f.boxTagStatus || '', usageCountBand: f.usageCountBand || '',
+        laundryStatus: f.laundryStatus || '', fromLabel: String(f.fromLabel || '').trim(),
+        receivedAt: f.receivedAt || '', note: String(f.note || '').trim(), photo: f.photo || null,
+        careLabelPhoto: f.carePhoto || null, aiRecognized: !!f.aiRecognized,
+        brandSlug: f.brandSlug || ''
       }) });
       applyMe(res); state.busy = false; closeSheet();
       state.tab = 'wardrobe'; state.wardrobeFilter = 'all';
@@ -2277,6 +3095,150 @@
     } catch (e) {
       state.busy = false; renderSheet();
       toast(e.message || '등록하지 못했어요.');
+    }
+  }
+
+  async function submitSizeAlert() {
+    if (state.busy || !state.sheet || state.sheet.type !== 'size-alert') return;
+    var f = state.sheet.form;
+    if (!f.sizes || !f.sizes.length) { toast('희망 사이즈를 하나 이상 골라 주세요.'); return; }
+    state.busy = true; renderSheet();
+    try {
+      var cats = (f.categories && f.categories.length) ? f.categories : ['전체'];
+      var res = await api('size-alerts', { method: 'POST', body: JSON.stringify({
+        sizes: f.sizes, categories: cats, seasons: f.seasons || [], brand: String(f.brand || '').trim()
+      }) });
+      state.sizeAlerts = res; state.busy = false; closeSheet();
+      toast('다음 사이즈 알림을 걸었어요. 딱 맞는 옷이 올라오면 알려 드릴게요.');
+      state.tab = 'home'; sessionStorage.setItem('relay.tab', 'home');
+      refresh(false);
+    } catch (e) {
+      state.busy = false; renderSheet();
+      toast((e && e.message) || '알림을 걸지 못했어요.');
+    }
+  }
+
+  async function deleteSizeAlert(id) {
+    if (state.busy) return;
+    state.busy = true;
+    try {
+      var res = await api('size-alerts/' + encodeURIComponent(id), { method: 'DELETE' });
+      state.sizeAlerts = res; state.busy = false;
+      if (state.sheet && state.sheet.type === 'size-alert') renderSheet();
+      else refresh(true);
+      toast('사이즈 알림을 지웠어요.');
+    } catch (e) {
+      state.busy = false;
+      toast((e && e.message) || '지우지 못했어요.');
+    }
+  }
+
+  async function openAlertItem(itemId, notifId) {
+    if (!itemId) return;
+    openSheet({ type: 'alert-item', id: itemId, data: null, error: null, applyPoints: null });
+    if (notifId) {
+      try {
+        var me = await api('notifications/read', { method: 'POST', body: JSON.stringify({ id: Number(notifId) }) });
+        applyMe(me); refresh(true);
+      } catch (e) {}
+    }
+    try {
+      var d = await api('items/' + encodeURIComponent(itemId) + '/preview');
+      if (state.sheet && state.sheet.type === 'alert-item' && state.sheet.id === itemId) { state.sheet.data = d; renderSheet(); }
+    } catch (e) {
+      if (state.sheet && state.sheet.type === 'alert-item' && state.sheet.id === itemId) {
+        state.sheet.error = (e && e.message) || '불러오지 못했어요.'; renderSheet();
+      }
+    }
+  }
+
+  async function sendInterest(itemId) {
+    if (state.busy) return;
+    state.busy = true;
+    try {
+      var res = await api('items/' + encodeURIComponent(itemId) + '/interest', { method: 'POST', body: '{}' });
+      state.busy = false;
+      if (state.sheet && state.sheet.type === 'alert-item' && state.sheet.data) { state.sheet.data.interested = true; renderSheet(); }
+      toast(res.notified ? '관심을 보냈어요. 주인에게 알림이 갔어요.' : '이미 관심을 보냈어요.');
+    } catch (e) {
+      state.busy = false;
+      toast((e && e.message) || '관심을 보내지 못했어요.');
+    }
+  }
+
+  async function refreshAlertItem(itemId) {
+    if (state.sheet && state.sheet.type === 'alert-item' && state.sheet.id === itemId) {
+      try {
+        var d = await api('items/' + encodeURIComponent(itemId) + '/preview');
+        state.sheet.data = d; state.sheet.error = null; state.sheet.applyPoints = null;
+      } catch (e) {
+        state.sheet.error = (e && e.message) || '불러오지 못했어요.';
+      }
+      renderSheet();
+    }
+  }
+
+  async function submitVerify() {
+    if (state.busy) return;
+    state.busy = true;
+    try {
+      var res = await api('account/verify', { method: 'POST', body: JSON.stringify({ confirm: true }) });
+      applyMe(res); state.busy = false;
+      closeSheet();
+      toast('본인 인증을 마쳤어요. 이제 포인트로 응모할 수 있어요.');
+      refresh(true);
+    } catch (e) {
+      state.busy = false;
+      toast((e && e.message) || '본인 인증을 마치지 못했어요.');
+    }
+  }
+
+  async function submitApply(itemId) {
+    if (state.busy || !state.sheet || state.sheet.type !== 'alert-item' || !state.sheet.data) return;
+    var s = state.sheet, d = s.data;
+    var minP = d.applyMin || pointsRules().applyMin || 1;
+    var maxP = Math.min(d.applyMax || pointsRules().applyMax || 20, d.myPoints || 0);
+    var myApp = d.myApplication;
+    var pts = (s.applyPoints != null) ? s.applyPoints : (myApp ? myApp.points : Math.max(minP, Math.min(Math.max(maxP, minP), 10)));
+    pts = Math.max(minP, Math.min(maxP, pts));
+    state.busy = true; renderSheet();
+    try {
+      var res = await api('items/' + encodeURIComponent(itemId) + '/apply', { method: 'POST', body: JSON.stringify({ points: pts }) });
+      applyMe(res); state.busy = false;
+      await refreshAlertItem(itemId);
+      toast('응모했어요! 낙찰 때만 ' + pts + 'P가 차감돼요.');
+    } catch (e) {
+      state.busy = false; renderSheet();
+      toast((e && e.message) || '응모하지 못했어요.');
+    }
+  }
+
+  async function acceptApplication(itemId, appId) {
+    if (state.busy) return;
+    state.busy = true; renderSheet();
+    try {
+      var res = await api('items/' + encodeURIComponent(itemId) + '/applications/' + encodeURIComponent(appId) + '/accept', { method: 'POST', body: '{}' });
+      applyMe(res); state.busy = false;
+      await refreshAlertItem(itemId);
+      toast('낙찰했어요. 응모자의 포인트가 차감됐어요.');
+      refresh(true);
+    } catch (e) {
+      state.busy = false; renderSheet();
+      toast((e && e.message) || '낙찰하지 못했어요.');
+    }
+  }
+
+  async function cancelApplication(itemId, appId) {
+    if (state.busy) return;
+    state.busy = true; renderSheet();
+    try {
+      var res = await api('items/' + encodeURIComponent(itemId) + '/applications/' + encodeURIComponent(appId) + '/cancel', { method: 'POST', body: '{}' });
+      applyMe(res); state.busy = false;
+      await refreshAlertItem(itemId);
+      toast('응모를 취소했어요. 낙찰 전이라 차감된 포인트는 없어요.');
+    } catch (e) {
+      state.busy = false; renderSheet();
+      toast((e && e.message) || '응모를 취소하지 못했어요.');
     }
   }
 
@@ -2297,9 +3259,26 @@
   /* ── 이벤트 ─────────────────────────── */
   function switchTab(tab) {
     state.tab = tab;
+    if (tab === 'brands') { state.brandSlug = null; state.brandDetail = null; }
     sessionStorage.setItem('relay.tab', tab);
     if (tab === 'journey' && !state.journeyItem && state.seed.items[0]) state.journeyItem = state.seed.items[0].id;
     refresh(false);
+  }
+
+  async function openBrand(slug) {
+    if (!slug) return;
+    state.tab = 'brands';
+    state.brandSlug = slug;
+    state.brandDetail = null;
+    sessionStorage.setItem('relay.tab', 'brands');
+    refresh(false);
+    try {
+      state.brandDetail = await api('brands/' + encodeURIComponent(slug));
+    } catch (e) {
+      state.brandSlug = null; state.brandDetail = null;
+      toast(e.message || '브랜드 정보를 불러오지 못했어요.');
+    }
+    refresh(true);
   }
 
   document.addEventListener('click', function (ev) {
@@ -2317,25 +3296,98 @@
     else if (act === 'notif-open') { openSheet({ type: 'notif' }); }
     else if (act === 'notif-read') { markNotifsRead(); }
     else if (act === 'item-new') {
-      openSheet({ type: 'item', form: { kind: 'clothes', name: '', size: '', condition: '깨끗', fromLabel: '', receivedAt: todayStr(), note: '', photo: null } });
+      state.photoTarget = 'photo';
+      openSheet({ type: 'item', form: newItemForm('') });
     }
     else if (act === 'item-kind') {
       if (state.sheet && state.sheet.type === 'item') { state.sheet.form.kind = t.getAttribute('data-kind'); renderSheet(); }
     }
-    else if (act === 'item-cond') {
-      if (state.sheet && state.sheet.type === 'item') { state.sheet.form.condition = t.getAttribute('data-cond'); renderSheet(); }
+    else if (act === 'item-chip') {
+      if (state.sheet && state.sheet.type === 'item') {
+        var grp = t.getAttribute('data-group');
+        var val = t.getAttribute('data-value');
+        state.sheet.form[grp] = (state.sheet.form[grp] === val) ? null : val;
+        renderSheet();
+      }
     }
+    else if (act === 'ai-preset') {
+      if (state.sheet && state.sheet.type === 'item') runAnalyzeItem(t.getAttribute('data-preset'));
+    }
+    else if (act === 'care-photo-pick') {
+      state.photoTarget = 'carePhoto';
+      el('photoInput').click();
+    }
+    else if (act === 'size-alert-open') {
+      openSheet({ type: 'size-alert', form: { sizes: [], categories: ['전체'], seasons: [], brand: '' } });
+    }
+    else if (act === 'size-alert-quick') {
+      openSheet({ type: 'size-alert', form: { sizes: [t.getAttribute('data-size')], categories: ['전체'], seasons: [], brand: '' } });
+    }
+    else if (act === 'size-alert-chip') {
+      if (state.sheet && state.sheet.type === 'size-alert') {
+        var sg = t.getAttribute('data-group');
+        var sv = t.getAttribute('data-value');
+        var arr = state.sheet.form[sg] || [];
+        var ix = arr.indexOf(sv);
+        if (ix === -1) arr.push(sv); else arr.splice(ix, 1);
+        state.sheet.form[sg] = arr;
+        renderSheet();
+      }
+    }
+    else if (act === 'submit-size-alert') { submitSizeAlert(); }
+    else if (act === 'size-alert-del') { deleteSizeAlert(t.getAttribute('data-id')); }
+    else if (act === 'notif-item') { openAlertItem(t.getAttribute('data-id'), t.getAttribute('data-nid')); }
+    else if (act === 'points-open') { openSheet({ type: 'points' }); }
+    else if (act === 'verify-open') { openSheet({ type: 'verify' }); }
+    else if (act === 'submit-verify') { submitVerify(); }
+    else if (act === 'submit-apply') { submitApply(t.getAttribute('data-item')); }
+    else if (act === 'apply-accept') { acceptApplication(t.getAttribute('data-item'), Number(t.getAttribute('data-id'))); }
+    else if (act === 'apply-cancel') { cancelApplication(t.getAttribute('data-item'), Number(t.getAttribute('data-id'))); }
+    else if (act === 'apply-minus' || act === 'apply-plus') {
+      var apSh = state.sheet;
+      if (apSh && apSh.type === 'alert-item' && apSh.data && !apSh.data.isMine) {
+        var apMin = apSh.data.applyMin || 1;
+        var apMax = Math.min(apSh.data.applyMax || 20, apSh.data.myPoints || 0);
+        var apMy = apSh.data.myApplication;
+        var apCur = (apSh.applyPoints != null) ? apSh.applyPoints : (apMy ? apMy.points : Math.max(apMin, Math.min(Math.max(apMax, apMin), 10)));
+        apSh.applyPoints = (act === 'apply-plus') ? Math.min(apMax, apCur + 1) : Math.max(apMin, apCur - 1);
+        renderSheet();
+      }
+    }
+    else if (act === 'item-interest') { sendInterest(t.getAttribute('data-id')); }
     else if (act === 'submit-item') { submitItem(); }
     else if (act === 'review-open') {
       var d3 = itemDef(t.getAttribute('data-id'));
-      if (d3) openSheet({ type: 'review', id: d3.id, form: { comment: '', condition: '' } });
+      if (d3) openSheet({ type: 'review', id: d3.id, form: { comment: '', condition: '', rating: null } });
     }
     else if (act === 'rev-cond') {
       if (state.sheet && state.sheet.type === 'review') { state.sheet.form.condition = t.getAttribute('data-cond'); renderSheet(); }
     }
+    else if (act === 'rev-rate') {
+      if (state.sheet && state.sheet.type === 'review') {
+        var r = Number(t.getAttribute('data-rate'));
+        state.sheet.form.rating = (state.sheet.form.rating === r) ? null : r;
+        renderSheet();
+      }
+    }
+    else if (act === 'brand-open') { openBrand(t.getAttribute('data-slug')); }
+    else if (act === 'brand-back') { state.brandSlug = null; state.brandDetail = null; refresh(false); }
+    else if (act === 'brand-item-new') {
+      state.photoTarget = 'photo';
+      openSheet({ type: 'item', form: newItemForm(t.getAttribute('data-slug') || '') });
+    }
     else if (act === 'submit-review') { submitReview(); }
     else if (act === 'review-request') { reviewRequest(t.getAttribute('data-id')); }
     else if (act === 'brand-toggle') { toggleBrand(); }
+    else if (act === 'photo-consent-revoke') { revokePhotoConsent(t.getAttribute('data-id')); }
+    else if (act === 'photo-consent-revoke-all') { revokeAllPhotoConsents(); }
+    else if (act === 'face-choice') {
+      var shF = state.sheet;
+      if (shF && (shF.type === 'cert' || shF.type === 'pass') && shF.form) {
+        shF.form.faceHidden = t.getAttribute('data-face') === 'hidden';
+        renderSheet();
+      }
+    }
     else if (act === 'search-run') { runSearch(); }
     else if (act === 'policy-open') { openSheet({ type: 'policy' }); }
     else if (act === 'close-sheet') { closeSheet(); }
@@ -2352,11 +3404,22 @@
     else if (act === 'cancel-edit') { state.editingProfile = false; state.signupForm = null; state.tab = 'home'; refresh(false); }
     else if (act === 'cert-open') {
       var d1 = itemDef(t.getAttribute('data-id'));
-      if (d1) openSheet({ type: 'cert', id: d1.id, form: { photo: d1.photo || null } });
+      state.photoTarget = 'photo';
+      if (d1) {
+        var prevCert = (state.me && state.me.items && state.me.items[d1.id] && state.me.items[d1.id].cert) || {};
+        openSheet({ type: 'cert', id: d1.id, form: { photo: prevCert.photo || d1.photo || null,
+          faceHidden: !!prevCert.faceHidden,
+          brandUseConsent: !!(prevCert.brandUseConsent && !prevCert.revokedAt) } });
+      }
     }
     else if (act === 'pass-open') {
       var d2 = itemDef(t.getAttribute('data-id'));
-      if (d2) openSheet({ type: 'pass', id: d2.id, form: { months: d2.kind === 'clothes' ? 6 : 3, condition: '깨끗', comment: '', photoConsent: false } });
+      if (d2) {
+        var prevPassCert = (state.me && state.me.items && state.me.items[d2.id] && state.me.items[d2.id].cert) || {};
+        openSheet({ type: 'pass', id: d2.id, form: { months: d2.kind === 'clothes' ? 6 : 3, condition: '깨끗', comment: '',
+          faceHidden: !!prevPassCert.faceHidden,
+          brandUseConsent: !!(prevPassCert.brandUseConsent && !prevPassCert.revokedAt) } });
+      }
     }
     else if (act === 'months-minus') {
       if (state.sheet && state.sheet.type === 'pass') {
@@ -2376,7 +3439,7 @@
         renderSheet();
       }
     }
-    else if (act === 'photo-pick') { el('photoInput').click(); }
+    else if (act === 'photo-pick') { state.photoTarget = 'photo'; el('photoInput').click(); }
     else if (act === 'submit-cert') { submitCert(); }
     else if (act === 'submit-pass') { submitPass(); }
     else if (act === 'wardrobe-filter') {
@@ -2398,7 +3461,7 @@
     }
     else if (act === 'sample-apply') {
       var id = t.getAttribute('data-id');
-      openSheet({ type: 'sample', id: id, form: { brandConsent: !!(state.me.consents && state.me.consents.brand) } });
+      openSheet({ type: 'sample', id: id, form: { brandConsent: !!(state.me.consents && state.me.consents.brand), shipConsent: false } });
     }
     else if (act === 'submit-sample') { submitSample(); }
     else if (act === 'sample-receive') { receiveSample(t.getAttribute('data-id')); }
@@ -2412,6 +3475,9 @@
     }
     if (t.matches && t.matches('[data-item]') && state.sheet && state.sheet.type === 'item') {
       state.sheet.form[t.getAttribute('data-item')] = t.value;
+    }
+    if (t.matches && t.matches('[data-sa]') && state.sheet && state.sheet.type === 'size-alert') {
+      state.sheet.form[t.getAttribute('data-sa')] = t.value;
     }
     if (t.id === 'revComment' && state.sheet && state.sheet.type === 'review') {
       state.sheet.form.comment = t.value;
@@ -2431,17 +3497,22 @@
       if (state.signupForm) state.signupForm[t.getAttribute('data-su-check')] = t.checked;
       updateSignupSubmit();
     }
-    if (t.id === 'passPhotoConsent' && state.sheet && state.sheet.type === 'pass') {
-      state.sheet.form.photoConsent = t.checked;
+    if ((t.id === 'certBrandConsent' || t.id === 'passBrandConsent') && state.sheet && (state.sheet.type === 'cert' || state.sheet.type === 'pass')) {
+      state.sheet.form.brandUseConsent = t.checked;
     }
-    if (t.id === 'sampleBrandConsent' && state.sheet && state.sheet.type === 'sample') {
-      state.sheet.form.brandConsent = t.checked;
+    if ((t.id === 'sampleBrandConsent' || t.id === 'sampleShipConsent') && state.sheet && state.sheet.type === 'sample') {
+      if (t.id === 'sampleBrandConsent') state.sheet.form.brandConsent = t.checked;
+      else state.sheet.form.shipConsent = t.checked;
       var btn = el('sampleSubmit');
-      if (btn) btn.disabled = !(t.checked && !state.busy);
+      if (btn) btn.disabled = !(state.sheet.form.brandConsent && state.sheet.form.shipConsent && !state.busy);
     }
     if (t.id === 'wdConfirm' && state.sheet && state.sheet.type === 'withdraw') {
       state.sheet.form.confirm = t.checked;
       renderSheet();
+    }
+    if (t.id === 'verifyConfirm' && state.sheet && state.sheet.type === 'verify') {
+      var vb = el('verifySubmit');
+      if (vb) vb.disabled = !t.checked;
     }
     if (t.id === 'photoInput') {
       var file = t.files && t.files[0];

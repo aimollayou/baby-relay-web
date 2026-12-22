@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from urllib.parse import quote
 
 import requests
 
@@ -81,14 +82,15 @@ class Server:
             self.proc.kill()
 
 
-def tiny_jpeg():
+def tiny_jpeg(rgb=(196, 120, 80)):
+    """테스트용 작은 JPEG — rgb 를 바꾸면 다른 사진(다른 해시)이 된다."""
     try:
         from PIL import Image
         buf = io.BytesIO()
-        Image.new("RGB", (32, 32), (196, 120, 80)).save(buf, format="JPEG", quality=70)
+        Image.new("RGB", (32, 32), rgb).save(buf, format="JPEG", quality=70)
         return buf.getvalue()
     except Exception:
-        return b"\xff\xd8\xff\xe0" + b"\x00" * 64 + b"\xff\xd9"
+        return b"\xff\xd8\xff\xe0" + bytes([int(rgb[0]) % 256]) + b"\x00" * 63 + b"\xff\xd9"
 
 
 def main():
@@ -102,9 +104,10 @@ def main():
         check(cfg["kakaoEnabled"] is False, "카카오 키 없음 → kakaoEnabled false (준비 중 화면)")
         check(cfg["devLogin"] is True, "로컬 개발 로그인 허용")
         check(cfg["seedEnabled"] is True, "예시 데이터 기본 켜짐")
+        check(cfg["schemaVersion"] == 7, "스키마 버전 7")
         check(cfg["prefill"]["baby"] == "알콩이", "로컬 시연용 미리 채우기 제공")
         html = requests.get(B + "/").text
-        check("아기 릴레이" in html and 'id="view"' in html and 'src="http' not in html, "첫 화면 HTML 제공 (외부 리소스 없음)")
+        check("베베 릴레이" in html and 'id="view"' in html and 'src="http' not in html, "첫 화면 HTML 제공 (외부 리소스 없음)")
         me = requests.get(B + "/api/me").json()
         check(me["auth"]["loggedIn"] is False, "로그인 전 /api/me → loggedIn false")
         r = requests.post(B + "/api/profile", json={"guardian": "x"})
@@ -128,6 +131,12 @@ def main():
         me = r.json()
         check(r.status_code == 200 and me["profile"]["birthYm"] == "2025-10", "A 프로필 저장")
         check(me["consents"]["privacy"] is True and me["consents"]["guardian"] is True and me["consents"]["brand"] is False, "동의 기록 (필수 2 + 선택)")
+        check(me["points"]["balance"] == 100 and me["points"]["verified"] is False and me["profile"]["verified"] is False,
+              "가입 보너스 100P 적립 · 본인 인증 전(응모 잠김)")
+        check(me["points"]["rules"]["pass"] == 30 and me["points"]["rules"]["cert"] == 10
+              and me["points"]["rules"]["review"] == 10 and me["points"]["rules"]["register"] == 0
+              and me["points"]["rules"]["signup"] == 100 and me["points"]["rules"]["deductOn"] == "win",
+              "포인트 규칙 상수: 넘김 완료 30 > 받음 인증 10 = 후기 10 · 등록 0 · 낙찰 시 차감")
         a2 = requests.Session()
         a2.post(B + "/api/auth/dev", json={})
         r = a2.post(B + "/api/profile", json={"guardian": "보호자", "baby": "아기", "birthYm": "2026-10", "sex": "남아", "privacyConsent": True, "guardianConsent": False})
@@ -157,16 +166,34 @@ def main():
         r = a.post(B + "/api/items/%s/cert" % item_id, json={"photo": photo_url})
         me = r.json()
         check(r.status_code == 200 and me["items"][item_id]["cert"]["photo"] == photo_url, "받았습니다 인증 저장")
+        check(me["points"]["balance"] == 110 and me["points"]["ledger"][0]["reason"] == "cert" and me["points"]["ledger"][0]["delta"] == 10,
+              "받음 인증 → +10P 적립")
         r = a.post(B + "/api/items/%s/pass" % item_id, json={"months": 6, "condition": "깨끗", "comment": "따뜻해요", "photoConsent": True})
         me = r.json()
         check(r.status_code == 200 and me["items"][item_id]["pass"]["months"] == 6, "넘김 후기 저장")
+        check(me["points"]["balance"] == 140 and me["points"]["ledger"][0]["reason"] == "pass" and me["points"]["ledger"][0]["delta"] == 30,
+              "넘김 완료 → +30P 적립(단일 항목 최대)")
+        # 같은 사진을 다른 옷 인증에 다시 쓰면 막힘
+        r = a.post(B + "/api/items", json={"kind": "clothes", "name": "겉싸개", "size": "60", "condition": "깨끗"})
+        reuse_item = r.json()["createdId"]
+        r = a.post(B + "/api/items/%s/cert" % reuse_item, json={"photo": photo_url})
+        check(r.status_code == 400 and "사진" in r.json().get("error", ""), "같은 사진을 다른 옷 인증에 재사용 → 400")
+        check(a.get(B + "/api/me").json()["points"]["balance"] == 140, "사진 재사용 거부 시 포인트는 그대로")
+        r = a.post(B + "/api/items/%s/cert" % reuse_item, json={"photo": None})
+        check(r.status_code == 200 and r.json()["points"]["balance"] == 150, "새 사진(또는 사진 없음) 인증은 +10P")
+        r = a.post(B + "/api/items/%s/cert" % reuse_item, json={"photo": None})
+        check(r.status_code == 200 and r.json()["points"]["balance"] == 150, "같은 옷 다시 인증해도 보상은 한 번만")
+        r = a.post(B + "/api/items", json={"kind": "clothes", "name": "등록만 한 옷", "size": "60"})
+        check(r.status_code == 200 and r.json()["points"]["balance"] == 150, "등록만으로는 포인트 0P")
         r = a.post(B + "/api/items/%s/pass" % item_id, json={"months": 99, "condition": "깨끗"})
         check(r.status_code == 400, "입힌 기간 범위 밖 → 400")
 
         print("─ 4. A: 샘플 신청·수령, 알림")
-        r = a.post(B + "/api/samples/s2/apply", json={"brandConsent": False})
-        check(r.status_code == 400, "브랜드 동의 없이 샘플 신청 → 400")
         r = a.post(B + "/api/samples/s2/apply", json={"brandConsent": True})
+        check(r.status_code == 400, "샘플 배송 동의(필수) 없이 샘플 신청 → 400")
+        r = a.post(B + "/api/samples/s2/apply", json={"brandConsent": False, "shippingConsent": True})
+        check(r.status_code == 400, "브랜드 동의 없이 샘플 신청 → 400")
+        r = a.post(B + "/api/samples/s2/apply", json={"brandConsent": True, "shippingConsent": True})
         me = r.json()
         check(r.status_code == 200 and me["samples"]["s2"]["appliedAt"], "샘플 신청")
         check(me["consents"]["brand"] is True, "샘플 신청으로 선택 동의 켜짐")
@@ -218,10 +245,14 @@ def main():
         m_b = b.get(B + "/api/me").json()
         check(any("후기를 부탁해요" in n["title"] for n in m_b["notifications"]), "후배에게 사이트 안 알림 ‘후기를 부탁해요’")
         check(gifts[0]["giverItemId"] in m_b["incomingRequests"], "후배 받은 상품에 선배 요청 표시")
+        b_before_review = b.get(B + "/api/me").json()["points"]["balance"]
         r = b.post(B + "/api/items/%s/review" % gifts[0]["id"], json={"comment": "포근하고 좋아요", "condition": "깨끗"})
         check(r.status_code == 200 and r.json()["reviewStats"]["count"] == 1 and r.json()["reviewStats"]["grade"]["name"] == "씨앗 후기", "후배가 받은 상품 후기 작성 → 씨앗 후기 등급")
+        check(r.json()["points"]["balance"] == b_before_review + 10 and r.json()["points"]["ledger"][0]["reason"] == "review",
+              "후기 +10P 적립 (받음 인증 뒤에 쓰는 후기)")
         r2 = b.post(B + "/api/items/%s/review" % gifts[0]["id"], json={"comment": "재작성", "condition": "깨끗"})
         check(r2.status_code == 200 and r2.json()["reviewStats"]["count"] == 1, "후기 다시 쓰면 덮어쓰기(중복 카운트 없음)")
+        check(r2.json()["points"]["balance"] == b_before_review + 10, "후기 다시 써도 포인트는 한 번만")
         b.post(B + "/api/items/%s/review" % gifts[0]["id"], json={"comment": "포근하고 좋아요", "condition": "깨끗"})
         m_a = a.get(B + "/api/me").json()
         g0 = [x for x in m_a["given"] if x["itemId"] == a_item2][0]
@@ -281,7 +312,7 @@ def main():
         check(requests.get(B + "/api/admin/summary", headers={"X-Admin-Key": "wrong"}).status_code == 403, "틀린 키 403")
         s = requests.get(B + "/api/admin/summary", headers={"X-Admin-Key": ADMIN_KEY}).json()
         check(s["ok"] and s["profiles"] == 3, "관리자 요약: 프로필 3명 (A·B·b2)")
-        check(s["userItems"] == 4 and s["passes"] == 2 and s["certs"] == 4, "관리자 요약: 등록·인증·후기 수")
+        check(s["userItems"] == 6 and s["passes"] == 2 and s["certs"] == 5, "관리자 요약: 등록·인증·후기 수")
         check(s["matches"] == 1 and s["samplesApplied"] == 1, "관리자 요약: 매칭·샘플")
         users = requests.get(B + "/api/admin/users", headers={"X-Admin-Key": ADMIN_KEY}).json()["users"]
         check(len(users) == 3 and "keyPrefix" in users[0] and "user_key" not in users[0], "관리자 목록은 닉네임·키 앞 6자만")
@@ -317,6 +348,461 @@ def main():
         check(len(cs) == 1 and cs[0]["sent"] == 1 and cs[0]["questions"] == ["거품이 어땠나요?", "첫날 밤 사용감은?"], "보낸 캠페인 목록·추가 질문 저장")
         check(brand.post(B + "/api/brand/campaign", json={"title": "", "band": "6~9개월", "grade": "any", "count": 1}).status_code == 400, "제목 없으면 400")
 
+        print("─ 10-3. 브랜드관 — 목록·상세")
+        br = requests.get(B + "/api/brands")
+        bl = br.json()["brands"]
+        check(br.status_code == 200 and len(bl) == 4 and {b["name"] for b in bl} == {"코코리", "마더스", "아뜰리에 봄", "하루베이비"},
+              "브랜드 목록: 예시 브랜드 4곳")
+        c0 = [b for b in bl if b["slug"] == "cocori"][0]
+        check(bool(c0["tagline"]) and len(c0["items"]) >= 3 and c0["campaignCount"] >= 2 and c0["reviewCount"] >= 2,
+              "브랜드 카드: 한 줄 소개·품목·캠페인 수·옷 후기 수")
+        det = requests.get(B + "/api/brands/cocori").json()
+        bd = det["brand"]
+        check(det["ok"] and bool(bd["intro"]) and len(det["campaigns"]) == 3 and len(det["reviews"]) >= 2,
+              "브랜드 상세: 소개 문단·캠페인·후기")
+        check(all((c["band"] and c["targetCount"] >= 1 and c["closeAt"]) for c in det["campaigns"]),
+              "상세 캠페인에 대상 월령·모집 인원·마감일")
+        check(all((r["photo"] or r["comment"]) and r["comment"] for r in det["reviews"] if r["comment"]),
+              "상세 후기에 인증 사진·사용 기간·한마디")
+        check(requests.get(B + "/api/brands/nope").status_code == 404, "없는 브랜드 상세 404")
+
+        print("─ 10-4. 브랜드 데이터 지표 — 기록에서 집계")
+        st = requests.get(B + "/api/brands/cocori/stats").json()
+        check(st["ok"] and st["totalRecords"] == 6 and st["certCount"] == 6 and st["passCount"] == 6,
+              "지표: 기록 6건 · 받은 인증 6 · 넘김 6")
+        g = st["gender"]
+        check(g["male"] + g["female"] == g["total"] == st["totalRecords"] and g["malePct"] + g["femalePct"] == 100,
+              "지표: 성별 분포 합계·비율")
+        check(sum(b["count"] for b in st["ageBands"]) == st["totalRecords"] and st["topBand"] == "0~3개월",
+              "지표: 월령 구간 분포 합계와 최다 구간")
+        check(st["avgMonths"] == 4.0 and st["avgRating"] == 4.3 and st["conditions"][0]["label"] == "깨끗" and st["conditions"][0]["pct"] == 67,
+              "지표: 평균 사용 기간·후기 만족도·상태 분포")
+        check("평균 4.0개월" in st["summary"] and "가장 많이 입었어요" in st["summary"], "지표: 문장형 요약")
+        check(st["exampleRecords"] == 6 and st["realRecords"] == 0 and st["hasExampleData"] is True,
+              "지표: 예시 브랜드 기록 6건은 가정치 플래그")
+        st_cmp = {k: v for k, v in st.items() if k != "ok"}
+        check(det["stats"] == st_cmp, "상세 응답의 지표 = /stats 응답")
+
+        print("─ 10-5. 관리자 브랜드 추가·수정 + 실제 기록이 지표에 반영")
+        check(requests.get(B + "/api/admin/brands", headers={"X-Admin-Key": "wrong"}).status_code == 403, "관리자 브랜드 API 권한")
+        r = requests.post(B + "/api/admin/brands", headers={"X-Admin-Key": ADMIN_KEY}, json={
+            "name": "테스트 브랜드", "slug": "test-brand", "tagline": "테스트용 한 줄 소개",
+            "intro": "테스트 브랜드 소개 문단입니다.", "items": "아동복, 모자", "link": "https://example.com/test",
+            "campaigns": [{"title": "테스트 캠페인", "band": "3~6개월", "targetCount": 5, "closeAt": "2027-03-01"}]})
+        nb = r.json().get("brand", {})
+        check(r.status_code == 200 and nb.get("slug") == "test-brand" and nb.get("example") is False and len(nb.get("campaigns") or []) == 1,
+              "관리자: 브랜드 추가 + 진행 캠페인")
+        check(any(b["slug"] == "test-brand" for b in requests.get(B + "/api/brands").json()["brands"]), "목록에 운영 브랜드 표시")
+        dt = requests.Session()
+        dt.post(B + "/api/auth/dev", json={})
+        dt.post(B + "/api/profile", json={"guardian": "브랜드 테스터", "baby": "테스터", "birthYm": "2026-06",
+                                           "sex": "여아", "privacyConsent": True, "guardianConsent": True})
+        r = dt.post(B + "/api/items", json={"kind": "clothes", "name": "테스트 옷", "brandSlug": "test-brand", "receivedAt": "2026-11-01"})
+        test_item = r.json()["createdId"]
+        dt.post(B + "/api/items/%s/cert" % test_item, json={})
+        r = dt.post(B + "/api/items/%s/pass" % test_item, json={"months": 3, "condition": "깨끗"})
+        check(r.status_code == 200, "브랜드 옷 넘김")
+        r = dt.post(B + "/api/items/%s/review" % test_item, json={"comment": "좋아요", "condition": "깨끗", "rating": 5})
+        check(r.status_code == 200, "별점 후기 저장")
+        check(dt.post(B + "/api/items/%s/review" % test_item, json={"comment": "x", "rating": 9}).status_code == 400, "별점 1~5 밖 → 400")
+        st0 = requests.get(B + "/api/brands/test-brand/stats").json()
+        check(st0["totalRecords"] == 1 and st0["certCount"] == 1 and st0["passCount"] == 1 and st0["avgMonths"] == 3.0 and st0["avgRating"] == 5.0,
+              "운영 브랜드 지표: 실제 기록 1건에서 집계")
+        check(st0["gender"]["female"] == 1 and st0["gender"]["femalePct"] == 100, "지표: 여아 100%")
+        check(st0["exampleRecords"] == 0 and st0["realRecords"] == 1 and st0["hasExampleData"] is False,
+              "지표: 운영 브랜드 실제 기록은 가정치 아님")
+        check(st0["conditions"][0]["label"] == "깨끗" and st0["conditions"][0]["pct"] == 100, "지표: 깨끗 100%")
+        r = requests.post(B + "/api/admin/brands", headers={"X-Admin-Key": ADMIN_KEY}, json={"name": "빈 브랜드", "slug": "empty-brand"})
+        st1 = requests.get(B + "/api/brands/empty-brand/stats").json()
+        check(st1["ok"] and st1["totalRecords"] == 0 and st1["avgMonths"] is None and st1["avgRating"] is None and "0건" in st1["summary"],
+              "기록 0건 브랜드: 0으로 나누지 않고 정직하게 표시")
+        r = requests.post(B + "/api/admin/brands", headers={"X-Admin-Key": ADMIN_KEY}, json={
+            "id": nb["id"], "name": "테스트 브랜드 수정", "slug": "test-brand", "tagline": "수정된 소개",
+            "intro": "수정된 소개 문단.", "items": ["아동복", "양말"], "link": "",
+            "campaigns": [{"id": nb["campaigns"][0]["id"], "title": "수정된 캠페인", "band": "6~9개월", "targetCount": 7, "closeAt": "2027-04-01"}]})
+        ub = r.json().get("brand", {})
+        check(r.status_code == 200 and ub.get("name") == "테스트 브랜드 수정" and ub["campaigns"][0]["title"] == "수정된 캠페인" and ub["campaigns"][0]["band"] == "6~9개월",
+              "관리자: 브랜드·캠페인 수정")
+        det2 = requests.get(B + "/api/brands/test-brand").json()
+        check(det2["brand"]["name"] == "테스트 브랜드 수정" and len(det2["reviews"]) == 1 and det2["reviews"][0]["rating"] == 5,
+              "상세에 수정 내용과 별점 후기 반영")
+        check(requests.post(B + "/api/admin/brands", headers={"X-Admin-Key": ADMIN_KEY}, json={"name": ""}).status_code == 400, "이름 없으면 400")
+        check(requests.post(B + "/api/admin/brands", headers={"X-Admin-Key": ADMIN_KEY}, json={"name": "x", "link": "javascript:alert(1)"}).status_code == 400, "링크 형식 검사")
+        # 브랜드 로그인 화면 — 자기 브랜드 정보
+        bs = requests.Session()
+        bs.get(B + "/brand?key=test-brand-key&name=" + quote("테스트 브랜드 수정"))
+        bp = bs.get(B + "/api/brand/profile").json()
+        check(bp["ok"] and bp["brand"] and bp["brand"]["name"] == "테스트 브랜드 수정" and bp["brand"]["stats"]["totalRecords"] == 1,
+              "브랜드 화면: 자기 브랜드 소개·지표")
+
+        print("─ 10-6. 10초 등록 — 사진·케어라벨 AI 인식 + 원터치 칩 옵션")
+        cfg2 = requests.get(B + "/api/config").json()
+        opts = cfg2.get("itemOptions") or {}
+        check(opts.get("conditionGrades") == ["최상", "상", "중"] and opts.get("statusTypes") == ["새상품", "중고"]
+              and opts.get("boxTagStatuses") == ["있음", "택만 있음", "없음"]
+              and opts.get("usageCountBands") == ["미사용", "1~3회", "4~10회", "10회 이상"]
+              and opts.get("laundryStatuses") == ["세탁 완료", "세탁 미완료", "사용 전 세탁 권장"],
+              "설정: 원터치 칩 옵션 5종")
+        presets = cfg2.get("photoPresets") or []
+        check(any(p["label"] == "블루독 75호 바디슈트" for p in presets) and any(p["label"] == "코코리 80호 오가닉 우주복" for p in presets),
+              "설정: 샘플 사진 프리셋 (블루독 75호 바디슈트·코코리 80호 오가닉 우주복)")
+        check(requests.post(B + "/api/items/analyze-photo", json={"preset": "blue-dog-75-bodysuit"}).status_code == 401,
+              "로그인 없이 AI 사진 인식 → 401")
+        pr = a.post(B + "/api/items/analyze-photo", json={"preset": "blue-dog-75-bodysuit"})
+        pj = pr.json()
+        check(pr.status_code == 200 and pj["brand"] == "블루독" and pj["name"] == "바디슈트" and pj["size"] == "75호"
+              and pj["recommendedAge"] == "6~9개월" and pj["aiRecognized"] is True and pj["source"] == "preset"
+              and pj["photoUrl"].startswith("data:image/svg+xml"),
+              "프리셋: 블루독 75호 바디슈트 → 브랜드·제품명·사이즈·추천 월령 자동 채움")
+        pr2 = a.post(B + "/api/items/analyze-photo", json={"preset": "cocori-80-onesie"}).json()
+        check(pr2["brand"] == "코코리" and pr2["name"] == "오가닉 우주복" and pr2["size"] == "80호"
+              and pr2["recommendedAge"] == "6~9개월" and pr2["brandSlug"] == "cocori",
+              "프리셋: 코코리 80호 오가닉 우주복 → 브랜드관 연결(brandSlug)까지")
+        check(a.post(B + "/api/items/analyze-photo", json={"preset": "nope"}).status_code == 400, "없는 프리셋 → 400")
+        r = a.post(B + "/api/items/analyze-photo", files={
+            "photo": ("블루독_바디슈트.jpg", io.BytesIO(tiny_jpeg()), "image/jpeg"),
+            "carePhoto": ("케어라벨_75호.jpg", io.BytesIO(tiny_jpeg()), "image/jpeg")})
+        aj = r.json()
+        check(r.status_code == 200 and aj["brand"] == "블루독" and aj["name"] == "바디슈트" and aj["size"] == "75호"
+              and aj["recommendedAge"] == "6~9개월" and aj["source"] == "filename" and aj["aiRecognized"] is True,
+              "사진 업로드(파일 이름) + 케어라벨 사진에서 사이즈 75호 자동 반영")
+        check(aj["photoUrl"].startswith("/media/") and aj["carePhotoUrl"].startswith("/media/")
+              and os.path.isfile(os.path.join(data_dir, "uploads", aj["photoUrl"][len("/media/"):]))
+              and os.path.isfile(os.path.join(data_dir, "uploads", aj["carePhotoUrl"][len("/media/"):])),
+              "AI 인식 사진·케어라벨 사진이 서버에 안전하게 저장됨")
+        check(bool(aj["color"]) and len(aj["notes"]) >= 2, "업로드 이미지 분석(대표 색) + 인식 근거 notes")
+        r = a.post(B + "/api/items/analyze-photo", files={"photo": ("x.txt", io.BytesIO(b"not image"), "text/plain")})
+        check(r.status_code == 400, "이미지 아닌 파일 → 400")
+        check(a.post(B + "/api/items/analyze-photo", json={}).status_code == 400, "사진·프리셋 없이 요청 → 400")
+        check(requests.get(B + "/api/items/analyze-presets").json()["presets"][0]["id"] == "blue-dog-75-bodysuit",
+              "샘플 프리셋 목록 API")
+        # 원터치 옵션 + AI 인식 저장
+        r = a.post(B + "/api/items", json={
+            "kind": "clothes", "name": "바디슈트", "brand": "블루독", "size": "75호",
+            "conditionGrade": "최상", "itemStatusType": "새상품", "boxTagStatus": "택만 있음",
+            "usageCountBand": "미사용", "laundryStatus": "세탁 완료", "aiRecognized": True,
+            "photo": aj["photoUrl"], "careLabelPhoto": aj["carePhotoUrl"], "brandSlug": "test-brand",
+            "receivedAt": "2026-12-21", "note": "겨울 바디슈트"})
+        ai_item = r.json().get("createdId")
+        my_ai = [x for x in r.json().get("myItems", []) if x["id"] == ai_item][0]
+        check(r.status_code == 200 and my_ai["brand"] == "블루독" and my_ai["conditionGrade"] == "최상"
+              and my_ai["itemStatusType"] == "새상품" and my_ai["boxTagStatus"] == "택만 있음"
+              and my_ai["usageCountBand"] == "미사용" and my_ai["laundryStatus"] == "세탁 완료"
+              and my_ai["aiRecognized"] is True and my_ai["careLabelPhoto"] == aj["carePhotoUrl"]
+              and my_ai["condition"] == "깨끗",
+              "10초 등록: 원터치 칩 옵션·브랜드·케어라벨 사진·AI 인식 여부 저장")
+        for bad_field, bad_val, label in (
+                ("conditionGrade", "S", "상태 등급"), ("itemStatusType", "신품", "구분"),
+                ("boxTagStatus", "박스만", "박스·택"), ("usageCountBand", "50회", "사용 횟수"),
+                ("laundryStatus", "그냥", "세탁 상태")):
+            rr = a.post(B + "/api/items", json={"kind": "clothes", "name": "x", "size": "75호", bad_field: bad_val})
+            check(rr.status_code == 400, "허용되지 않은 %s 값 → 400" % label)
+        rr = a.post(B + "/api/items", json={"kind": "clothes", "name": "x", "size": "75호", "careLabelPhoto": "/media/other/x.jpg"})
+        check(rr.status_code == 400, "남의 폴더 케어라벨 사진 경로 → 400")
+        # 브랜드 지표 반영
+        check(a.post(B + "/api/items/%s/cert" % ai_item, json={}).status_code == 200, "10초 등록 옷 받았습니다 인증")
+        check(a.post(B + "/api/items/%s/pass" % ai_item, json={"months": 2, "condition": "깨끗"}).status_code == 200, "10초 등록 옷 넘김")
+        stb = requests.get(B + "/api/brands/test-brand/stats").json()
+        cg = {x["label"]: x for x in stb["conditionGrades"]}
+        uu = {x["label"]: x for x in stb["usageCountBands"]}
+        ll = {x["label"]: x for x in stb["laundryStatuses"]}
+        check(stb["conditionGradeSample"] == 1 and cg["최상"]["count"] == 1 and cg["최상"]["pct"] == 100
+              and uu["미사용"]["count"] == 1 and ll["세탁 완료"]["count"] == 1 and stb["topGrade"] == "최상",
+              "브랜드 지표: 상태 등급·사용 횟수·세탁 상태 분포 집계")
+        stc = requests.get(B + "/api/brands/cocori/stats").json()
+        check(stc["conditionGradeSample"] == 6 and sum(x["count"] for x in stc["conditionGrades"]) == 6
+              and sum(x["count"] for x in stc["usageCountBands"]) == 6
+              and sum(x["count"] for x in stc["laundryStatuses"]) == 6 and stc["topGrade"] == "최상",
+              "브랜드 지표: 예시 브랜드 기록에도 상태 등급·사용 횟수·세탁 상태 분포")
+        det3 = requests.get(B + "/api/brands/test-brand").json()
+        rv0 = [x for x in det3["reviews"] if x["conditionGrade"] == "최상"]
+        check(len(rv0) >= 1 and rv0[0]["laundryStatus"] == "세탁 완료" and rv0[0]["usageCountBand"] == "미사용",
+              "브랜드 후기 카드에 칩 정보(등급·세탁·사용 횟수) 포함")
+
+        print("─ 10-7. 다음 사이즈 자동 알림 ('곧 80호 필요해요')")
+        al = requests.Session()
+        al.post(B + "/api/auth/dev", json={})
+        al.post(B + "/api/profile", json={"guardian": "알림 엄마", "baby": "알림이", "birthYm": "2026-07",
+                                          "sex": "여아", "privacyConsent": True, "guardianConsent": True})
+        check(al.get(B + "/api/size-alerts").json()["alerts"] == [], "사이즈 알림 처음엔 비어 있음")
+        check(requests.get(B + "/api/size-alerts").status_code == 401, "로그인 없이 사이즈 알림 조회 → 401")
+        check(al.post(B + "/api/size-alerts", json={"sizes": []}).status_code == 400, "희망 사이즈 없이 등록 → 400")
+        check(al.post(B + "/api/size-alerts", json={"sizes": ["999호"]}).status_code == 400, "없는 사이즈 → 400")
+        check(al.post(B + "/api/size-alerts", json={"sizes": ["80호"], "categories": ["없는옷"]}).status_code == 400, "없는 카테고리 → 400")
+        r = al.post(B + "/api/size-alerts", json={"sizes": ["80호"], "categories": ["바디슈트"], "seasons": ["봄/가을"], "brand": "블루독"})
+        sa = r.json()
+        aid = sa["createdId"]
+        check(r.status_code == 200 and aid and sa["alerts"][0]["sizes"] == ["80호"] and sa["alerts"][0]["categories"] == ["바디슈트"]
+              and sa["alerts"][0]["seasons"] == ["봄/가을"] and sa["alerts"][0]["brand"] == "블루독",
+              "사이즈 알림 등록: 80호 · 바디슈트 · 봄/가을 · 블루독")
+        seller = requests.Session()
+        seller.post(B + "/api/auth/dev", json={})
+        seller.post(B + "/api/profile", json={"guardian": "판매 엄마", "baby": "판매아", "birthYm": "2025-07",
+                                              "sex": "여아", "privacyConsent": True, "guardianConsent": True})
+        r = seller.post(B + "/api/items", json={"kind": "clothes", "name": "바디슈트", "brand": "블루독", "size": "70호",
+                                                "conditionGrade": "상", "itemStatusType": "중고", "receivedAt": "2026-12-21"})
+        check(r.status_code == 200, "조건과 다른 사이즈(70호) 옷 등록")
+        n0 = al.get(B + "/api/notifications").json()
+        check(not any(n["kind"] == "size_alert" for n in n0["notifications"]), "사이즈가 다르면 알림 없음")
+        r = seller.post(B + "/api/items", json={"kind": "clothes", "name": "바디슈트", "brand": "블루독", "size": "80호",
+                                                "conditionGrade": "최상", "itemStatusType": "중고", "boxTagStatus": "있음",
+                                                "usageCountBand": "1~3회", "laundryStatus": "세탁 완료",
+                                                "receivedAt": "2026-12-21", "note": "긴팔"})
+        match_item = r.json()["createdId"]
+        n1 = al.get(B + "/api/notifications").json()
+        hits = [n for n in n1["notifications"] if n["kind"] == "size_alert"]
+        check(len(hits) == 1 and "방금 딱 맞는 80호 바디슈트가 올라왔어요!" in hits[0]["title"] and hits[0]["refItemId"] == match_item,
+              "새 옷 등록 → '방금 딱 맞는 80호 바디슈트가 올라왔어요!' 인앱 알림 생성")
+        check(n1["unread"] >= 1, "알림 배지(unread) 올라감")
+        sa2 = al.get(B + "/api/size-alerts").json()
+        check(any(m["itemId"] == match_item for m in sa2["matches"]), "알림함에 매칭된 새 옷 목록")
+        pv = al.get(B + "/api/items/%s/preview" % match_item)
+        pj2 = pv.json()
+        check(pv.status_code == 200 and pj2["name"] == "바디슈트" and pj2["brand"] == "블루독" and pj2["size"] == "80호"
+              and pj2["conditionGrade"] == "최상" and pj2["ownerBaby"] == "판매아",
+              "알림에서 매칭된 옷 미리보기(브랜드·이름·사이즈·상태 칩)")
+        intr = requests.Session()
+        intr.post(B + "/api/auth/dev", json={})
+        intr.post(B + "/api/profile", json={"guardian": "남의 엄마", "baby": "남의아", "birthYm": "2026-02",
+                                            "sex": "남아", "privacyConsent": True, "guardianConsent": True})
+        check(intr.get(B + "/api/items/%s/preview" % match_item).status_code == 404, "알림과 무관한 사람은 미리보기 404")
+        check(intr.post(B + "/api/items/%s/interest" % match_item, json={}).status_code == 404, "알림과 무관한 사람은 관심 보내기 404")
+        rr = al.post(B + "/api/items/%s/interest" % match_item, json={})
+        check(rr.status_code == 200 and rr.json()["interested"] is True and rr.json()["notified"] is True,
+              "매칭된 옷에 '받고 싶어요' → 주인에게 관심 알림")
+        check(any(n["kind"] == "interest" and "관심을 보였어요" in n["title"]
+                  for n in seller.get(B + "/api/notifications").json()["notifications"]),
+              "주인에게 '관심을 보였어요' 알림")
+        r = al.post(B + "/api/notifications/read", json={"id": hits[0]["id"]})
+        check(r.status_code == 200 and any(n["id"] == hits[0]["id"] and n["read"] for n in r.json()["notifications"]),
+              "알림 단건 읽음 처리")
+        check(al.delete(B + "/api/size-alerts/%d" % aid).status_code == 200, "사이즈 알림 삭제")
+        check(al.get(B + "/api/size-alerts").json()["alerts"] == [], "삭제 후 알림 목록 빔")
+        check(al.delete(B + "/api/size-alerts/%d" % aid).status_code == 404, "이미 지운 알림 다시 삭제 → 404")
+
+        print("─ 10-8. 포인트 응모 — 본인 인증 후 · 낙찰 때 차감")
+        me_al = al.get(B + "/api/me").json()
+        check(me_al["points"]["balance"] == 100 and me_al["points"]["verified"] is False, "알림 엄마: 가입 100P · 인증 전")
+        r = al.post(B + "/api/items/%s/apply" % match_item, json={"points": 5})
+        check(r.status_code == 403 and "인증" in r.json().get("error", ""), "본인 인증 전 응모 → 403 · 안내 문구")
+        check(al.post(B + "/api/account/verify", json={}).status_code == 400, "본인 인증 확인 체크 없음 → 400")
+        r = al.post(B + "/api/account/verify", json={"confirm": True})
+        me_al = r.json()
+        check(r.status_code == 200 and me_al["profile"]["verified"] is True and me_al["profile"]["verifiedAt"], "본인 인증 완료")
+        v_at = me_al["profile"]["verifiedAt"]
+        r = al.post(B + "/api/account/verify", json={"confirm": True})
+        check(r.status_code == 200 and r.json()["profile"]["verifiedAt"] == v_at, "본인 인증은 한 번만 기록")
+        check(al.post(B + "/api/items/%s/apply" % match_item, json={"points": 0}).status_code == 400, "응모 0P → 400")
+        check(al.post(B + "/api/items/%s/apply" % match_item, json={"points": 21}).status_code == 400, "응모 상한(20P) 밖 → 400")
+        check(al.post(B + "/api/items/%s/apply" % match_item, json={"points": 500}).status_code == 400, "가진 포인트보다 많이 → 400")
+        check(al.post(B + "/api/items/%s/apply" % match_item, json={}).status_code == 400, "응모 포인트 없음 → 400")
+        check(seller.post(B + "/api/items/%s/apply" % match_item, json={"points": 5}).status_code == 400, "내가 올린 옷에는 응모 → 400")
+        r = al.post(B + "/api/items/%s/apply" % match_item, json={"points": 10})
+        aj = r.json()
+        check(r.status_code == 200 and aj["application"]["points"] == 10 and aj["application"]["status"] == "applied", "포인트 응모 저장")
+        check(aj["points"]["balance"] == 100, "응모 시점에는 차감하지 않음")
+        pv_al = al.get(B + "/api/items/%s/preview" % match_item).json()
+        check(pv_al["myApplication"]["points"] == 10 and pv_al["myPoints"] == 100 and pv_al["verified"] is True,
+              "미리보기에 내 응모·내 포인트·본인 인증 여부")
+        pv_seller = seller.get(B + "/api/items/%s/preview" % match_item).json()
+        check(len(pv_seller["applications"]) == 1 and pv_seller["applications"][0]["points"] == 10
+              and pv_seller["applications"][0]["status"] == "applied", "주인 미리보기에 받은 응모 목록")
+        check(any(n["kind"] == "apply" and "새 응모" in n["title"] for n in seller.get(B + "/api/notifications").json()["notifications"]),
+              "주인에게 새 응모 알림")
+        # 두 번째 응모자
+        al.post(B + "/api/size-alerts", json={"sizes": ["80호"], "categories": ["바디슈트"], "brand": "블루독"})
+        al2 = requests.Session()
+        al2.post(B + "/api/auth/dev", json={})
+        al2.post(B + "/api/profile", json={"guardian": "둘째 엄마", "baby": "알림이2", "birthYm": "2026-07",
+                                              "sex": "여아", "privacyConsent": True, "guardianConsent": True})
+        check(al2.post(B + "/api/size-alerts", json={"sizes": ["80호"], "categories": ["바디슈트"], "brand": "블루독"}).status_code == 200,
+              "두 번째 응모자 사이즈 알림 등록")
+        r = seller.post(B + "/api/items", json={"kind": "clothes", "name": "바디슈트", "brand": "블루독", "size": "80호",
+                                                  "conditionGrade": "상", "itemStatusType": "중고", "receivedAt": "2026-12-22"})
+        item2 = r.json()["createdId"]
+        al2.post(B + "/api/account/verify", json={"confirm": True})
+        r = al2.post(B + "/api/items/%s/apply" % item2, json={"points": 15})
+        check(r.status_code == 200 and r.json()["points"]["balance"] == 100, "두 번째 응모자 15P 응모(아직 차감 없음)")
+        r = al.post(B + "/api/items/%s/apply" % item2, json={"points": 7})
+        check(r.status_code == 200 and r.json()["points"]["balance"] == 100, "첫 번째 응모자도 같은 옷에 7P 응모(차감 없음)")
+        pv_s2 = seller.get(B + "/api/items/%s/preview" % item2).json()
+        check(len(pv_s2["applications"]) == 2 and pv_s2["applications"][0]["points"] == 15
+              and pv_s2["applications"][1]["points"] == 7, "받은 응모는 높은 포인트 순")
+        app2_id = pv_s2["applications"][0]["id"]
+        check(al.post(B + "/api/items/%s/applications/%d/accept" % (item2, app2_id)).status_code == 403, "주인이 아니면 낙찰 → 403")
+        r = seller.post(B + "/api/items/%s/applications/%d/accept" % (item2, app2_id))
+        check(r.status_code == 200 and r.json()["won"]["points"] == 15, "주인이 한 응모를 낙찰")
+        al2_me = al2.get(B + "/api/me").json()
+        check(al2_me["points"]["balance"] == 85 and al2_me["points"]["ledger"][0]["reason"] == "apply_win"
+              and al2_me["points"]["ledger"][0]["delta"] == -15, "낙찰 시 응모 포인트 차감(100 → 85)")
+        check(any(a["status"] == "won" for a in al2_me["points"]["applications"]), "낙찰된 응모는 won")
+        al_me = al.get(B + "/api/me").json()
+        check(al_me["points"]["balance"] == 100 and any(a["status"] == "lost" for a in al_me["points"]["applications"]),
+              "다른 응모는 미낙첨 · 포인트는 그대로")
+        check(seller.post(B + "/api/items/%s/applications/%d/accept" % (item2, app2_id)).status_code == 400, "이미 낙찰된 응모 다시 낙찰 → 400")
+        check(any(n["kind"] == "win" and "낙찰" in n["title"] for n in al2.get(B + "/api/notifications").json()["notifications"]), "낙찰 알림")
+        check(al.post(B + "/api/items/%s/apply" % item2, json={"points": 5}).status_code == 400, "이미 낙찰된 옷에 다시 응모 → 400")
+        check(al2.post(B + "/api/items/%s/applications/%d/cancel" % (item2, app2_id)).status_code == 400, "이미 낙찰된 응모 취소 → 400")
+        # 낙찰 전 응모 취소 — 새 옷 하나 더
+        r = seller.post(B + "/api/items", json={"kind": "clothes", "name": "바디슈트", "brand": "블루독", "size": "80호",
+                                                  "conditionGrade": "상", "itemStatusType": "중고", "receivedAt": "2026-12-22"})
+        item3 = r.json()["createdId"]
+        r = al.post(B + "/api/items/%s/apply" % item3, json={"points": 7})
+        app3_id = r.json()["application"]["id"]
+        r = al.post(B + "/api/items/%s/applications/%d/cancel" % (item3, app3_id))
+        check(r.status_code == 200 and any(a["status"] == "cancelled" for a in r.json()["points"]["applications"])
+              and r.json()["points"]["balance"] == 100, "낙찰 전 응모 취소 → 차감 없음")
+        # 관리자 요약에 포인트 통계
+        adm = requests.get(B + "/api/admin/summary", headers={"X-Admin-Key": ADMIN_KEY}).json()
+        check(adm["applications"] >= 4 and adm["applicationsWon"] == 1 and adm["pointsSpent"] == 15
+              and adm["verifiedProfiles"] >= 2 and adm["pointsIssued"] >= 100, "관리자 요약에 발행·차감·응모·인증 통계")
+
+        print("─ 10-9. 후기 사진 브랜드 사용 동의 — 기본 막음 · 얼굴 가려짐 기본 허용 · 선택 동의 · 철회")
+        photo0 = requests.get(B + "/api/admin/summary", headers={"X-Admin-Key": ADMIN_KEY}).json()
+        cfgp = requests.get(B + "/api/config").json().get("photoRules") or {}
+        check(cfgp.get("defaultBlocked") is True and cfgp.get("faceHiddenDefaultAllowed") is True
+              and cfgp.get("consentOptional") is True and cfgp.get("revocable") is True
+              and "협찬 브랜드" in (cfgp.get("consentText") or ""),
+              "설정: 사진 동의 규칙 (기본 막힘 · 얼굴 가려짐 기본 허용 · 선택 동의 · 철회 가능)")
+        pcu = requests.Session()
+        pcu.post(B + "/api/auth/dev", json={})
+        pcu.post(B + "/api/profile", json={"guardian": "사진 엄마", "baby": "사진아", "birthYm": "2026-03",
+                                            "sex": "여아", "privacyConsent": True, "guardianConsent": True})
+        r = pcu.post(B + "/api/items", json={"kind": "clothes", "name": "사진 인증 옷", "brandSlug": "test-brand",
+                                            "size": "80호", "receivedAt": "2026-12-22"})
+        pitem = r.json()["createdId"]
+        r = pcu.post(B + "/api/photos", files={"photo": ("baby1.jpg", io.BytesIO(tiny_jpeg((196, 120, 80))), "image/jpeg")})
+        pphoto = r.json()["url"]
+        r = pcu.post(B + "/api/items/%s/cert" % pitem, json={"photo": pphoto})
+        pme = r.json()
+        check(r.status_code == 200 and pme["photoConsents"][0]["itemId"] == pitem
+              and pme["photoConsents"][0]["status"] == "blocked" and pme["photoConsents"][0]["brandUsable"] is False,
+              "기본은 막힘: 사진 인증(얼굴 나옴·동의 없음) → blocked · 브랜드 사용 불가")
+        check(pme["photoConsentSummary"]["photoTotal"] == 1 and pme["photoConsentSummary"]["photoBlocked"] == 1
+              and pme["photoConsentSummary"]["photoBrandUsable"] == 0, "마이페이지 사진 동의 요약 카운트")
+
+        def brand_review(name):
+            det = requests.get(B + "/api/brands/test-brand").json()
+            hits = [x for x in det["reviews"] if (not x.get("example")) and x.get("itemName") == name]
+            return hits[0] if hits else None
+
+        def brand_photos_page(brand_name="테스트 브랜드 수정"):
+            s = requests.Session()
+            s.get(B + "/brand?key=test-brand-key&name=" + quote(brand_name))
+            return s.get(B + "/api/brand/photos")
+
+        check(requests.get(B + "/api/brand/photos").status_code == 403, "브랜드 인증 없이 /api/brand/photos → 403")
+        rv = brand_review("사진 인증 옷")
+        check(rv is not None and rv["photo"] is None and rv["photoAllowed"] is False and rv["photoStatus"] == "blocked",
+              "동의 없이는 브랜드 쪽에 사진이 안 보임 (브랜드관 후기 photo=null · blocked)")
+        bp = brand_photos_page().json()
+        check(bp["ok"] and bp["usable"] == 0 and bp["blocked"] == 1 and bp["photos"] == []
+              and "동의된 사진만" in (bp.get("note") or ""), "브랜드 화면 사진 목록에 동의 없는 사진 없음 (개수·안내만)")
+
+        r = pcu.post(B + "/api/items/%s/photo-consent" % pitem, json={"faceHidden": True, "brandUseConsent": False})
+        pcj = r.json().get("photoConsent") or {}
+        check(r.status_code == 200 and pcj.get("status") == "face_hidden" and pcj.get("brandUsable") is True,
+              "얼굴 가려진 사진은 기본 허용 (faceHidden → face_hidden · brandUsable)")
+        rv = brand_review("사진 인증 옷")
+        check(rv["photo"] == pphoto and rv["photoAllowed"] is True and rv["photoStatus"] == "face_hidden",
+              "얼굴 가려진 사진은 브랜드 쪽에 보임")
+        bp = brand_photos_page().json()
+        check(bp["usable"] == 1 and bp["faceHidden"] == 1 and len(bp["photos"]) == 1
+              and bp["photos"][0]["photo"] == pphoto and bp["photos"][0]["status"] == "face_hidden",
+              "브랜드 화면 사진 목록: 얼굴 가려짐 1장")
+
+        r = pcu.post(B + "/api/items/%s/photo-consent" % pitem, json={"faceHidden": False, "brandUseConsent": True})
+        pcj = r.json().get("photoConsent") or {}
+        check(r.status_code == 200 and pcj.get("status") == "consented" and pcj.get("brandUsable") is True
+              and pcj.get("consentAt"), "얼굴 노출 사진 + 선택 동의 체크 → consented · 동의 시각 기록")
+        rv = brand_review("사진 인증 옷")
+        check(rv["photo"] == pphoto and rv["photoStatus"] == "consented", "동의한 얼굴 노출 사진은 브랜드 쪽에 보임")
+        bp = brand_photos_page().json()
+        check(bp["usable"] == 1 and bp["consented"] == 1 and bp["photos"][0]["status"] == "consented",
+              "브랜드 화면 사진 목록: 동의 1장")
+
+        check(requests.post(B + "/api/items/%s/photo-consent" % pitem, json={"faceHidden": True}).status_code == 401,
+              "로그인 없이 사진 동의 변경 → 401")
+        check(a.post(B + "/api/items/%s/photo-consent" % pitem, json={"faceHidden": True}).status_code == 404,
+              "남의 옷 사진 동의 변경 → 404")
+        check(a.post(B + "/api/items/%s/photo-consent/revoke" % pitem).status_code == 404, "남의 옷 사진 동의 철회 → 404")
+
+        r = pcu.post(B + "/api/items/%s/photo-consent/revoke" % pitem)
+        pcj = r.json().get("photoConsent") or {}
+        check(r.status_code == 200 and r.json().get("revoked") is True and pcj.get("status") == "revoked"
+              and pcj.get("brandUsable") is False and pcj.get("revokedAt"),
+              "동의 철회 → revoked · 철회 시각 기록 · 브랜드 사용 불가")
+        rv = brand_review("사진 인증 옷")
+        check(rv["photo"] is None and rv["photoAllowed"] is False and rv["photoStatus"] == "revoked",
+              "철회 후 브랜드 쪽 사진이 바로 막힘")
+        bp = brand_photos_page().json()
+        check(bp["usable"] == 0 and bp["blocked"] == 1 and bp["revoked"] == 1 and bp["photos"] == [],
+              "철회 후 브랜드 화면 사진 목록에서 빠짐 (revoked 카운트)")
+
+        # 넘김 후기 저장만으로는 철회가 풀리지 않는다 · 넘김 시트에서 얼굴 가려짐을 고르면 기본 허용으로 돌아온다
+        r = pcu.post(B + "/api/items/%s/pass" % pitem, json={"months": 2, "condition": "깨끗", "comment": "폭신해요",
+                                                            "faceHidden": False, "brandUseConsent": False})
+        check(r.status_code == 200 and r.json()["photoConsents"][0]["status"] == "revoked",
+              "넘김 후기 저장만으로는 철회가 풀리지 않음")
+        r = pcu.post(B + "/api/items/%s/pass" % pitem, json={"months": 2, "condition": "깨끗", "comment": "폭신해요",
+                                                            "faceHidden": True, "brandUseConsent": False})
+        check(r.status_code == 200 and r.json()["photoConsents"][0]["status"] == "face_hidden",
+              "넘김 후기 시트에서 얼굴 가려짐 선택 → 기본 허용")
+        rv = brand_review("사진 인증 옷")
+        check(rv["photo"] == pphoto and rv["photoStatus"] == "face_hidden", "넘김 후기 시트 설정도 인증 사진 동의에 반영")
+
+        # 두 번째 사진: 인증할 때 바로 선택 동의 체크
+        r = pcu.post(B + "/api/items", json={"kind": "clothes", "name": "동의 인증 옷", "brandSlug": "test-brand",
+                                             "size": "80호", "receivedAt": "2026-12-22"})
+        pitem2 = r.json()["createdId"]
+        r = pcu.post(B + "/api/photos", files={"photo": ("baby2.jpg", io.BytesIO(tiny_jpeg((80, 160, 120))), "image/jpeg")})
+        pphoto2 = r.json()["url"]
+        r = pcu.post(B + "/api/items/%s/cert" % pitem2,
+                     json={"photo": pphoto2, "faceHidden": False, "brandUseConsent": True})
+        pc2 = [x for x in r.json()["photoConsents"] if x["itemId"] == pitem2][0]
+        check(r.status_code == 200 and pc2["status"] == "consented" and pc2["brandUsable"] is True and pc2["consentAt"],
+              "받음 인증 시트에서 선택 동의 체크 → consented")
+        r = pcu.post(B + "/api/items", json={"kind": "clothes", "name": "사진 없는 옷", "brandSlug": "test-brand", "size": "80호"})
+        pitem3 = r.json()["createdId"]
+        pcu.post(B + "/api/items/%s/cert" % pitem3, json={})
+        check(pcu.post(B + "/api/items/%s/photo-consent" % pitem3, json={"faceHidden": True}).status_code == 400,
+              "받음 인증 사진이 없는 옷은 사진 동의 변경 → 400")
+        check(pcu.post(B + "/api/items/%s/photo-consent/revoke" % pitem3).status_code == 400,
+              "받음 인증 사진이 없는 옷은 사진 동의 철회 → 400")
+
+        adm_sum = requests.get(B + "/api/admin/summary", headers={"X-Admin-Key": ADMIN_KEY}).json()
+        check(adm_sum["photoTotal"] - photo0["photoTotal"] == 2
+              and adm_sum["photoFaceHidden"] - photo0["photoFaceHidden"] == 1
+              and adm_sum["photoConsented"] - photo0["photoConsented"] == 1
+              and adm_sum["photoBrandUsable"] - photo0["photoBrandUsable"] == 2
+              and adm_sum["photoRevoked"] == photo0["photoRevoked"],
+              "관리자 요약: 사진 동의 현황 (얼굴 가려짐 1 · 동의 1 · 사용 가능 2)")
+
+        r = pcu.post(B + "/api/photo-consents/revoke")
+        check(r.status_code == 200 and r.json().get("revokedCount") == 2
+              and all(x["status"] == "revoked" for x in r.json()["photoConsents"]),
+              "마이페이지 전체 철회 → 2장 모두 revoked")
+        det = requests.get(B + "/api/brands/test-brand").json()
+        real_photos = [x for x in det["reviews"] if not x.get("example") and x.get("itemName") in ("사진 인증 옷", "동의 인증 옷")]
+        check(len(real_photos) == 2 and all(x["photo"] is None and x["photoStatus"] == "revoked" for x in real_photos),
+              "전체 철회 후 브랜드관 후기 사진 모두 막힘")
+        bp = brand_photos_page().json()
+        check(bp["usable"] == 0 and bp["revoked"] == 2 and bp["photos"] == [], "전체 철회 후 브랜드 화면 사진 목록 비어 있음")
+        adm_sum = requests.get(B + "/api/admin/summary", headers={"X-Admin-Key": ADMIN_KEY}).json()
+        check(adm_sum["photoRevoked"] - photo0["photoRevoked"] == 2
+              and adm_sum["photoBrandUsable"] == photo0["photoBrandUsable"]
+              and adm_sum["photoTotal"] - photo0["photoTotal"] == 2,
+              "관리자 요약: 철회 카운트 반영")
+
+        r = pcu.post(B + "/api/items/%s/photo-consent" % pitem2, json={"faceHidden": False, "brandUseConsent": True})
+        pcj = r.json().get("photoConsent") or {}
+        check(r.status_code == 200 and pcj.get("status") == "consented" and pcj.get("revokedAt") is None,
+              "다시 동의 체크 → 철회 해제 · consented")
+        check(len(r.json().get("photoConsents") or []) == 2, "마이페이지 사진 동의 목록은 사진 있는 옷만 (2장)")
+        bp_ex = brand_photos_page("코코리").json()
+        check(bp_ex["usable"] == bp_ex["example"] and bp_ex["usable"] > 0
+              and all(p["example"] for p in bp_ex["photos"]), "예시 브랜드 사진은 예시 표시로 기본 허용")
+
         print("─ 11. 예시 데이터 끄기 (RELAY_SEED_EXAMPLES=0)")
         srv2_dir = os.path.join(tmp, "data2")
         srv2 = Server(srv2_dir, {"RELAY_SEED_EXAMPLES": "0", "RELAY_PREFILL": "0"})
@@ -325,6 +811,8 @@ def main():
             load = requests.get(B2 + "/api/load").json()
             check(load["items"] == [] and load["samples"] == [] and load["people"] == [], "예시 데이터 꺼짐")
             check(len(load["floors"]) == 6 and len(load["grades"]) == 3, "층·등급 구조는 남음")
+            check(requests.get(B2 + "/api/brands").json()["brands"] == [], "예시 데이터 꺼짐: 브랜드 목록 빔")
+            check(requests.get(B2 + "/api/brands/cocori").status_code == 404, "예시 데이터 꺼짐: 예시 브랜드 상세 404")
             d = requests.Session()
             d.post(B2 + "/api/auth/dev", json={})
             check(d.post(B2 + "/api/samples/s1/apply", json={"brandConsent": True}).status_code == 404, "예시 샘플 신청 404")
@@ -365,7 +853,47 @@ def main():
     check(con.execute("SELECT COUNT(*) FROM sample_requests").fetchone()[0] == 1, "샘플 신청 이전")
     cols = [r["name"] for r in con.execute("PRAGMA table_info(profiles)")]
     check(not any(c in cols for c in ("real_name", "email", "phone", "address", "birth_day", "password")), "프로필에 금지 컬럼 없음")
+    check(con.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone()[0] == "7", "마이그레이션 DB 스키마 버전 7")
+    check(con.execute("SELECT COUNT(*) FROM brands").fetchone()[0] == 4, "마이그레이션 DB 에 예시 브랜드 4곳")
+    mig_cols = [r["name"] for r in con.execute("PRAGMA table_info(user_items)")]
+    check("brand_id" in mig_cols, "마이그레이션 DB user_items.brand_id 컬럼")
+    check(all(c in mig_cols for c in ("item_status_type", "condition_grade", "box_tag_status", "usage_count_band",
+                                      "laundry_status", "care_label_photo", "ai_recognized")),
+          "마이그레이션 DB user_items v6 컬럼 7종")
+    mig_tables = {r["name"] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    check({"size_alerts", "size_alert_matches", "item_interests", "points_ledger", "item_applications", "photo_fingerprints"} <= mig_tables, "마이그레이션 DB 사이즈 알림·포인트 테이블")
+    check("verified_at" in cols, "마이그레이션 DB profiles.verified_at 컬럼")
     con.close()
+    # 스키마 v5 파일(v6 컬럼 없음)에 ALTER TABLE 로 올라가는지
+    old_db = os.path.join(tmp, "v5.sqlite3")
+    oc = sqlite3.connect(old_db)
+    oc.executescript("""
+        CREATE TABLE user_items (id TEXT PRIMARY KEY, owner_key TEXT NOT NULL, kind TEXT NOT NULL, kind_label TEXT NOT NULL,
+            name TEXT NOT NULL, size TEXT NOT NULL DEFAULT '', condition TEXT NOT NULL DEFAULT '깨끗', from_label TEXT NOT NULL DEFAULT '',
+            received_at TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', photo TEXT, giver_item_id TEXT, giver_key TEXT,
+            brand_id INTEGER, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+        CREATE TABLE notifications (id INTEGER PRIMARY KEY AUTOINCREMENT, user_key TEXT NOT NULL, kind TEXT NOT NULL,
+            title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, read_at TEXT);
+        INSERT INTO user_items (id, owner_key, kind, kind_label, name, received_at, created_at, updated_at)
+            VALUES ('old1', 'dev:x', 'clothes', '옷', '예전 옷', '2026-12-01', '2026-12-01', '2026-12-01');
+    """)
+    oc.close()
+    env_old = os.environ.copy()
+    env_old.update({"DATA_DIR": tmp, "RELAY_DB_PATH": old_db, "RELAY_SEED_EXAMPLES": "0"})
+    got_old = subprocess.run([sys.executable, "-c", "import app"], cwd=ROOT, env=env_old, capture_output=True, text=True)
+    check(got_old.returncode == 0, "스키마 v5 DB 파일에 v6 마이그레이션 실행")
+    oc = sqlite3.connect(old_db)
+    ocols = [r[1] for r in oc.execute("PRAGMA table_info(user_items)")]
+    check(all(c in ocols for c in ("item_status_type", "condition_grade", "box_tag_status", "usage_count_band",
+                                   "laundry_status", "care_label_photo", "ai_recognized")),
+          "v5 → v6: user_items 새 컬럼 7종 자동 추가")
+    check(oc.execute("SELECT name FROM user_items WHERE id='old1'").fetchone()[0] == "예전 옷", "v5 → v6: 기존 데이터 보존")
+    check("ref_item_id" in [r[1] for r in oc.execute("PRAGMA table_info(notifications)")], "v5 → v6: notifications.ref_item_id 컬럼")
+    otables = {r[0] for r in oc.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    check({"size_alerts", "size_alert_matches", "item_interests", "points_ledger", "item_applications", "photo_fingerprints"} <= otables, "v5 → v7: 사이즈 알림·포인트 테이블 생성")
+    check("verified_at" in [r[1] for r in oc.execute("PRAGMA table_info(profiles)")], "v5 → v7: profiles.verified_at 컬럼 추가")
+    check(oc.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone()[0] == "7", "v5 → v7: 스키마 버전 7")
+    oc.close()
     # 마이그레이션 DB 로 서버가 그대로 뜨는지
     srv3 = Server(os.path.join(tmp, "data3"), {"RELAY_DB_PATH": migrated})
     try:

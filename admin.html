@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<title>아기 릴레이 · 운영 관리자</title>
+<title>베베 릴레이 · 운영 관리자</title>
 <style>
   :root { --bg:#FAF3E9; --card:#fff; --fill:#F4ECE1; --line:#EADFD1; --ink:#2B241E; --sub:#6B5F53; --faint:#9A8D7F; --accent:#B4522A; --accent-bg:#FBEADF; --sage:#3F6B3A; --sage-bg:#E7F1E3; }
   * { box-sizing: border-box; }
@@ -29,13 +29,20 @@
   button { min-height: 40px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 13.5px; }
   button.ghost { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
   .note { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--fill); color: var(--sub); font-size: 12.5px; line-height: 1.55; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  label.f { display: block; font-size: 12px; font-weight: 800; color: var(--sub); margin: 10px 0 4px; }
+  input, select, textarea { width: 100%; min-height: 40px; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); font-family: inherit; font-size: 13.5px; color: var(--ink); }
+  textarea { min-height: 70px; }
+  .camp-row { display: grid; grid-template-columns: 1.4fr 0.8fr 0.5fr 0.8fr 2fr auto; gap: 6px; align-items: center; margin-top: 6px; }
+  .camp-row input, .camp-row select { min-height: 36px; font-size: 12.5px; }
+  .camp-row button { min-height: 36px; padding: 0 8px; font-size: 12px; background: var(--fill); color: var(--accent); }
   a { color: var(--accent); }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>아기 릴레이 · 운영 관리자</h1>
-  <p class="sub">닉네임만 보여요 — 실명·주소·전화번호·이메일은 수집하지 않습니다. 브랜드에 나가는 것은 비식별 집계 숫자뿐입니다.</p>
+  <h1>베베 릴레이 · 운영 관리자</h1>
+  <p class="sub">닉네임만 보여요 — 실명·주소·전화번호·이메일은 수집하지 않습니다. 브랜드에 나가는 것은 비식별 집계 숫자와 동의된 사진뿐입니다(사진은 기본 막힘 · 얼굴 가려짐만 기본 허용 · 동의는 언제든 철회).</p>
   <div class="grid" id="stats"></div>
   <div class="bar">
     <button type="button" id="reload">새로고침</button>
@@ -52,6 +59,51 @@
 
   <h2>알림 발송함 (이메일 발송 자리 — 아직 안 나감)</h2>
   <div class="card" id="outbox"></div>
+
+  <h2>브랜드관 관리 (브랜드 추가·수정)</h2>
+  <p class="sub">여기서 등록한 브랜드가 회원 사이트의 ‘브랜드관’에 소개돼요. 예시 브랜드(is_seed)는 고칠 수 없습니다.</p>
+  <div class="bar">
+    <button type="button" id="brandNew">+ 새 브랜드 추가</button>
+    <span id="brandMsg" class="sub"></span>
+  </div>
+  <div class="card" id="brandForm" hidden>
+    <input type="hidden" id="bId">
+    <div class="grid2">
+      <div><label class="f" for="bName">브랜드 이름 *</label><input id="bName" type="text" maxlength="30" placeholder="예: 코코리"></div>
+      <div><label class="f" for="bSlug">주소 키 (영문·숫자·하이픈, 비우면 자동)</label><input id="bSlug" type="text" maxlength="30" placeholder="예: cocori"></div>
+      <div><label class="f" for="bTagline">한 줄 소개</label><input id="bTagline" type="text" maxlength="60" placeholder="예: 유기농 면 아동복"></div>
+      <div><label class="f" for="bItems">취급 품목 (쉼표로 구분)</label><input id="bItems" type="text" maxlength="120" placeholder="예: 아동복, 속싸개, 모자"></div>
+      <div><label class="f" for="bLink">공식 링크 (선택)</label><input id="bLink" type="text" maxlength="300" placeholder="https://..."></div>
+      <div><label class="f" for="bAccent">대표 색 (선택, #RRGGBB)</label><input id="bAccent" type="text" maxlength="7" placeholder="#3F6B3A"></div>
+    </div>
+    <label class="f" for="bIntro">브랜드 소개</label>
+    <textarea id="bIntro" maxlength="800" placeholder="브랜드 소개 문단을 적어 주세요."></textarea>
+    <label class="f">진행 중인 샘플 캠페인</label>
+    <div id="bCamps"></div>
+    <div class="bar" style="margin-top:8px">
+      <button type="button" class="ghost" id="bCampAdd">+ 캠페인 추가</button>
+    </div>
+    <div class="bar">
+      <button type="button" id="bSave">저장</button>
+      <button type="button" class="ghost" id="bCancel">취소</button>
+      <span id="bSaveMsg" class="sub"></span>
+    </div>
+  </div>
+  <div class="card" id="brands"></div>
+
+  <h2>내부 메모 — 아직 정하지 않은 포인트 규칙 (회원·브랜드 화면에 노출하지 않음)</h2>
+  <p class="sub">확정된 규칙(넘김 완료 +30P 최대 · 낙찰 때만 차감 · 첫 응모는 본인 인증 후 · '응모' 용어)은 앱과 제안서에 반영했습니다. 아래 3가지는 확정 전까지 제안서·회원 화면에 쓰지 않습니다. 자세한 쟁점·선택지는 <code>ideas/베베-릴레이-남은-결정.md</code>.</p>
+  <div class="card">
+    <table>
+      <thead><tr><th>항목</th><th>쟁점</th><th>추천안 (미확정)</th></tr></thead>
+      <tbody>
+        <tr><td>포인트 유효기간</td><td style="white-space:normal">오래 안 쓰는 포인트가 계속 쌓이면 값어치가 떨어짐</td><td style="white-space:normal">12개월 미사용 시 소멸 + 30일 전 알림</td></tr>
+        <tr><td>최고 한도 동점 처리</td><td style="white-space:normal">한 물건에 최고 한도로 여러 명이 응모하면 누가 받을지</td><td style="white-space:normal">추첨 (선착순·이력 우선보다 분쟁이 적음)</td></tr>
+        <tr><td>미낙첨·취소 시 반환</td><td style="white-space:normal">낙첨·수령 전 취소 때 응모 포인트를 돌려줄지</td><td style="white-space:normal">낙첨·수령 전 취소 전액 반환 (현재는 낙찰 때만 차감해서 낙첨은 차감 자체가 없음) / 수령 후 취소 없음</td></tr>
+      </tbody>
+    </table>
+    <div class="note">결정 순서 제안: ① 동점 처리 ② 반환 규칙 ③ 유효기간. 모두 확정되면 회원 화면 안내 문구와 제안서에 함께 반영합니다.</div>
+  </div>
 </div>
 
 <script>
@@ -77,7 +129,13 @@
         ['받음 인증', s.certs], ['넘김 후기', s.passes], ['매칭', s.matches],
         ['후배 인증 완료', s.matchesCertified], ['넘김 완료', s.matchesPassed],
         ['샘플 신청', s.samplesApplied], ['샘플 수령', s.samplesReceived],
-        ['브랜드 동의(선택)', s.brandConsent], ['알림', s.notifications]
+        ['브랜드 동의(선택)', s.brandConsent], ['알림', s.notifications],
+        ['발행 포인트(누적)', s.pointsIssued], ['차감 포인트(낙찰)', s.pointsSpent],
+        ['남은 포인트 합계', s.pointsBalance], ['응모', s.applications],
+        ['낙찰', s.applicationsWon], ['본인 인증', s.verifiedProfiles],
+        ['후기 사진(전체)', s.photoTotal], ['브랜드 사용 가능 사진', s.photoBrandUsable],
+        ['얼굴 가려짐(기본 허용)', s.photoFaceHidden], ['얼굴 노출 동의', s.photoConsented],
+        ['사진 동의 철회', s.photoRevoked], ['사진 동의 안 함', s.photoBlocked]
       ];
       el('stats').innerHTML = cards.map(function (c) {
         return '<div class="stat"><span>' + esc(c[0]) + '</span><b>' + c[1] + '</b></div>';
@@ -96,10 +154,10 @@
       var u = await get('api/admin/users');
       var list = u.users || [];
       el('users').innerHTML = list.length
-        ? '<table><thead><tr><th>키(앞 6자)</th><th>보호자 닉네임</th><th>아이 태명</th><th>생년월</th><th>성별</th><th>로그인</th><th>동의(필수/선택)</th><th>등록</th><th>넘김</th><th>가입일</th></tr></thead><tbody>' +
+        ? '<table><thead><tr><th>키(앞 6자)</th><th>보호자 닉네임</th><th>아이 태명</th><th>생년월</th><th>성별</th><th>로그인</th><th>동의(필수/선택)</th><th>등록</th><th>넘김</th><th>포인트</th><th>인증</th><th>가입일</th></tr></thead><tbody>' +
           list.map(function (r) {
             return '<tr><td>' + esc(r.keyPrefix) + '</td><td>' + esc(r.guardian) + '</td><td>' + esc(r.baby) + '</td><td>' + esc(r.birthYm) + '</td><td>' + esc(r.sex) + '</td><td>' +
-              esc(r.provider) + '</td><td>' + (r.privacy ? '✓' : '—') + ' / ' + (r.brand ? '✓' : '—') + '</td><td>' + r.items + '</td><td>' + r.passes + '</td><td>' + esc(r.createdAt) + '</td></tr>';
+              esc(r.provider) + '</td><td>' + (r.privacy ? '✓' : '—') + ' / ' + (r.brand ? '✓' : '—') + '</td><td>' + r.items + '</td><td>' + r.passes + '</td><td>' + (r.points != null ? r.points + 'P' : '—') + '</td><td>' + (r.verified ? '✓' : '전') + '</td><td>' + esc(r.createdAt) + '</td></tr>';
           }).join('') + '</tbody></table>'
         : '<div class="empty">아직 가입자가 없어요.</div>';
 
@@ -109,6 +167,7 @@
           ob.map(function (o) { return '<tr><td>' + esc(o.createdAt) + '</td><td>' + esc(o.keyPrefix) + '</td><td>' + esc(o.subject) + '</td><td style="white-space:normal">' + esc(o.body) + '</td></tr>'; }).join('') +
           '</tbody></table>'
         : '<div class="empty">아직 쌓인 알림이 없어요.</div>';
+      loadBrands();
     } catch (e) {
       el('stats').innerHTML = '<div class="note" style="grid-column:1/-1">불러오지 못했어요: ' + esc(e.message) + ' — /admin?key=관리자키 로 다시 열어 주세요.</div>';
     }
@@ -118,6 +177,116 @@
     await fetch('api/auth/logout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' });
     location.href = '/';
   });
+
+  /* ── 브랜드관 관리 ───────────────────── */
+  var bands = [];
+  var campDraft = [];
+  function bandOpts(sel) {
+    return bands.map(function (b) { return '<option' + (b === sel ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join('');
+  }
+  function renderCampDraft() {
+    el('bCamps').innerHTML = campDraft.length ? campDraft.map(function (c, i) {
+      return '<div class="camp-row" data-i="' + i + '">' +
+        '<input data-k="title" type="text" maxlength="40" placeholder="캠페인 제목" value="' + esc(c.title || '') + '">' +
+        '<select data-k="band">' + bandOpts(c.band || bands[0]) + '</select>' +
+        '<input data-k="targetCount" type="number" min="1" max="200" placeholder="인원" value="' + (c.targetCount || 10) + '">' +
+        '<input data-k="closeAt" type="date" value="' + esc(c.closeAt || '') + '">' +
+        '<span class="sub">' + (c.id ? '캠페인 #' + c.id : '새 캠페인') + (c.sent ? ' · 신청 ' + c.sent + '명' : '') + '</span>' +
+        '<button type="button" data-del="' + i + '">삭제</button></div>';
+    }).join('') : '<div class="empty">등록된 캠페인이 없어요. [+ 캠페인 추가]로 넣을 수 있어요.</div>';
+  }
+  el('bCamps').addEventListener('input', function (ev) {
+    var t = ev.target, k = t.getAttribute && t.getAttribute('data-k');
+    if (!k) return;
+    var row = t.closest('.camp-row');
+    if (!row) return;
+    var i = Number(row.getAttribute('data-i'));
+    if (!campDraft[i]) return;
+    campDraft[i][k] = t.value;
+  });
+  el('bCamps').addEventListener('change', function (ev) {
+    var t = ev.target, k = t.getAttribute && t.getAttribute('data-k');
+    if (!k) return;
+    var row = t.closest('.camp-row');
+    if (!row) return;
+    var i = Number(row.getAttribute('data-i'));
+    if (!campDraft[i]) return;
+    campDraft[i][k] = t.value;
+  });
+  el('bCamps').addEventListener('click', function (ev) {
+    var t = ev.target.closest ? ev.target.closest('[data-del]') : null;
+    if (!t) return;
+    campDraft.splice(Number(t.getAttribute('data-del')), 1);
+    renderCampDraft();
+  });
+  function openBrandForm(b) {
+    el('brandForm').hidden = false;
+    el('bId').value = b && b.id ? b.id : '';
+    el('bName').value = b ? (b.name || '') : '';
+    el('bSlug').value = b ? (b.slug || '') : '';
+    el('bTagline').value = b ? (b.tagline || '') : '';
+    el('bItems').value = b ? (b.items || []).join(', ') : '';
+    el('bLink').value = b ? (b.link || '') : '';
+    el('bAccent').value = b ? (b.accent || '') : '';
+    el('bIntro').value = b ? (b.intro || '') : '';
+    campDraft = b ? (b.campaigns || []).filter(function (c) { return c.id && String(c.id).indexOf('seed:') !== 0; }).map(function (c) {
+      return { id: c.id, title: c.title, band: c.band, targetCount: c.targetCount, closeAt: c.closeAt || '', sent: c.sent || 0 };
+    }) : [];
+    el('bSaveMsg').textContent = '';
+    renderCampDraft();
+    el('brandForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  el('brandNew').addEventListener('click', function () { openBrandForm(null); });
+  el('bCancel').addEventListener('click', function () { el('brandForm').hidden = true; });
+  el('bCampAdd').addEventListener('click', function () {
+    campDraft.push({ id: null, title: '', band: bands[0] || '0~3개월', targetCount: 10, closeAt: '' });
+    renderCampDraft();
+  });
+  el('bSave').addEventListener('click', async function () {
+    var body = {
+      name: el('bName').value, slug: el('bSlug').value, tagline: el('bTagline').value,
+      items: el('bItems').value, link: el('bLink').value, accent: el('bAccent').value,
+      intro: el('bIntro').value, campaigns: campDraft
+    };
+    if (el('bId').value) body.id = Number(el('bId').value);
+    try {
+      var res = await get('api/admin/brands', { method: 'POST', headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      el('bSaveMsg').textContent = '저장했어요: ' + res.brand.name + ' (/' + res.brand.slug + ')';
+      el('brandForm').hidden = true;
+      loadBrands();
+    } catch (e) {
+      el('bSaveMsg').textContent = e.message;
+    }
+  });
+  var brandCache = {};
+  async function loadBrands() {
+    try {
+      var d = await get('api/admin/brands');
+      bands = d.bands || bands;
+      var list = d.brands || [];
+      brandCache = {};
+      list.forEach(function (b) { brandCache[b.id] = b; });
+      el('brands').innerHTML = list.length
+        ? '<table><thead><tr><th>이름</th><th>주소</th><th>품목</th><th>캠페인</th><th>기록</th><th>후기</th><th>구분</th><th>관리</th></tr></thead><tbody>' +
+          list.map(function (b) {
+            var camps = (b.campaigns || []).map(function (c) { return esc(c.title) + ' (' + esc(c.band) + ', ' + c.targetCount + '명' + (c.closeAt ? ', ~' + esc(c.closeAt) : '') + ')'; }).join('<br>') || '-';
+            return '<tr><td>' + esc(b.name) + '</td><td>' + esc(b.slug) + '</td><td style="white-space:normal">' + esc((b.items || []).join(', ')) + '</td>' +
+              '<td style="white-space:normal">' + camps + '</td><td>' + (b.recordCount || 0) + '</td><td>' + (b.reviewCount || 0) + '</td>' +
+              '<td>' + (b.example ? '<span class="chip warn">예시</span>' : '<span class="chip ok">운영</span>') + '</td>' +
+              '<td>' + (b.example ? '<span class="chip">읽기 전용</span>' : '<button type="button" class="ghost" data-edit="' + b.id + '">수정</button> <a href="/?brand=' + encodeURIComponent(b.slug) + '" target="_blank">보기</a>') + '</td></tr>';
+          }).join('') + '</tbody></table>'
+        : '<div class="empty">등록된 브랜드가 없어요.</div>';
+    } catch (e) {
+      el('brands').innerHTML = '<div class="empty">불러오지 못했어요: ' + esc(e.message) + '</div>';
+    }
+  }
+  el('brands').addEventListener('click', function (ev) {
+    var t = ev.target.closest ? ev.target.closest('[data-edit]') : null;
+    if (!t) return;
+    var b = brandCache[t.getAttribute('data-edit')];
+    if (b) openBrandForm(b);
+  });
+  loadBrands();
   load();
 })();
 </script>

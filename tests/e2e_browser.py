@@ -12,9 +12,12 @@
 
 검증: 화면 흐름이 실제로 눌러지고, 콘솔 오류 0, 페이지 오류 0. 스크린샷은 tests/screenshots/ 에 남긴다.
 """
+import io
 import os
 import sys
 import tempfile
+
+import requests
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -41,6 +44,9 @@ def main():
     photo_path = os.path.join(tmp, "photo.jpg")
     with open(photo_path, "wb") as f:
         f.write(tiny_jpeg())
+    photo2_path = os.path.join(tmp, "photo2.jpg")
+    with open(photo2_path, "wb") as f:
+        f.write(tiny_jpeg((80, 160, 120)))
     srv = Server(data_dir)
     console_errors = []
     page_errors = []
@@ -106,6 +112,11 @@ def main():
             page.wait_for_selector('[data-act="submit-cert"]')
             page.wait_for_selector("#sheet .photo-drop img[src^='/media/']")
             check(True, "인증 시트에 업로드한 사진 표시")
+            check(page.is_visible("#certBrandConsent") and page.locator('#sheet [data-act="face-choice"]').count() == 2,
+                  "받음 인증 시트: 얼굴 여부 선택 + 브랜드 사용 선택 동의 체크박스")
+            check(page.get_attribute('#sheet [data-act="face-choice"][data-face="shown"]', "aria-pressed") == "true"
+                  and not page.is_checked("#certBrandConsent"),
+                  "사진 동의 기본값: 얼굴 나옴 · 동의 안 함 (기본 막힘)")
             page.screenshot(path=os.path.join(SHOTS, "04-cert.png"))
             page.click('[data-act="submit-cert"]')
             page.wait_for_function("() => { var els = [].slice.call(document.querySelectorAll('article.item')).filter(function (e) { return e.innerText.indexOf('테스트 기모 우주복') !== -1; }); return els.length > 0 && els[0].innerText.indexOf('인증 완료') !== -1; }")
@@ -116,7 +127,9 @@ def main():
             new_card.locator('[data-act="pass-open"]').click()
             page.wait_for_selector('[data-act="submit-pass"]')
             page.fill("#passComment", "가볍고 따뜻해서 좋았어요")
-            page.check("#passPhotoConsent")
+            check(page.locator('#sheet [data-act="face-choice"]').count() == 2 and page.is_visible("#passBrandConsent"),
+                  "넘김 후기 시트: 받음 인증 사진의 얼굴 여부·선택 동의")
+            page.check("#passBrandConsent")
             page.screenshot(path=os.path.join(SHOTS, "05-pass.png"))
             page.click('[data-act="submit-pass"]')
             page.wait_for_function("() => { var els = [].slice.call(document.querySelectorAll('article.item')).filter(function (e) { return e.innerText.indexOf('테스트 기모 우주복') !== -1; }); return els.length > 0 && els[0].innerText.indexOf('보냄 완료') !== -1; }")
@@ -144,6 +157,9 @@ def main():
             card.locator('[data-act="sample-apply"]').click()
             page.wait_for_selector("#sampleBrandConsent")
             check(page.is_disabled("#sampleSubmit"), "동의 전 샘플 신청 비활성")
+            check(page.is_visible("#sampleShipConsent"), "샘플 배송 별도 동의 체크 있음")
+            page.check("#sampleShipConsent")
+            check(page.is_disabled("#sampleSubmit"), "배송 동의만으로는 비활성 (선택 동의도 필요)")
             page.check("#sampleBrandConsent")
             page.click("#sampleSubmit")
             page.wait_for_selector("text=신청 완료")
@@ -199,6 +215,286 @@ def main():
             st = page.inner_text(".sres")
             check("알콩이" in st and "후기 1개" in st, "검색 결과에 후기 등급·후기 수")
             page.screenshot(path=os.path.join(SHOTS, "12-my-page.png"))
+
+            print("─ 7-3. 10초 등록 — 사진 AI 인식 + 원터치 칩")
+            page.click('[data-tab="wardrobe"]')
+            page.wait_for_selector('[data-act="item-new"]')
+            page.click('[data-act="item-new"]')
+            page.wait_for_selector("#itemName")
+            check("10초 물려주기 등록" in page.inner_text("#sheetTitle"), "10초 등록 시트 열림")
+            check(page.locator("#aiProductPhoto").count() == 1 and page.locator("#aiCarePhoto").count() == 1,
+                  "제품 사진 + 케어라벨·사이즈 택 사진 업로드 영역")
+            preset_txt = page.inner_text(".preset-row")
+            check("샘플 사진으로 AI 인식 체험" in preset_txt and "블루독 75호 바디슈트" in preset_txt and "코코리 80호 오가닉 우주복" in preset_txt,
+                  "샘플 사진 프리셋 버튼 (블루독·코코리)")
+            for grp, n in (("itemStatusType", 2), ("conditionGrade", 3), ("boxTagStatus", 3), ("usageCountBand", 4), ("laundryStatus", 3)):
+                check(page.locator('[data-act="item-chip"][data-group="%s"]' % grp).count() == n, "원터치 칩 그룹 %s (%d개)" % (grp, n))
+            page.click('[data-act="ai-preset"][data-preset="blue-dog-75-bodysuit"]')
+            page.wait_for_function("() => document.querySelector('#itemSize') && document.querySelector('#itemSize').value === '75호'")
+            check(page.input_value("#itemBrand") == "블루독" and page.input_value("#itemName") == "바디슈트",
+                  "프리셋 → 브랜드·제품명 자동 채움")
+            check(page.input_value("#itemSize") == "75호" and "6~9개월" in page.inner_text(".age-badge"),
+                  "프리셋 → 사이즈·추천 월령 자동 표시")
+            check("AI 인식" in page.inner_text(".ai-banner") and page.locator("#aiProductPhoto img").count() == 1,
+                  "AI 인식 배너 + 샘플 사진 미리보기")
+            page.fill("#itemSize", "80호")
+            check(page.input_value("#itemSize") == "80호", "AI가 채운 뒤에도 사이즈를 직접 수정 가능")
+            page.fill("#itemSize", "75호")
+            # 원터치 칩: 한 번 탭으로 토글·변경
+            page.click('[data-act="item-chip"][data-group="conditionGrade"][data-value="최상"]')
+            check(page.get_attribute('[data-act="item-chip"][data-group="conditionGrade"][data-value="최상"]', "aria-pressed") == "true",
+                  "원터치 칩 선택 → 선택 상태 표시")
+            page.click('[data-act="item-chip"][data-group="conditionGrade"][data-value="상"]')
+            pressed = page.locator('[data-act="item-chip"][data-group="conditionGrade"][aria-pressed="true"]')
+            check(pressed.count() == 1 and pressed.first.get_attribute("data-value") == "상", "같은 그룹 다른 칩 탭 → 선택 변경")
+            page.click('[data-act="item-chip"][data-group="conditionGrade"][data-value="최상"]')
+            page.click('[data-act="item-chip"][data-group="boxTagStatus"][data-value="있음"]')
+            page.click('[data-act="item-chip"][data-group="usageCountBand"][data-value="1~3회"]')
+            page.click('[data-act="item-chip"][data-group="laundryStatus"][data-value="세탁 완료"]')
+            check(page.get_attribute('[data-act="item-chip"][data-group="usageCountBand"][data-value="1~3회"]', "aria-pressed") == "true"
+                  and page.get_attribute('[data-act="item-chip"][data-group="laundryStatus"][data-value="세탁 완료"]', "aria-pressed") == "true",
+                  "구분·상태·박스·택·사용 횟수·세탁 여부 칩 선택")
+            # 실제 사진 업로드 → 파일 이름 인식 + 서버 저장
+            page.set_input_files("#photoInput", {"name": "블루독_75호_바디슈트.jpg", "mimeType": "image/jpeg", "buffer": open(photo_path, "rb").read()})
+            page.wait_for_function("() => { var im = document.querySelector('#aiProductPhoto img'); return im && im.src.indexOf('/media/') !== -1 && document.querySelector('.ai-banner') && document.querySelector('.ai-banner').innerText.indexOf('파일 이름') !== -1; }")
+            check(page.input_value("#itemName") == "바디슈트" and page.input_value("#itemSize") == "75호",
+                  "업로드한 제품 사진(파일 이름) → 브랜드·제품명·사이즈 자동 인식")
+            page.wait_for_function("() => { var c = document.querySelector('[data-act=\"item-chip\"][data-group=\"conditionGrade\"][data-value=\"최상\"]'); return c && c.getAttribute('aria-pressed') === 'true'; }")
+            # 케어라벨 사진 업로드
+            with page.expect_file_chooser() as fc:
+                page.click("#aiCarePhoto")
+            fc.value.set_files({"name": "케어라벨_75호.jpg", "mimeType": "image/jpeg", "buffer": open(photo_path, "rb").read()})
+            page.wait_for_function("() => { var im = document.querySelector('#aiCarePhoto img'); return im && im.src.indexOf('/media/') !== -1; }")
+            check(page.locator("#aiCarePhoto img").count() == 1, "케어라벨·사이즈 택 사진 업로드 → 미리보기")
+            page.evaluate("() => { document.getElementById('sheet').scrollTop = 0; }")
+            page.screenshot(path=os.path.join(SHOTS, "13-ai-register.png"))
+            page.evaluate("() => { var c = document.querySelector('.pick-group'); if (c) c.scrollIntoView({ block: 'start' }); }")
+            page.wait_for_timeout(150)
+            page.screenshot(path=os.path.join(SHOTS, "14-ai-register-chips.png"))
+            page.click('[data-act="submit-item"]')
+            page.wait_for_function("() => document.getElementById('view').innerText.indexOf('바디슈트') !== -1 && !document.getElementById('sheetWrap').offsetParent")
+            ai_card = page.locator("article.item", has_text="바디슈트").first
+            ct = ai_card.inner_text()
+            check("블루독" in ct and "75호" in ct and "상태 최상" in ct and "박스·택 있음" in ct
+                  and "사용 1~3회" in ct and "세탁 완료" in ct and "AI 인식" in ct,
+                  "등록 완료: 아이템 카드에 브랜드·상태 등급·원터치 칩 배지 표시")
+            check(ai_card.locator("img.item-photo").count() == 1 and ai_card.locator("img.care-thumb").count() == 1,
+                  "아이템 카드에 제품 사진·케어라벨 사진 표시")
+            ai_card.scroll_into_view_if_needed()
+            page.screenshot(path=os.path.join(SHOTS, "15-ai-item-card.png"))
+
+            print("─ 7-4. 다음 사이즈 알림 — 칩으로 찜 → 새 옷 등록 시 자동 매칭 알림")
+            page.click('[data-tab="home"]')
+            page.wait_for_selector("text=다음 사이즈 알림")
+            page.click('[data-act="size-alert-quick"][data-size="80호"]')
+            page.wait_for_selector("#sheetTitle")
+            check("다음 사이즈 알림 받기" in page.inner_text("#sheetTitle"), "사이즈 알림 시트 열림(빠른 찜 80호)")
+            check(page.get_attribute('[data-act="size-alert-chip"][data-group="sizes"][data-value="80호"]', "aria-pressed") == "true",
+                  "빠른 찜 → 희망 사이즈 80호 선택 상태")
+            page.click('[data-act="size-alert-chip"][data-group="categories"][data-value="전체"]')
+            page.click('[data-act="size-alert-chip"][data-group="categories"][data-value="바디슈트"]')
+            page.fill("#sizeAlertBrand", "블루독")
+            page.screenshot(path=os.path.join(SHOTS, "16-size-alert-sheet.png"))
+            page.click('[data-act="submit-size-alert"]')
+            page.wait_for_function("() => document.getElementById('sheetWrap').hidden && document.getElementById('view').innerText.indexOf('바디슈트') !== -1")
+            check("80호" in page.inner_text("#view") and "블루독" in page.inner_text("#view"), "사이즈 알림 저장 → 홈 카드에 조건 칩 표시")
+            # 다른 이용자가 딱 맞는 새 옷을 등록 (API)
+            other = requests.Session()
+            other.post(B + "/api/auth/dev", json={})
+            other.post(B + "/api/profile", json={"guardian": "선배 엄마", "baby": "선배아", "birthYm": "2025-10",
+                                                 "sex": "남아", "privacyConsent": True, "guardianConsent": True})
+            ar = other.post(B + "/api/items/analyze-photo", files={"photo": ("블루독_80호_바디슈트.jpg", io.BytesIO(tiny_jpeg()), "image/jpeg")})
+            p_url = ar.json().get("photoUrl")
+            ar = other.post(B + "/api/items", json={"kind": "clothes", "name": "바디슈트", "brand": "블루독", "size": "80호",
+                                                    "conditionGrade": "최상", "itemStatusType": "중고", "boxTagStatus": "있음",
+                                                    "usageCountBand": "1~3회", "laundryStatus": "세탁 완료", "aiRecognized": True,
+                                                    "photo": p_url, "receivedAt": "2026-12-21"})
+            check(ar.status_code == 200, "다른 이용자가 80호 바디슈트 등록 (API)")
+            page.reload(wait_until="networkidle")
+            page.wait_for_selector(".hero")
+            check(page.inner_text("#notifN") != "0", "새 옷 매칭 → 상단 알림 배지 올라감")
+            check("딱 맞는 새 옷이 올라왔어요" in page.inner_text("#view"), "홈 다음 사이즈 알림 카드에 매칭된 새 옷 표시")
+            page.click("#notifBtn")
+            page.wait_for_selector("#sheetTitle")
+            stxt = page.inner_text("#sheet")
+            check("방금 딱 맞는 80호 바디슈트가 올라왔어요!" in stxt and page.locator('#sheet .notif[data-act="notif-item"]').count() >= 1,
+                  "알림 목록에 '방금 딱 맞는 80호 바디슈트가 올라왔어요!' + 확인 버튼")
+            page.screenshot(path=os.path.join(SHOTS, "17-size-alert-notif.png"))
+            page.click('#sheet .notif[data-act="notif-item"]')
+            page.wait_for_selector('[data-act="item-interest"]')
+            page.wait_for_selector("#sheet img.alert-photo")
+            ptxt = page.inner_text("#sheet")
+            check("블루독 바디슈트" in ptxt and "80호" in ptxt and "상태 최상" in ptxt and "세탁 완료" in ptxt,
+                  "알림에서 매칭된 옷 미리보기(브랜드·사이즈·상태 칩)")
+            page.screenshot(path=os.path.join(SHOTS, "18-size-alert-preview.png"))
+            page.click('[data-act="item-interest"]')
+            page.wait_for_function("() => { var b = document.querySelector('[data-act=\"item-interest\"]'); return b && b.disabled && b.innerText.indexOf('관심 보냄') !== -1; }")
+            check("관심 보냄" in page.inner_text('[data-act="item-interest"]'), "매칭된 옷에 '받고 싶어요' → 관심 보냄")
+            other_notes = other.get(B + "/api/notifications").json()["notifications"]
+            check(any(n["kind"] == "interest" and "관심을 보였어요" in n["title"] for n in other_notes), "주인에게 관심 알림 도착")
+            page.click('#sheet [data-act="close-sheet"]')
+            page.wait_for_selector("#sheetWrap", state="hidden")
+
+            print("─ 7-5. 포인트 · 본인 인증 · 응모")
+            home_txt = page.inner_text("#view")
+            check("내 포인트" in home_txt and "150P" in home_txt, "홈에 내 포인트 카드 (가입 100 + 인증 10 + 넘김 30 + 후기 10 = 150P)")
+            check("베팅" not in page.content(), "화면에 '베팅' 표현 없음 ('응모'로 통일)")
+            page.locator(".alert-match").first.click()
+            page.wait_for_selector('[data-act="submit-apply"]')
+            page.wait_for_selector("#sheet img.alert-photo")
+            sheet_txt = page.inner_text("#sheet")
+            check("포인트로 응모하기" in sheet_txt and "본인 인증 후에 응모할 수 있어요" in sheet_txt, "미리보기: 응모 안내 + 인증 전 잠금")
+            check(page.is_disabled('[data-act="submit-apply"]'), "본인 인증 전 응모 버튼 비활성")
+            page.screenshot(path=os.path.join(SHOTS, "19-apply-locked.png"))
+            page.click('#sheet [data-act="verify-open"]')
+            page.wait_for_selector("#verifyConfirm")
+            check("본인 인증" in page.inner_text("#sheetTitle") and page.is_disabled("#verifySubmit"), "본인 인증 시트 · 확인 체크 전 버튼 비활성")
+            page.check("#verifyConfirm")
+            check(not page.is_disabled("#verifySubmit"), "본인 확인 체크 → 인증 버튼 활성")
+            page.click("#verifySubmit")
+            page.wait_for_selector("#sheetWrap", state="hidden")
+            page.wait_for_function("() => document.getElementById('view').innerText.indexOf('인증 ✓') !== -1")
+            check("인증 ✓" in page.inner_text("#view"), "본인 인증 완료 → 홈 표시")
+            page.locator(".alert-match").first.click()
+            page.wait_for_selector('[data-act="submit-apply"]')
+            page.wait_for_selector("#sheet img.alert-photo")
+            check(not page.is_disabled('[data-act="submit-apply"]'), "본인 인증 후 응모 버튼 활성")
+            check("10 P" in page.inner_text("#applyPointsOut"), "기본 응모 포인트 10P")
+            page.click('[data-act="apply-plus"]')
+            page.click('[data-act="apply-plus"]')
+            check("12 P" in page.inner_text("#applyPointsOut"), "응모 포인트 ＋ → 12P")
+            page.screenshot(path=os.path.join(SHOTS, "20-apply-sheet.png"))
+            page.click('[data-act="submit-apply"]')
+            page.wait_for_function("() => { var el = document.getElementById('sheet'); return el && el.innerText.indexOf('지금 응모 중') !== -1 && el.innerText.indexOf('12P') !== -1; }")
+            check("응모 바꾸기" in page.inner_text('[data-act="submit-apply"]'), "응모 저장 → '지금 응모 중 · 응모 바꾸기'")
+            check("150P" in page.inner_text("#sheet"), "응모 시점에는 차감 없음(내 포인트 150P 그대로)")
+            page.click('#sheet [data-act="close-sheet"]')
+            page.wait_for_selector("#sheetWrap", state="hidden")
+            page.click('[data-tab="me"]')
+            page.wait_for_selector("text=내 포인트")
+            mt2 = page.inner_text("#view")
+            check("내 응모" in mt2 and "응모 중" in mt2 and "12P" in mt2, "마이페이지 내 응모에 '응모 중 12P'")
+            check("넘김 완료 +30P" in mt2, "마이페이지 보상 규칙")
+            page.screenshot(path=os.path.join(SHOTS, "21-my-points.png"))
+
+            print("─ 7-6. 후기 사진 브랜드 사용 동의 — 기본 막음 · 얼굴 가려짐 · 선택 동의 · 철회")
+            page.click('[data-tab="me"]')
+            page.wait_for_selector("#mePhotoConsent")
+            mc = page.inner_text("#mePhotoConsent")
+            check("후기 사진 브랜드 사용 동의" in mc and "테스트 기모 우주복" in mc
+                  and "얼굴 노출 · 동의함 · 브랜드 사용 가능" in mc, "마이페이지: 넘김 후기에서 동의한 사진 상태·철회 버튼")
+            check(page.locator('#mePhotoConsent [data-act="photo-consent-revoke"]').count() >= 1, "마이페이지: 동의 철회 버튼")
+
+            def brand_review_of(page_, name):
+                return page_.evaluate(
+                    "async (nm) => { const r = await fetch('/api/brands/cocori'); const d = await r.json(); "
+                    "const x = (d.reviews || []).find(function (v) { return (!v.example) && v.itemName === nm; }); "
+                    "return x ? {photo: x.photo, photoStatus: x.photoStatus, photoAllowed: x.photoAllowed} : null; }", name)
+
+            page.click('[data-tab="brands"]')
+            page.wait_for_selector('.bcard[data-slug="cocori"]')
+            page.click('.bcard[data-slug="cocori"]')
+            page.wait_for_selector('[data-act="brand-item-new"]')
+            page.click('[data-act="brand-item-new"]')
+            page.wait_for_selector("#itemName")
+            page.fill("#itemName", "코코리 사진 테스트")
+            page.fill("#itemSize", "80호")
+            page.click('[data-act="submit-item"]')
+            page.wait_for_selector("article.item:has-text('코코리 사진 테스트')")
+            bcard = page.locator("article.item", has_text="코코리 사진 테스트").first
+            bcard.locator('[data-act="cert-open"]').click()
+            page.wait_for_selector('[data-act="submit-cert"]')
+            page.set_input_files("#photoInput", photo2_path)
+            page.wait_for_selector("#sheet .photo-drop img[src^='/media/']")
+            page.wait_for_selector("#certBrandConsent")
+            check(not page.is_checked("#certBrandConsent"), "새 사진 인증: 선택 동의는 기본 체크 안 됨")
+            page.screenshot(path=os.path.join(SHOTS, "22-cert-photo-consent.png"))
+            page.click('[data-act="submit-cert"]')
+            page.wait_for_function("() => document.getElementById('sheetWrap').hidden")
+            page.wait_for_function("() => { var els = [].slice.call(document.querySelectorAll('article.item')).filter(function (e) { return e.innerText.indexOf('코코리 사진 테스트') !== -1; }); return els.length > 0 && els[0].innerText.indexOf('인증 완료') !== -1; }")
+            br = brand_review_of(page, "코코리 사진 테스트")
+            check(br is not None and br["photo"] is None and br["photoStatus"] == "blocked" and br["photoAllowed"] is False,
+                  "동의 없이 인증한 사진은 브랜드 쪽에 안 보임 (photo=null · blocked)")
+
+            page.click('[data-tab="me"]')
+            page.wait_for_selector("#mePhotoConsent")
+            row = page.locator('#mePhotoConsent .me-row', has_text="코코리 사진 테스트").first
+            check("얼굴 노출 · 동의 안 함 · 브랜드 사용 불가" in row.inner_text(), "마이페이지: 기본 막힘 상태 표시")
+            row.locator('[data-act="cert-open"]').click()
+            page.wait_for_selector('#sheet [data-act="face-choice"][data-face="hidden"]')
+            page.click('#sheet [data-act="face-choice"][data-face="hidden"]')
+            check(page.locator("#certBrandConsent").count() == 0 and "기본 허용" in page.inner_text("#sheet"),
+                  "얼굴 안 나옴 선택 → 동의 체크 없이 기본 허용 안내")
+            page.click('[data-act="submit-cert"]')
+            page.wait_for_function("() => document.getElementById('sheetWrap').hidden")
+            br = brand_review_of(page, "코코리 사진 테스트")
+            check(br is not None and (br["photo"] or "").startswith("/media/") and br["photoStatus"] == "face_hidden" and br["photoAllowed"] is True,
+                  "얼굴 가려진 사진은 브랜드 쪽에 보임 (face_hidden)")
+            page.click('[data-tab="me"]')
+            page.wait_for_selector("#mePhotoConsent")
+            row = page.locator('#mePhotoConsent .me-row', has_text="코코리 사진 테스트").first
+            check("얼굴 가려짐 · 브랜드 사용 허용(기본)" in row.inner_text() and row.locator('[data-act="photo-consent-revoke"]').count() == 1,
+                  "마이페이지: 얼굴 가려짐(기본 허용) 상태 + 동의 철회 버튼")
+            page.screenshot(path=os.path.join(SHOTS, "23-my-photo-consent.png"))
+            row.locator('[data-act="photo-consent-revoke"]').click()
+            page.wait_for_function("() => { var r = [].slice.call(document.querySelectorAll('#mePhotoConsent .me-row')).filter(function (e) { return e.innerText.indexOf('코코리 사진 테스트') !== -1; })[0]; return r && r.innerText.indexOf('동의 철회됨') !== -1; }")
+            check("동의 철회됨 · 브랜드 사용 불가" in row.inner_text(), "마이페이지: 철회 후 상태 표시")
+            br = brand_review_of(page, "코코리 사진 테스트")
+            check(br is not None and br["photo"] is None and br["photoStatus"] == "revoked", "철회 후 브랜드 쪽 사진이 바로 막힘 (revoked)")
+
+            row.locator('[data-act="cert-open"]').click()
+            page.wait_for_selector('#sheet [data-act="face-choice"][data-face="shown"]')
+            page.click('#sheet [data-act="face-choice"][data-face="shown"]')
+            page.wait_for_selector("#certBrandConsent")
+            page.check("#certBrandConsent")
+            page.click('[data-act="submit-cert"]')
+            page.wait_for_function("() => document.getElementById('sheetWrap').hidden")
+            br = brand_review_of(page, "코코리 사진 테스트")
+            check(br is not None and (br["photo"] or "").startswith("/media/") and br["photoStatus"] == "consented",
+                  "얼굴 나옴 + 선택 동의 체크 → 브랜드 쪽에 다시 보임 (consented)")
+            page.click('[data-tab="me"]')
+            page.wait_for_selector("#mePhotoConsent")
+            row = page.locator('#mePhotoConsent .me-row', has_text="코코리 사진 테스트").first
+            check("얼굴 노출 · 동의함 · 브랜드 사용 가능" in row.inner_text(), "마이페이지: 동의함 상태 표시 (동의 시각)")
+            row.locator('[data-act="photo-consent-revoke"]').click()
+            page.wait_for_function("() => { var r = [].slice.call(document.querySelectorAll('#mePhotoConsent .me-row')).filter(function (e) { return e.innerText.indexOf('코코리 사진 테스트') !== -1; })[0]; return r && r.innerText.indexOf('동의 철회됨') !== -1; }")
+            check("동의 철회됨 · 브랜드 사용 불가" in row.inner_text(), "선택 동의 철회 → 다시 브랜드 사용 불가")
+            br = brand_review_of(page, "코코리 사진 테스트")
+            check(br is not None and br["photo"] is None and br["photoStatus"] == "revoked", "다시 철회 → 브랜드 쪽 사진 다시 막힘")
+
+            row_all = page.locator('#mePhotoConsent [data-act="photo-consent-revoke-all"]')
+            check(row_all.count() == 1, "마이페이지: 브랜드 사진 사용 전체 철회 버튼")
+            row_all.click()
+            page.wait_for_function("() => document.getElementById('mePhotoConsent').innerText.indexOf('0장 / 사진 2장') !== -1")
+            check("0장 / 사진 2장" in page.inner_text("#mePhotoConsent"), "전체 철회 → 브랜드 사용 가능 사진 0장")
+
+            bp_ctx = ctx.new_page()
+            bp_ctx.on("console", lambda m: console_errors.append("brand:" + m.text) if m.type == "error" else None)
+            bp_ctx.on("pageerror", lambda e: page_errors.append("brand:" + str(e)))
+            bp_ctx.goto(B + "/brand?key=test-brand-key&name=%EC%BD%94%EC%BD%94%EB%A6%AC", wait_until="networkidle")
+            bp_ctx.wait_for_selector("#photoRuleNote")
+            note = bp_ctx.inner_text("#photoRuleNote")
+            check("동의된 사진만" in note and "얼굴이 노출된 사진은 별도 동의" in note and "얼굴이 가려진 사진" in note,
+                  "브랜드 화면: 동의된 사진만 · 얼굴 노출 사진 별도 동의 한 줄 안내")
+            bphotos = bp_ctx.evaluate(
+                "async () => { const r = await fetch('/api/brand/photos'); const d = await r.json(); "
+                "return {usable: d.usable, example: d.example, blocked: d.blocked, revoked: d.revoked, photos: (d.photos || []).map(function (p) { return p.status; })}; }")
+            check(bphotos["usable"] == bphotos["example"] and bphotos["blocked"] >= 1 and bphotos["revoked"] >= 1
+                  and all(s == "example" for s in bphotos["photos"]),
+                  "브랜드 화면 API: 동의·철회된 사진은 안 내려오고 개수만 (예시 사진만 보임)")
+            bp_ctx.screenshot(path=os.path.join(SHOTS, "24-brand-photo-rule.png"))
+            bp_ctx.close()
+
+            page.click('[data-tab="brands"]')
+            page.wait_for_selector('.bcard[data-slug="cocori"]')
+            page.click('.bcard[data-slug="cocori"]')
+            page.wait_for_selector("text=이 브랜드 옷 후기")
+            brev_text = page.evaluate(
+                "() => { const cs = [].slice.call(document.querySelectorAll('.brev'))"
+                ".filter(function (c) { return c.innerText.indexOf('알콩이') !== -1 && !c.querySelector('.tag-ex'); }); "
+                "return cs.length ? cs[0].innerText : ''; }")
+            check("사진 비공개" in brev_text, "브랜드관 후기: 사진 비공개 표시")
+            page.screenshot(path=os.path.join(SHOTS, "25-brand-detail-photo-blocked.png"))
 
             print("─ 8. 로그아웃 → 다시 로컬 로그인 → 새 가입 → 탈퇴")
             page.click('[data-tab="me"]')
