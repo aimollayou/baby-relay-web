@@ -3,33 +3,54 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="data:,">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <title>베베 릴레이 · 브랜드 캠페인</title>
 <style>
-  :root { --bg:#FAF3E9; --card:#fff; --fill:#F4ECE1; --line:#EADFD1; --ink:#2B241E; --sub:#6B5F53; --faint:#9A8D7F; --accent:#B4522A; --accent-bg:#FBEADF; --sage:#3F6B3A; --sage-bg:#E7F1E3; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font-family: Pretendard, system-ui, -apple-system, sans-serif; font-size:14px; line-height:1.5; word-break:keep-all; }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 22px 16px 60px; }
-  h1 { font-size: 21px; margin: 0; }
-  h2 { font-size: 16px; margin: 24px 0 8px; }
-  p.sub { color: var(--sub); margin: 4px 0 0; font-size: 13px; }
-  .card { background: var(--card); border-radius: 16px; padding: 14px 16px; margin-top: 10px; box-shadow: 0 1px 2px rgba(70,45,20,.05), 0 10px 24px -16px rgba(70,45,20,.2); }
+  :root {
+    --bg:#FFFFFF; --surface:#F7F8FA; --card:#fff; --fill:#F2F4F6; --line:#ECEFF3; --line-strong:#E1E6EB;
+    --ink:#191F28; --sub:#4E5968; --faint:#8B95A1;
+    --accent:#FF6B57; --accent-deep:#C4361F; --accent-bg:#FFF1EE; --accent-line:#FFD9D1;
+    --sage:#0B8060; --sage-bg:#E7F8F1; --gold:#8A6400; --gold-bg:#FFF6D9;
+    --shadow: 0 1px 2px rgba(25,31,40,.04), 0 10px 26px -18px rgba(25,31,40,.18);
+    --font: Pretendard, "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); font-size:14px; line-height:1.6; letter-spacing:-0.015em; word-break:keep-all; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 18px 72px; }
+  h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.035em; margin: 0; }
+  h2 { font-size: 16px; font-weight: 800; letter-spacing: -0.025em; margin: 32px 0 8px; }
+  p.sub { color: var(--sub); margin: 6px 0 0; font-size: 13px; line-height: 1.6; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; margin-top: 10px; box-shadow: var(--shadow); }
   .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-  label.f { display: block; font-size: 12.5px; font-weight: 800; margin: 10px 0 5px; }
-  input, select, textarea { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); font-family: inherit; font-size: 14.5px; color: var(--ink); }
-  textarea { min-height: 60px; }
-  button { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font-weight: 800; cursor: pointer; font-family: inherit; font-size: 14px; }
-  button.ghost { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-  th, td { text-align: left; padding: 7px 8px; border-top: 1px solid var(--line); }
-  th { border-top: 0; color: var(--sub); font-size: 12px; }
-  .chip { display: inline-block; padding: 1px 7px; border-radius: 99px; background: var(--fill); color: var(--sub); font-size: 11px; font-weight: 700; }
+  label.f { display: block; font-size: 12.5px; font-weight: 700; letter-spacing: -0.02em; margin: 12px 0 6px; color: var(--ink); }
+  input, select, textarea { width: 100%; min-height: 46px; padding: 10px 13px; border-radius: 12px; border: 1px solid transparent; background: var(--fill); font-family: inherit; font-size: 14.5px; color: var(--ink); letter-spacing: inherit; transition: background-color .15s, border-color .15s, box-shadow .15s; }
+  select { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--faint) 50%), linear-gradient(135deg, var(--faint) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; padding-right: 34px; }
+  input:focus, select:focus, textarea:focus { outline: none; background: var(--card); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+  textarea { min-height: 64px; resize: vertical; }
+  button { min-height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 14px; letter-spacing: -0.02em; transition: filter .15s, transform .1s; }
+  button:active { transform: scale(.98); }
+  button.ghost { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { text-align: left; padding: 9px 8px; border-top: 1px solid var(--line); }
+  th { border-top: 0; color: var(--faint); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  tbody tr:first-child td { border-top-color: var(--line); }
+  .chip { display: inline-block; padding: 2px 7px; border-radius: 7px; background: var(--fill); color: var(--sub); font-size: 11px; font-weight: 700; letter-spacing: -0.02em; }
   .chip.ok { background: var(--sage-bg); color: var(--sage); }
-  .chip.warn { background: var(--accent-bg); color: var(--accent); }
-  .note { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--fill); color: var(--sub); font-size: 12.5px; line-height: 1.55; }
+  .chip.warn { background: var(--accent-bg); color: var(--accent-deep); }
+  .note { margin-top: 10px; padding: 12px 14px; border-radius: 13px; background: var(--surface); border: 1px solid var(--line); color: var(--sub); font-size: 12.5px; line-height: 1.65; }
+  .note b { color: var(--ink); font-weight: 700; }
   .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
-  .empty { color: var(--faint); padding: 8px 0; }
-  a { color: var(--accent); }
+  .empty { color: var(--faint); padding: 10px 0; font-size: 13px; }
+  a { color: var(--accent-deep); font-weight: 600; text-underline-offset: 3px; }
+  @media (max-width: 560px) {
+    .wrap { padding: 22px 14px 60px; }
+    .card { padding: 14px; }
+    table { display: block; overflow-x: auto; white-space: nowrap; }
+  }
 </style>
 </head>
 <body>
