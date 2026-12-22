@@ -396,3 +396,10 @@ python3 migrate.py --from ../mini-apps/baby-relay-idea/data/relay.sqlite3 --to .
   6. **안내** — 이용약관(`sheetTerms`, 초안) · 개인정보 처리방침(기존 `sheetPolicy`) · 앱 버전(`APP_VERSION`).
 - **프로필 날짜(스키마 v8)** — `profiles.birth_date TEXT`(선택, `YYYY-MM-DD`) 추가(`_ensure_column`, 재실행 안전). `POST /api/profile`이 `birthDate`를 받으면 검증 후 `birth_ym`도 그 달로 맞추고, 없으면 기존처럼 `birthYm`(연·월)으로 폴백합니다. `/api/me`의 `profile.birthDate`로 내려갑니다. 가입·'가입 정보·동의 바꾸기' 화면은 연·월 흐름을 유지하고, 연·월이 그대로면 기존 `birthDate`를 보존합니다.
 - **테스트**: `tests/e2e_api.py` **265개 통과**(스키마 v8·birthDate 저장·검증·폴백·마이그레이션 포함), `tests/e2e_browser.py` **177개 통과 · 콘솔 오류 0 · 페이지 오류 0**(2-2~2-6: 기어 버튼·설정 진입·다크 테마·글씨 크기 sm/md/lg·새로 열기 유지·xl 폴백·뒤로가기·알림 토글·사진 동의 링크·임신 중 예정일→태어나기 전→생년월일→개월 수 갱신·이용약관/개인정보/회원 탈퇴 시트).
+
+## 13. 설정 페이지 디자인 통일 — 기존 팝 스티커 디자인 가이드에 맞춤 (2026-12-23)
+
+- 설정 화면(`#settings`)에만 쓰던 다크 차콜 테마(`#1E1E1D`)·`Playfair Display` 세리프 제목·전용 헤어라인/원형 라디오 스타일을 제거하고, 다른 화면과 같은 2026-12-22 레트로 에디토리얼 팝 스티커 디자인 토큰으로 맞췄습니다: 크림 캔버스(`#FAF7EE`), 차콜 잉크 실선(`#1E2028`), 화이트 카드(`.card`, 16px 라운드 · 팝 그림자), `.sec-head h2` + 스티커 `.sec-meta`, 알약 선택 버튼(글씨 크기·성별·아이 상태), `.input`, `.btn primary`(코발트)/`.btn ghost`, Pretendard Variable 제목(`Settings` + `사이트 설정` 스티커).
+- `Playfair Display` Google Fonts import와 preconnect를 지웠습니다. `settings-mode` 클래스는 화면 상태 표시용으로만 남고 색을 바꾸지 않습니다.
+- 6개 섹션 구성·기능·저장 방식(localStorage `relay.font`/`relay.notif`, `profiles.birth_date`, `#mePhotoConsent` 이동, 약관 시트, 로그아웃·탈퇴)은 그대로입니다.
+- **테스트**: `tests/e2e_api.py` **265개 통과**, `tests/e2e_browser.py` **182개 통과 · 콘솔 오류 0 · 페이지 오류 0** — 설정 화면이 크림 배경·화이트 카드·Pretendard 제목·Playfair 없음·390px 가로 스크롤 없음까지 확인합니다.

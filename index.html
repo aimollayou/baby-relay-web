@@ -7,10 +7,7 @@
 <meta name="theme-color" content="#FAF7EE">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap">
 <script>try{var f=localStorage.getItem('relay.font');if(f==='sm'||f==='lg')document.documentElement.setAttribute('data-font',f);else if(f==='xl'){localStorage.setItem('relay.font','md');document.documentElement.removeAttribute('data-font');}}catch(e){}</script>
 <title>베베 릴레이</title>
 <style>
@@ -1865,9 +1862,11 @@
   }
 
 
-  /* ══ 사이트 설정 (다크 차콜 · 2026-12-23) ═══════════════════════
-     참고 화면: 어두운 차콜 배경 · 큰 세리프 Settings 제목 · 짧은 헤어라인 구분선 ·
-     원형 라디오 · 켬/끔 토글 스위치. 이 화면에서만 어둡고, 다른 화면은 기존 그대로. */
+  /* ══ 사이트 설정 (2026-12-23 · 기존 팝 스티커 디자인 가이드에 맞춤) ═══════════
+     다른 화면과 같은 크림 캔버스(#FAF7EE) · 차콜 실선(#1E2028) · 화이트 카드(pop 그림자)
+     · 코발트(#3B57D9) / 코랄(#F4715E) / 스티커 포인트를 그대로 쓴다.
+     섹션은 .sec · .sec-head, 내용은 .card, 선택은 알약 버튼(.opts·.su-opts와 같은 톤)을 쓴다.
+     이 화면만의 색·폰트(다크 차콜 배경, Playfair Display 세리프 등)는 두지 않는다. */
   /* 상단 설정(기어) 버튼 — 팝 스티커 톤(크림 화면). 기존 '가+' 버튼 자리 */
   .top-gear {
     flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
@@ -1878,127 +1877,109 @@
   }
   .top-gear .glyph { width: 20px; height: 20px; }
   .top-gear:active { background: var(--fill); }
-  .top-gear[aria-current="page"] { background: var(--stk-yellow, #F5E453); color: #1E2028; }
+  .top-gear[aria-current="page"] { background: var(--stk-yellow); color: #1E2028; }
   .top-gear[hidden] { display: none; }
-  .top-gear:focus-visible { outline: 2px solid var(--cobalt, #3B57D9); outline-offset: 2px; }
+  .top-gear:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
 
-  html.settings-mode, body.settings-mode { background: #1E1E1D; }
-  body.settings-mode .app, body.settings-mode .page { background: #1E1E1D; }
-  body.settings-mode .topbar { background: rgba(30, 30, 29, .94); border-bottom-color: #353431; }
-  body.settings-mode .brand-mark { background: #F0EFEA; color: #1E1E1D; border-color: #F0EFEA; box-shadow: none; }
-  body.settings-mode .brand-txt h1 { color: #F0EFEA; }
-  body.settings-mode .brand-txt h1::after { background: #F0EFEA; color: #1E1E1D; border-color: #F0EFEA; box-shadow: none; }
-  body.settings-mode .brand-txt p { color: #9A9892; }
-  body.settings-mode .tabbar { background: #262624; border-color: #4A4946; box-shadow: 2px 2px 0 rgba(0, 0, 0, .5); }
-  body.settings-mode .tab { color: #A9A7A0; }
-  body.settings-mode .tab:active { background: #353431; }
-  body.settings-mode .tab[aria-current="page"] { background: #EDECE6; color: #1E1E1D; }
-  body.settings-mode .top-gear { border-color: #EDECE6; background: transparent; color: #EDECE6; }
-  body.settings-mode .top-gear[aria-current="page"] { background: #EDECE6; color: #1E1E1D; }
-  body.settings-mode .pill-demo { border-color: #EDECE6; background: transparent; color: #EDECE6; }
-  body.settings-mode .pill-demo.has { background: #F08A7E; border-color: #F08A7E; color: #1E1E1D; }
-  body.settings-mode .settings-back { margin-top: 6px; padding: 0; border: 0; background: transparent; box-shadow: none; color: #A9A7A0; }
-  body.settings-mode .dhead { padding-top: 2px; }
-  body.settings-mode .dhead-en { font-family: "Playfair Display", Georgia, "Times New Roman", serif; font-size: calc(46px * var(--fs)); font-weight: 800; letter-spacing: -0.015em; color: #F3F2ED; }
-  body.settings-mode .dhead-kr { display: inline-block; padding: 0; border: 0; background: transparent; box-shadow: none; transform: none; color: #A9A7A0; font-weight: 700; }
-  body.settings-mode .rule2 { height: 1px; background: #353431; border-radius: 0; margin-top: 12px; }
-  body.settings-mode .rule2::before { left: 0; top: -1px; height: 3px; width: 32%; background: #F3F2ED; border: 0; border-radius: 2px; }
-  .set-page { color: #F0EFEA; }
-  .set-page .sec { margin-top: 28px; }
-  .set-page .sec + .sec::before { display: block; content: ""; width: 40px; height: 1px; background: #3A3936; margin: 0 0 14px; }
-  .set-label { display: block; font-family: var(--font-display); font-size: calc(19px * var(--fs)); font-weight: 700; line-height: 1.35; letter-spacing: -0.03em; color: #F0EFEA; }
-  .set-sub { margin-top: 5px; font-size: calc(13.5px * var(--fs)); line-height: 1.55; color: #A5A39C; }
-  .set-row-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; }
+  /* 설정 화면 공통 */
+  .set-page .sec { margin-top: 26px; }
+  .set-page > .sec:first-child { margin-top: 14px; }
+  .set-card-tight { padding: 12px 16px; }
+  .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
+  .set-row-l { font-size: calc(14.5px * var(--fs)); font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
   .set-value-link {
-    flex: 0 0 auto; padding: 0; border: 0; background: transparent; color: #F0EFEA; cursor: pointer;
-    font-size: calc(15.5px * var(--fs)); font-weight: 700; letter-spacing: -0.03em;
-    text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px;
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px;
+    border-radius: 999px; border: 1.5px solid #1E2028; background: #FFFFFF; color: var(--ink);
+    box-shadow: 1.5px 1.5px 0 rgba(30, 32, 40, .92); cursor: pointer;
+    font-family: inherit; font-size: calc(13px * var(--fs)); font-weight: 800; letter-spacing: -0.03em;
+    transition: background-color .15s, transform .08s ease-out, box-shadow .08s ease-out;
   }
-  .set-value-link:focus-visible, .set-radio:focus-visible, .set-toggle:focus-visible,
-  .set-text-btn:focus-visible, .set-link:focus-visible, .set-linkbtn:focus-visible,
-  .set-input:focus-visible, .set-page .btn:focus-visible { outline: 2px solid #F08A7E; outline-offset: 3px; }
+  .set-value-link:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(30, 32, 40, .92); }
+  .set-value-sub { font-size: calc(11.5px * var(--fs)); font-weight: 700; color: var(--sub); }
 
-  /* 원형 라디오 (글씨 크기 · 우리 아기 상태·성별) */
-  .set-radios { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 14px; }
+  /* 알약 선택 버튼 (글씨 크기 · 성별 · 아이 상태) — .opts / .su-opts 와 같은 톤 */
+  .set-radios { display: flex; flex-wrap: wrap; gap: 8px; }
   .set-radio {
-    display: inline-flex; align-items: center; gap: 9px; padding: 6px 0;
-    border: 0; background: transparent; color: #B9B7B0; cursor: pointer;
-    font-family: inherit; font-size: calc(15.5px * var(--fs)); font-weight: 700; letter-spacing: -0.03em;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 46px; padding: 0 18px; border-radius: 999px;
+    border: 1.5px solid #1E2028; background: #FFFFFF; color: var(--ink);
+    box-shadow: 1.5px 1.5px 0 rgba(30, 32, 40, .92);
+    font-family: inherit; font-size: calc(14px * var(--fs)); font-weight: 800; letter-spacing: -0.03em;
+    cursor: pointer; line-height: 1.2;
+    transition: background-color .15s, color .15s, box-shadow .15s, transform .08s ease-out;
   }
-  .set-radio .sr-dot {
-    width: 24px; height: 24px; flex: 0 0 auto; border-radius: 50%;
-    border: 1.8px solid #EDECE6; display: grid; place-items: center;
-  }
-  .set-radio .sr-dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #F3F2ED; opacity: 0; transform: scale(.5); transition: opacity .15s, transform .15s; }
-  .set-radio[aria-pressed="true"] { color: #F3F2ED; }
-  .set-radio[aria-pressed="true"] .sr-dot::after { opacity: 1; transform: scale(1); }
+  .set-radio .sr-dot { display: none; }
+  .set-radio[aria-pressed="true"] { background: #1E2028; border-color: #1E2028; color: #FFFFFF; box-shadow: 1.5px 1.5px 0 var(--coral); }
+  .set-radio:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(30, 32, 40, .92); }
 
-  /* 토글 스위치 (알림 설정) */
-  .set-toggle-list { margin-top: 8px; }
-  .set-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-top: 1px solid #2E2D2B; }
-  .set-toggle-row:first-child { border-top: 0; }
-  .set-toggle-row b { display: block; font-size: calc(15.5px * var(--fs)); font-weight: 700; letter-spacing: -0.03em; color: #F0EFEA; }
-  .set-toggle-row small { display: block; margin-top: 2px; font-size: calc(12.5px * var(--fs)); color: #8F8D87; line-height: 1.5; }
-  .set-toggle-row.is-off b { color: #8F8D87; }
+  /* 토글 스위치 (알림 설정) — 차콜 실선 + 팝 그림자, 켜면 코발트 */
+  .set-toggle-list { display: block; }
+  .set-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); }
+  .set-toggle-row:first-child { border-top: 0; padding-top: 2px; }
+  .set-toggle-row:last-child { padding-bottom: 2px; }
+  .set-toggle-row > div { min-width: 0; }
+  .set-toggle-row b { display: block; font-size: calc(15px * var(--fs)); font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+  .set-toggle-row small { display: block; margin-top: 2px; font-size: calc(12.5px * var(--fs)); color: var(--sub); line-height: 1.5; }
+  .set-toggle-row.is-off b { color: var(--faint); }
   .set-toggle {
-    position: relative; flex: 0 0 auto; width: 52px; height: 30px; border-radius: 99px;
-    border: 0; background: #383734; cursor: pointer; transition: background-color .15s;
+    position: relative; flex: 0 0 auto; width: 56px; height: 32px; border-radius: 999px;
+    border: 1.5px solid #1E2028; background: var(--fill);
+    box-shadow: 1.5px 1.5px 0 rgba(30, 32, 40, .92); cursor: pointer;
+    transition: background-color .15s;
   }
-  .set-toggle::after { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #8B8984; transition: transform .15s, background-color .15s; }
-  .set-toggle[aria-checked="true"] { background: #EDECE6; }
-  .set-toggle[aria-checked="true"]::after { transform: translateX(22px); background: #1E1E1D; }
+  .set-toggle::after {
+    content: ""; position: absolute; box-sizing: border-box; left: 4px; top: 4.5px; width: 20px; height: 20px; border-radius: 50%;
+    background: #FFFFFF; border: 1.5px solid #1E2028;
+    transition: transform .15s, background-color .15s;
+  }
+  .set-toggle[aria-checked="true"] { background: var(--cobalt); }
+  .set-toggle[aria-checked="true"]::after { transform: translateX(25.5px); background: #FFFFFF; }
 
-  /* 우리 아기 입력 */
-  .set-form { margin-top: 6px; }
+  /* 우리 아기 입력 — .input(전역) + 설정용 여백 */
+  .set-form { padding-top: 16px; }
   .set-field { margin-top: 14px; }
-  .set-field-label { display: block; font-size: calc(13px * var(--fs)); font-weight: 700; color: #A5A39C; letter-spacing: -0.03em; }
-  .set-input {
-    width: 100%; height: 48px; margin-top: 6px; padding: 0 14px; border-radius: 12px;
-    border: 1.5px solid #3F3E3A; background: #262625; color: #F0EFEA;
-    font-family: inherit; font-size: calc(15.5px * var(--fs)); font-weight: 600; letter-spacing: -0.03em;
-  }
-  .set-input::placeholder { color: #7D7B76; }
-  .set-input:focus { outline: none; border-color: #EDECE6; box-shadow: 0 0 0 3px rgba(237, 236, 230, .12); }
-  .set-input[type="date"] { color-scheme: dark; }
-  .set-age { margin-top: 8px; font-size: calc(13.5px * var(--fs)); font-weight: 700; color: #D9D7D0; line-height: 1.5; }
+  .set-field:first-child { margin-top: 0; }
+  .set-field-label { display: block; margin-bottom: 6px; font-size: calc(13px * var(--fs)); font-weight: 800; color: var(--ink); letter-spacing: -0.03em; }
+  .set-field .set-radios { margin-top: 2px; }
+  .set-input[type="date"] { color-scheme: light; }
+  .set-age { margin-top: 8px; font-size: calc(13px * var(--fs)); font-weight: 700; color: var(--sub); line-height: 1.55; }
 
-  /* 현황 요약 행 · 링크 · 하단 */
-  .set-kv { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid #2E2D2B; }
-  .set-kv:first-child { border-top: 0; padding-top: 4px; }
-  .set-kv span { font-size: calc(13.5px * var(--fs)); color: #A5A39C; }
-  .set-kv b { font-size: calc(14.5px * var(--fs)); font-weight: 700; color: #F0EFEA; text-align: right; }
-  .set-linkbtn {
-    display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; padding: 0;
-    border: 0; background: transparent; color: #EDECE6; cursor: pointer;
-    font-family: inherit; font-size: calc(14px * var(--fs)); font-weight: 700; letter-spacing: -0.03em;
-    text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.4px;
+  /* 현황 요약 행 (.me-card p 와 같은 톤) · 이동 버튼 */
+  .set-kv { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: calc(13.5px * var(--fs)); }
+  .set-kv:first-child { border-top: 0; padding-top: 2px; }
+  .set-kv span { flex: 0 0 auto; color: var(--sub); font-size: calc(12.5px * var(--fs)); }
+  .set-kv b { font-weight: 800; text-align: right; }
+  .set-goto { margin-top: 12px; min-height: 46px; padding: 0 12px; font-size: calc(13.5px * var(--fs)); }
+
+  /* 계정 */
+  .set-account-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+  .set-account-line b { font-size: calc(16.5px * var(--fs)); font-weight: 800; letter-spacing: -0.03em; }
+  .set-account-line span { font-size: calc(13px * var(--fs)); color: var(--sub); font-weight: 600; }
+  .set-account-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .set-account-actions .btn { flex: 1 1 44%; min-height: 48px; padding: 0 10px; font-size: calc(14px * var(--fs)); }
+  .set-account-actions .btn.danger { color: var(--accent-deep); }
+
+  /* 안내 */
+  .set-guide-list { padding-top: 4px; padding-bottom: 4px; }
+  .set-guide-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+    padding: 14px 0; border: 0; border-top: 1px solid var(--line); background: transparent;
+    cursor: pointer; text-align: left; font-family: inherit; letter-spacing: inherit;
   }
-  .set-account-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; }
-  .set-account-line b { font-size: calc(16.5px * var(--fs)); font-weight: 700; color: #F0EFEA; }
-  .set-account-line span { font-size: calc(13.5px * var(--fs)); color: #A5A39C; }
-  .set-account-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 20px; margin-top: 14px; }
-  .set-text-btn { padding: 0; border: 0; background: transparent; cursor: pointer; font-family: inherit; font-size: calc(14.5px * var(--fs)); font-weight: 700; letter-spacing: -0.03em; }
-  .set-text-btn.danger { color: #F08A7E; }
-  .set-text-btn.muted { color: #8F8D87; }
-  .set-guide-list { margin-top: 6px; }
-  .set-guide-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 15px 0; border: 0; border-top: 1px solid #2E2D2B; background: transparent; cursor: pointer; text-align: left; }
   .set-guide-row:first-child { border-top: 0; }
-  .set-guide-row b { font-size: calc(15.5px * var(--fs)); font-weight: 700; color: #F0EFEA; letter-spacing: -0.03em; }
-  .set-guide-row span { font-size: calc(13px * var(--fs)); color: #8F8D87; }
-  .set-guide-row .set-go { font-size: calc(20px * var(--fs)); line-height: 1; color: #8F8D87; }
-  .set-guide-static { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 0; border-top: 1px solid #2E2D2B; }
-  .set-guide-static b { font-size: calc(15.5px * var(--fs)); font-weight: 700; color: #F0EFEA; letter-spacing: -0.03em; }
-  .set-guide-static span { font-size: calc(13px * var(--fs)); color: #8F8D87; }
-  .set-page .btn.primary { background: #F0EFEA; color: #1E1E1D; border-color: #F0EFEA; box-shadow: none; }
-  .set-page .btn.primary:active { background: #DAD8D2; box-shadow: none; transform: none; }
-  .set-page .btn.ghost { background: transparent; color: #EDECE6; border-color: #54534F; box-shadow: none; }
-  .set-page .btn:disabled { opacity: .38; }
+  .set-guide-row b { font-size: calc(15px * var(--fs)); font-weight: 800; color: var(--ink); letter-spacing: -0.03em; }
+  .set-guide-row .set-go { font-size: calc(20px * var(--fs)); line-height: 1; color: var(--ink); }
+  .set-guide-static { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .set-guide-static b { font-size: calc(15px * var(--fs)); font-weight: 800; color: var(--ink); letter-spacing: -0.03em; }
+  .set-guide-static span { font-size: calc(13px * var(--fs)); color: var(--sub); }
+
+  .set-value-link:focus-visible, .set-radio:focus-visible, .set-toggle:focus-visible,
+  .set-guide-row:focus-visible, .set-shortcut:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
 
   /* 마이 화면 설정 진입 행 (기존 밝은 톤) */
   .set-shortcut { width: 100%; border: 0; background: transparent; cursor: pointer; text-align: left; font: inherit; color: var(--ink); padding-left: 0; padding-right: 0; }
   .set-shortcut h3 { display: inline-flex; align-items: center; gap: 6px; }
   .set-shortcut .set-shortcut-arrow { font-size: calc(22px * var(--fs)); line-height: 1; color: var(--faint); }
-  .set-shortcut:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
   #mePhotoConsent { scroll-margin-top: 72px; }
 
 </style>
@@ -4018,8 +3999,7 @@
 
     function fontRadio(size, label) {
       var on = fontCur === size;
-      return '<button type="button" class="set-radio" role="radio" data-act="font-set" data-size="' + size + '" aria-checked="' + on + '" aria-pressed="' + on + '">' +
-        '<span class="sr-dot" aria-hidden="true"></span><span>' + label + '</span></button>';
+      return '<button type="button" class="set-radio" role="radio" data-act="font-set" data-size="' + size + '" aria-checked="' + on + '" aria-pressed="' + on + '"><span>' + label + '</span></button>';
     }
     function prefToggle(pref, label, on) {
       return '<button type="button" class="set-toggle" role="switch" data-act="notif-pref-toggle" data-pref="' + pref + '" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(label) + '"></button>';
@@ -4036,9 +4016,9 @@
     var pcSum = (state.me && state.me.photoConsentSummary) || { photoTotal: 0, photoBrandUsable: 0, photoFaceHidden: 0, photoConsented: 0, photoRevoked: 0 };
 
     var alertsHtml = '<section class="sec" id="settingAlerts">' +
-      '<span class="set-label">알림</span>' +
-      '<p class="set-sub">이 기기에만 저장돼요. 상단 알림 버튼과 배지에 바로 반영돼요.</p>' +
-      '<div class="set-toggle-list">' +
+      '<div class="sec-head"><h2>알림</h2><span class="sec-meta">이 기기에 저장</span></div>' +
+      '<p class="hint">전체 알림을 끄면 상단 알림 버튼이 사라지고, 꺼 둔 종류는 알림 목록과 배지에서 빠져요.</p>' +
+      '<div class="card set-toggle-list">' +
         '<div class="set-toggle-row' + (prefs.all ? '' : ' is-off') + '"><div><b>알림 받기</b><small>전체 알림을 켜고 끄어요. 끄면 상단 알림 버튼이 사라져요.</small></div>' + prefToggle('all', '알림 받기', prefs.all) + '</div>' +
         '<div class="set-toggle-row' + ((prefs.all && prefs.size) ? '' : ' is-off') + '"><div><b>다음 사이즈 알림</b><small>찜해 둔 사이즈의 새 옷이 올라오면 알려 줘요.</small></div>' + prefToggle('size', '다음 사이즈 알림', prefs.size) + '</div>' +
         '<div class="set-toggle-row' + ((prefs.all && prefs.samples) ? '' : ' is-off') + '"><div><b>샘플 마감 알림</b><small>샘플 캠페인과 마감 안내가 올 때 알려 줘요.</small></div>' + prefToggle('samples', '샘플 마감 알림', prefs.samples) + '</div>' +
@@ -4046,52 +4026,54 @@
     '</section>';
 
     var babyHtml = '<section class="sec" id="settingBaby">' +
-      '<span class="set-label">우리 아기</span>' +
-      '<p class="set-sub">아직 태어나지 않았으면 출생 예정일을, 태어났으면 생년월일을 넣어 주세요. 바꾼 날짜에 맞춰 개월 수와 월령 층이 바로 바뀌어요.</p>' +
-      '<div class="set-form">' +
+      '<div class="sec-head"><h2>우리 아기</h2><span class="sec-meta">개월 수 · 월령 층 반영</span></div>' +
+      '<p class="hint">아직 태어나지 않았으면 출생 예정일을, 태어났으면 생년월일을 넣어 주세요. 바꾼 날짜에 맞춰 개월 수와 월령 층이 바로 바뀌어요.</p>' +
+      '<div class="card set-form">' +
         '<div class="set-field"><label class="set-field-label" for="setBabyGuardian">보호자 닉네임</label>' +
-          '<input class="set-input" id="setBabyGuardian" type="text" maxlength="20" autocomplete="nickname" value="' + esc(f.guardian) + '"></div>' +
+          '<input class="input set-input" id="setBabyGuardian" type="text" maxlength="20" autocomplete="nickname" value="' + esc(f.guardian) + '"></div>' +
         '<div class="set-field"><label class="set-field-label" for="setBabyName">아이 태명·닉네임</label>' +
-          '<input class="set-input" id="setBabyName" type="text" maxlength="20" value="' + esc(f.baby) + '"></div>' +
+          '<input class="input set-input" id="setBabyName" type="text" maxlength="20" value="' + esc(f.baby) + '"></div>' +
         '<div class="set-field"><span class="set-field-label">성별</span>' +
           '<div class="set-radios" role="radiogroup" aria-label="아이 성별">' +
-            '<button type="button" class="set-radio" role="radio" data-act="set-baby-sex" data-sex="남아" aria-checked="' + sexOn + '" aria-pressed="' + sexOn + '"><span class="sr-dot" aria-hidden="true"></span><span>남아</span></button>' +
-            '<button type="button" class="set-radio" role="radio" data-act="set-baby-sex" data-sex="여아" aria-checked="' + (!sexOn) + '" aria-pressed="' + (!sexOn) + '"><span class="sr-dot" aria-hidden="true"></span><span>여아</span></button>' +
+            '<button type="button" class="set-radio" role="radio" data-act="set-baby-sex" data-sex="남아" aria-checked="' + sexOn + '" aria-pressed="' + sexOn + '"><span>남아</span></button>' +
+            '<button type="button" class="set-radio" role="radio" data-act="set-baby-sex" data-sex="여아" aria-checked="' + (!sexOn) + '" aria-pressed="' + (!sexOn) + '"><span>여아</span></button>' +
           '</div></div>' +
         '<div class="set-field"><span class="set-field-label">아이 상태</span>' +
           '<div class="set-radios" role="radiogroup" aria-label="아이 상태">' +
-            '<button type="button" class="set-radio" role="radio" data-act="set-baby-status" data-status="pregnant" aria-checked="' + (!!f.pregnant) + '" aria-pressed="' + (!!f.pregnant) + '"><span class="sr-dot" aria-hidden="true"></span><span>아직 임신 중</span></button>' +
-            '<button type="button" class="set-radio" role="radio" data-act="set-baby-status" data-status="born" aria-checked="' + (!f.pregnant) + '" aria-pressed="' + (!f.pregnant) + '"><span class="sr-dot" aria-hidden="true"></span><span>태어났어요</span></button>' +
+            '<button type="button" class="set-radio" role="radio" data-act="set-baby-status" data-status="pregnant" aria-checked="' + (!!f.pregnant) + '" aria-pressed="' + (!!f.pregnant) + '"><span>아직 임신 중</span></button>' +
+            '<button type="button" class="set-radio" role="radio" data-act="set-baby-status" data-status="born" aria-checked="' + (!f.pregnant) + '" aria-pressed="' + (!f.pregnant) + '"><span>태어났어요</span></button>' +
           '</div></div>' +
         '<div class="set-field"><label class="set-field-label" for="setBabyDate">' + dateLabel + '</label>' +
-          '<input class="set-input" id="setBabyDate" type="date" value="' + esc(dateVal) + '"' + dateAttrs + '>' +
+          '<input class="input set-input" id="setBabyDate" type="date" value="' + esc(dateVal) + '"' + dateAttrs + '>' +
           '<p class="set-age" id="setBabyAge">' + esc(ageTxt) + '</p></div>' +
         '<button type="button" class="btn primary wide" style="margin-top:16px" id="setBabySave" data-act="set-baby-save">우리 아기 정보 저장</button>' +
       '</div>' +
     '</section>';
 
     var photoHtml = '<section class="sec" id="settingPhoto">' +
-      '<span class="set-label">사진·동의</span>' +
-      '<p class="set-sub">후기 사진은 기본으로 앱 안에서만 보여요. 협찬 브랜드가 홍보에 쓰려면 선택 동의를 체크한 사진만 쓸 수 있고, 얼굴이 가려진 사진은 기본 허용이에요. 동의는 언제든 철회할 수 있어요.</p>' +
-      '<div style="margin-top:10px">' +
+      '<div class="sec-head"><h2>사진·동의</h2><span class="sec-meta">후기 사진</span></div>' +
+      '<p class="hint">후기 사진은 기본으로 앱 안에서만 보여요. 협찬 브랜드가 홍보에 쓰려면 선택 동의를 체크한 사진만 쓸 수 있고, 얼굴이 가려진 사진은 기본 허용이에요. 동의는 언제든 철회할 수 있어요.</p>' +
+      '<div class="card">' +
         '<div class="set-kv"><span>브랜드 사용 가능한 사진</span><b>' + (pcSum.photoBrandUsable || 0) + '장 / 사진 ' + (pcSum.photoTotal || 0) + '장</b></div>' +
         '<div class="set-kv"><span>얼굴 가려짐 · 동의 · 철회</span><b>' + (pcSum.photoFaceHidden || 0) + ' · ' + (pcSum.photoConsented || 0) + ' · ' + (pcSum.photoRevoked || 0) + '</b></div>' +
-        '<button type="button" class="set-linkbtn" data-act="settings-goto" data-target="mePhotoConsent">동의 바꾸기 · 철회하러 가기 ›</button>' +
+        '<button type="button" class="btn ghost wide set-goto" data-act="settings-goto" data-target="mePhotoConsent">동의 바꾸기 · 철회하러 가기 ›</button>' +
       '</div>' +
     '</section>';
 
     var accountHtml = '<section class="sec" id="settingAccount">' +
-      '<span class="set-label">계정</span>' +
-      '<div class="set-account-line"><b>' + esc(p.guardian || '') + '</b><span>' + (auth.provider === 'kakao' ? '카카오 로그인' : '로컬 테스트 세션') + ' · ' + esc(p.baby || '') + '</span></div>' +
-      '<div class="set-account-actions">' +
-        '<button type="button" class="set-text-btn danger" data-act="logout">로그아웃</button>' +
-        '<button type="button" class="set-text-btn muted" data-act="withdraw-open">회원 탈퇴</button>' +
+      '<div class="sec-head"><h2>계정</h2><span class="sec-meta">로그인 정보</span></div>' +
+      '<div class="card">' +
+        '<div class="set-account-line"><b>' + esc(p.guardian || '') + '</b><span>' + (auth.provider === 'kakao' ? '카카오 로그인' : '로컬 테스트 세션') + ' · ' + esc(p.baby || '') + '</span></div>' +
+        '<div class="set-account-actions">' +
+          '<button type="button" class="btn ghost" data-act="logout">로그아웃</button>' +
+          '<button type="button" class="btn ghost danger" data-act="withdraw-open">회원 탈퇴</button>' +
+        '</div>' +
       '</div>' +
     '</section>';
 
     var guideHtml = '<section class="sec" id="settingGuide">' +
-      '<span class="set-label">안내</span>' +
-      '<div class="set-guide-list">' +
+      '<div class="sec-head"><h2>안내</h2><span class="sec-meta">약관 · 버전</span></div>' +
+      '<div class="card set-guide-list">' +
         '<button type="button" class="set-guide-row" data-act="terms-open"><b>이용약관</b><span class="set-go" aria-hidden="true">›</span></button>' +
         '<button type="button" class="set-guide-row" data-act="policy-open"><b>개인정보 처리방침</b><span class="set-go" aria-hidden="true">›</span></button>' +
         '<div class="set-guide-static"><b>앱 버전</b><span>베베 릴레이 v' + esc(APP_VERSION) + ' (베타)</span></div>' +
@@ -4099,17 +4081,21 @@
     '</section>';
 
     return '<div class="set-page" id="settingsPage">' +
-      '<section class="sec" id="settingDisplay" style="margin-top:14px">' +
-        '<div class="set-row-line" style="padding-top:2px">' +
-          '<span class="set-label">언어</span>' +
-          '<button type="button" class="set-value-link" data-act="settings-soon" data-label="언어">한국어</button>' +
+      '<section class="sec" id="settingDisplay">' +
+        '<div class="card set-card-tight">' +
+          '<div class="set-row">' +
+            '<span class="set-row-l">언어</span>' +
+            '<button type="button" class="set-value-link" data-act="settings-soon" data-label="언어">한국어 <span class="set-value-sub">준비 중</span></button>' +
+          '</div>' +
         '</div>' +
       '</section>' +
       '<section class="sec" id="fontSetting">' +
-        '<span class="set-label">글씨 크기</span>' +
-        '<p class="set-sub">본문·버튼·탭 글씨가 한 번에 바뀌어요. 고른 크기는 이 기기에 저장돼 새로 열어도 그대로 유지돼요.</p>' +
-        '<div class="set-radios" role="radiogroup" aria-label="글씨 크기">' +
-          fontRadio('sm', '작게') + fontRadio('md', '보통') + fontRadio('lg', '크게') +
+        '<div class="sec-head"><h2>글씨 크기</h2><span class="sec-meta">이 기기에 저장</span></div>' +
+        '<p class="hint">본문·버튼·탭 글씨가 한 번에 바뀌어요. 고른 크기는 이 기기에 저장돼 새로 열어도 그대로 유지돼요.</p>' +
+        '<div class="card">' +
+          '<div class="set-radios" role="radiogroup" aria-label="글씨 크기">' +
+            fontRadio('sm', '작게') + fontRadio('md', '보통') + fontRadio('lg', '크게') +
+          '</div>' +
         '</div>' +
       '</section>' +
       alertsHtml +

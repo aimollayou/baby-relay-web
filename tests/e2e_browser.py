@@ -132,7 +132,7 @@ def main():
             page.click('[data-tab="home"]')
             page.wait_for_selector("#homeSearch")
 
-            print("─ 2-2. 상단 설정 버튼 교체 · 사이트 설정 화면(다크 차콜) · 글씨 크기")
+            print("─ 2-2. 상단 설정 버튼 교체 · 사이트 설정 화면(기존 디자인 통일) · 글씨 크기")
             check(page.locator("#fontQuick").count() == 0, "상단 加+ 버튼 없음 (#fontQuick)")
             check("가+" not in page.inner_text(".topbar"), "상단에 '가+' 글씨 없음")
             check(page.locator("#settingsBtn").is_visible() and page.get_attribute("#settingsBtn", "aria-label") == "설정",
@@ -143,16 +143,27 @@ def main():
             check(page.locator("#view #fontSetting").count() == 0, "마이 화면에는 글씨 크기 섹션이 없다 (설정으로 이동)")
             page.click("#meSettingsOpen")
             page.wait_for_selector("#settingsPage")
-            check(page.evaluate("() => document.body.classList.contains('settings-mode')"), "설정 화면은 다크 차콜 모드")
+            check(page.evaluate("() => document.body.classList.contains('settings-mode')"), "설정 화면 진입")
             bg = page.evaluate("() => getComputedStyle(document.body).backgroundColor")
-            check(bg == "rgb(30, 30, 29)", "설정 화면 배경색 어두운 차콜 (실제 %s)" % bg)
+            check(bg == "rgb(250, 247, 238)", "설정 화면 배경이 다른 화면과 같은 크림 (실제 %s)" % bg)
+            topbar_bg = page.evaluate("() => getComputedStyle(document.querySelector('.topbar')).backgroundColor")
+            check("250, 247, 238" in topbar_bg, "상단바도 밝은 크림 그대로 (실제 %s)" % topbar_bg)
+            tab_bg = page.evaluate("() => getComputedStyle(document.querySelector('.tabbar')).backgroundColor")
+            check(tab_bg == "rgb(255, 255, 255)", "하단 캡슐 탭바도 화이트 그대로 (실제 %s)" % tab_bg)
             st = page.inner_text("#view")
-            check("Settings" in st and "사이트 설정" in st, "큰 세리프 Settings 제목 + 사이트 설정")
-            check("Playfair" in page.evaluate("() => getComputedStyle(document.querySelector('.dhead-en')).fontFamily"),
-                  "Settings 제목은 세리프(Playfair Display) 계열")
+            check("Settings" in st and "사이트 설정" in st, "영문 대제목 Settings + 스티커 한글 라벨 사이트 설정")
+            ff = page.evaluate("() => getComputedStyle(document.querySelector('.dhead-en')).fontFamily")
+            check("Pretendard" in ff and "Playfair" not in ff and "serif" not in ff.lower().replace("sans-serif", ""),
+                  "제목 글꼴은 다른 화면과 같은 Pretendard (실제 %s)" % ff)
+            check(page.evaluate("() => !Array.from(document.querySelectorAll('link[rel=stylesheet]')).some(l => /Playfair|fonts\\.googleapis/.test(l.href))"),
+                  "Playfair Display 웹폰트 import 없음")
+            card = page.evaluate("() => { var c = document.querySelector('#settingsPage .card'); var s = getComputedStyle(c); return s.backgroundColor + '|' + s.borderTopColor + '|' + s.borderTopLeftRadius; }")
+            check(card == "rgb(255, 255, 255)|rgb(30, 32, 40)|16px",
+                  "설정 카드도 화이트·차콜 실선·16px 라운드 (실제 %s)" % card)
+            check(page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth"), "모바일 390px 가로 스크롤 없음")
             for label in ("글씨 크기", "알림", "우리 아기", "사진·동의", "계정", "안내"):
                 check(label in st, "설정 섹션: " + label)
-            check(page.locator('#fontSetting [data-act="font-set"]').count() == 3, "글씨 크기 원형 라디오 3개 (작게·보통·크게)")
+            check(page.locator('#fontSetting [data-act="font-set"]').count() == 3, "글씨 크기 선택 버튼 3개 (작게·보통·크게)")
             flabels = page.inner_text("#fontSetting")
             check("작게" in flabels and "보통" in flabels and "크게" in flabels and "아주 크게" not in flabels,
                   "글씨 크기 라벨: 작게·보통·크게 (아주 크게 없음)")
@@ -188,7 +199,7 @@ def main():
 
             page.click('[data-act="settings-back"]')
             page.wait_for_selector("#meSettingsOpen")
-            check(page.evaluate("() => !document.body.classList.contains('settings-mode')"), "설정 뒤로가기 → 마이 화면 (다크 해제)")
+            check(page.evaluate("() => !document.body.classList.contains('settings-mode')"), "설정 뒤로가기 → 마이 화면 (설정 모드 해제)")
             check(page.evaluate("() => location.hash") == '', "설정 나가면 해시 제거")
             page.go_forward()
             page.wait_for_selector("#settingsPage")
