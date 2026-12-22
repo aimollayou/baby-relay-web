@@ -19,6 +19,7 @@ import os
 import re
 import secrets
 import sqlite3
+import time
 import uuid
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote, unquote, urlencode
@@ -641,83 +642,114 @@ def db():
     return con
 
 
+def _ensure_column(con, table, column, ddl):
+    """컬럼이 없을 때만 ALTER TABLE 한다. 추가했으면 True."""
+    cols = {r["name"] for r in con.execute("PRAGMA table_info(%s)" % table)}
+    if column in cols:
+        return False
+    try:
+        con.execute("ALTER TABLE %s ADD COLUMN %s %s" % (table, column, ddl))
+    except sqlite3.OperationalError as exc:
+        # 다른 워커가 같은 컬럼을 방금 추가한 경우
+        if "duplicate column" not in str(exc).lower():
+            raise
+        return False
+    return True
+
+
+def _migrate(con):
+    """쓰기 잠금(BEGIN IMMEDIATE) 안에서 실행하는 스키마 점검과 예시 브랜드 시드."""
+    # 스키마 v3: 필수 동의 두 번째 칸(아이 정보 수집에 대한 보호자 동의)
+    _ensure_column(con, "profiles", "guardian_consent", "INTEGER NOT NULL DEFAULT 0")
+    _ensure_column(con, "profiles", "guardian_at", "TEXT")
+    # 스키마 v7: 본인 인증 시각(첫 응모 전에 한 번 확인)
+    _ensure_column(con, "profiles", "verified_at", "TEXT")
+    # 스키마 v4: 넘겨준 옷 연결
+    _ensure_column(con, "user_items", "giver_item_id", "TEXT")
+    _ensure_column(con, "user_items", "giver_key", "TEXT")
+    # 스키마 v5: 브랜드관(brands) + samples·items·reviews·brand_campaigns 의 brand_id 연결 + 후기 별점
+    _ensure_column(con, "user_items", "brand_id", "INTEGER")
+    _ensure_column(con, "sample_requests", "brand_id", "INTEGER")
+    _ensure_column(con, "reviews", "brand_id", "INTEGER")
+    _ensure_column(con, "reviews", "rating", "INTEGER")
+    _ensure_column(con, "brand_campaigns", "brand_id", "INTEGER")
+    _ensure_column(con, "brands", "is_seed", "INTEGER NOT NULL DEFAULT 0")
+    # 예시 브랜드 4곳을 brands 테이블에 넣어 둔다(is_seed=1). RELAY_SEED_EXAMPLES=0 이면 화면·API 에서 빠진다.
+    stamp = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
+    for b in SEED["brands"]:
+        old = con.execute("SELECT id, is_seed FROM brands WHERE slug=?", (b["slug"],)).fetchone()
+        if old and not old["is_seed"]:
+            continue  # 운영자가 같은 slug 로 만든 진짜 브랜드가 있으면 건드리지 않는다
+        if old:
+            con.execute(
+                "UPDATE brands SET name=?, tagline=?, intro=?, items_json=?, link=?, accent=?, updated_at=? WHERE id=?",
+                (b["name"], b.get("tagline", ""), b.get("intro", ""),
+                 json.dumps(b.get("items") or [], ensure_ascii=False), b.get("link", ""), b.get("accent", ""), stamp, old["id"]),
+            )
+        else:
+            con.execute(
+                "INSERT INTO brands (slug, name, tagline, intro, items_json, link, logo, accent, is_seed, created_at, updated_at) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                (b["slug"], b["name"], b.get("tagline", ""), b.get("intro", ""),
+                 json.dumps(b.get("items") or [], ensure_ascii=False), b.get("link", ""), "", b.get("accent", ""), 1, stamp, stamp),
+            )
+    # 스키마 v6: 10초 등록(사진 AI 인식·원터치 칩) + 다음 사이즈 자동 알림
+    for col, ddl in (
+        ("brand_name", "TEXT NOT NULL DEFAULT ''"),
+        ("item_status_type", "TEXT"),
+        ("condition_grade", "TEXT"),
+        ("box_tag_status", "TEXT"),
+        ("usage_count_band", "TEXT"),
+        ("laundry_status", "TEXT"),
+        ("care_label_photo", "TEXT"),
+        ("ai_recognized", "INTEGER NOT NULL DEFAULT 0"),
+    ):
+        _ensure_column(con, "user_items", col, ddl)
+    _ensure_column(con, "notifications", "ref_item_id", "TEXT")
+    con.execute("CREATE INDEX IF NOT EXISTS idx_notifs_ref ON notifications(ref_item_id)")
+    # 예전 가입자(필수 동의를 이미 거친 사람)는 보호자 동의도 거친 것으로 본다
+    con.execute(
+        "UPDATE profiles SET guardian_consent=1, guardian_at=COALESCE(guardian_at, privacy_at, created_at) "
+        "WHERE privacy_consent=1 AND guardian_consent=0"
+    )
+    con.execute("INSERT OR REPLACE INTO schema_meta (key, value) VALUES ('version', ?)", (str(SCHEMA_VERSION),))
+
+
 def init_db():
-    with db() as con:
-        con.executescript(SCHEMA)
-        # 스키마 v3: 필수 동의 두 번째 칸(아이 정보 수집에 대한 보호자 동의)
-        pcols = {r["name"] for r in con.execute("PRAGMA table_info(profiles)")}
-        if "guardian_consent" not in pcols:
-            con.execute("ALTER TABLE profiles ADD COLUMN guardian_consent INTEGER NOT NULL DEFAULT 0")
-        if "guardian_at" not in pcols:
-            con.execute("ALTER TABLE profiles ADD COLUMN guardian_at TEXT")
-        # 스키마 v7: 본인 인증 시각(첫 응모 전에 한 번 확인)
-        if "verified_at" not in pcols:
-            con.execute("ALTER TABLE profiles ADD COLUMN verified_at TEXT")
-        icols = {r["name"] for r in con.execute("PRAGMA table_info(user_items)")}
-        if "giver_item_id" not in icols:
-            con.execute("ALTER TABLE user_items ADD COLUMN giver_item_id TEXT")
-        if "giver_key" not in icols:
-            con.execute("ALTER TABLE user_items ADD COLUMN giver_key TEXT")
-        # 스키마 v5: 브랜드관(brands) + samples·items·reviews·brand_campaigns 의 brand_id 연결 + 후기 별점
-        if "brand_id" not in icols:
-            con.execute("ALTER TABLE user_items ADD COLUMN brand_id INTEGER")
-        srcols = {r["name"] for r in con.execute("PRAGMA table_info(sample_requests)")}
-        if "brand_id" not in srcols:
-            con.execute("ALTER TABLE sample_requests ADD COLUMN brand_id INTEGER")
-        rcols = {r["name"] for r in con.execute("PRAGMA table_info(reviews)")}
-        if "brand_id" not in rcols:
-            con.execute("ALTER TABLE reviews ADD COLUMN brand_id INTEGER")
-        if "rating" not in rcols:
-            con.execute("ALTER TABLE reviews ADD COLUMN rating INTEGER")
-        ccols = {r["name"] for r in con.execute("PRAGMA table_info(brand_campaigns)")}
-        if "brand_id" not in ccols:
-            con.execute("ALTER TABLE brand_campaigns ADD COLUMN brand_id INTEGER")
-        bcols = {r["name"] for r in con.execute("PRAGMA table_info(brands)")}
-        if "is_seed" not in bcols:
-            con.execute("ALTER TABLE brands ADD COLUMN is_seed INTEGER NOT NULL DEFAULT 0")
-        # 예시 브랜드 4곳을 brands 테이블에 넣어 둔다(is_seed=1). RELAY_SEED_EXAMPLES=0 이면 화면·API 에서 빠진다.
-        stamp = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
-        for b in SEED["brands"]:
-            old = con.execute("SELECT id, is_seed FROM brands WHERE slug=?", (b["slug"],)).fetchone()
-            if old and not old["is_seed"]:
-                continue  # 운영자가 같은 slug 로 만든 진짜 브랜드가 있으면 건드리지 않는다
-            if old:
-                con.execute(
-                    "UPDATE brands SET name=?, tagline=?, intro=?, items_json=?, link=?, accent=?, updated_at=? WHERE id=?",
-                    (b["name"], b.get("tagline", ""), b.get("intro", ""),
-                     json.dumps(b.get("items") or [], ensure_ascii=False), b.get("link", ""), b.get("accent", ""), stamp, old["id"]),
-                )
-            else:
-                con.execute(
-                    "INSERT INTO brands (slug, name, tagline, intro, items_json, link, logo, accent, is_seed, created_at, updated_at) "
-                    "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                    (b["slug"], b["name"], b.get("tagline", ""), b.get("intro", ""),
-                     json.dumps(b.get("items") or [], ensure_ascii=False), b.get("link", ""), "", b.get("accent", ""), 1, stamp, stamp),
-                )
-        # 스키마 v6: 10초 등록(사진 AI 인식·원터치 칩) + 다음 사이즈 자동 알림
-        for col, ddl in (
-            ("brand_name", "TEXT NOT NULL DEFAULT ''"),
-            ("item_status_type", "TEXT"),
-            ("condition_grade", "TEXT"),
-            ("box_tag_status", "TEXT"),
-            ("usage_count_band", "TEXT"),
-            ("laundry_status", "TEXT"),
-            ("care_label_photo", "TEXT"),
-            ("ai_recognized", "INTEGER NOT NULL DEFAULT 0"),
-        ):
-            if col not in icols:
-                con.execute("ALTER TABLE user_items ADD COLUMN %s %s" % (col, ddl))
-        ncols = {r["name"] for r in con.execute("PRAGMA table_info(notifications)")}
-        if "ref_item_id" not in ncols:
-            con.execute("ALTER TABLE notifications ADD COLUMN ref_item_id TEXT")
-        con.execute("CREATE INDEX IF NOT EXISTS idx_notifs_ref ON notifications(ref_item_id)")
-        # 예전 가입자(필수 동의를 이미 거친 사람)는 보호자 동의도 거친 것으로 본다
-        con.execute(
-            "UPDATE profiles SET guardian_consent=1, guardian_at=COALESCE(guardian_at, privacy_at, created_at) "
-            "WHERE privacy_consent=1 AND guardian_consent=0"
-        )
-        con.execute("INSERT OR REPLACE INTO schema_meta (key, value) VALUES ('version', ?)", (str(SCHEMA_VERSION),))
-        con.commit()
+    """앱 부팅 시 스키마 준비.
+
+    gunicorn 워커가 2개 이상이면 모든 워커가 import 직후 이 함수를 동시에 실행한다.
+    Render 무료 인스턴스는 부팅할 때마다 디스크가 새것이라 매번 스키마를 처음부터 만든다.
+    쓰기 잠금(BEGIN IMMEDIATE)으로 순서를 세우지 않으면 한 워커가 방금 추가한 컬럼을
+    다른 워커가 또 추가하려다 'duplicate column name' 으로 죽어 서버가 아예 뜨지 않는다.
+    """
+    os.makedirs(DATA_DIR, exist_ok=True)
+    con = sqlite3.connect(DB_PATH, timeout=30, isolation_level=None)
+    con.row_factory = sqlite3.Row
+    try:
+        con.execute("PRAGMA busy_timeout=30000")
+        con.execute("PRAGMA journal_mode=WAL")
+        for attempt in range(6):
+            try:
+                con.executescript(SCHEMA)
+                con.execute("BEGIN IMMEDIATE")
+                try:
+                    _migrate(con)
+                except BaseException:
+                    if con.in_transaction:
+                        con.execute("ROLLBACK")
+                    raise
+                con.execute("COMMIT")
+                return
+            except sqlite3.OperationalError as exc:
+                if con.in_transaction:
+                    con.execute("ROLLBACK")
+                msg = str(exc).lower()
+                if ("locked" not in msg and "busy" not in msg) or attempt == 5:
+                    raise
+                time.sleep(1 + attempt)
+    finally:
+        con.close()
 
 
 init_db()
