@@ -1118,9 +1118,12 @@ def main():
             htxt = page.inner_text("#bHero")
             check("COCORI" in htxt and "코코리" in htxt and "피부가 예민한 아기부터 입는 유기농 면 옷" in htxt
                   and "봉제선은 바깥으로, 목둘레는 넉넉하게" in htxt, "브랜드관 히어로: 영문명·국문명·2줄 철학 소개")
-            check("예시 브랜드" in htxt and page.locator('#bHero a[href="/"]').count() >= 1
-                  and page.locator('#bHero a[href="/brands"]').count() >= 1,
-                  "브랜드관 히어로: 예시 브랜드 표시 · ← 베베 릴레이 · 브랜드 목록 네비")
+            check("예시 브랜드" in htxt and page.locator('#bHero a[href="/"]').count() == 0
+                  and page.locator('#bHero a[href="/brands"]').count() == 0
+                  and page.locator('#bHero .hero-nav').count() == 0
+                  and page.locator('header.topbar a.top-back[href="/"]').count() == 1
+                  and page.locator('header.topbar a.top-link[href="/brands"]').count() == 1,
+                  "브랜드관 히어로: 예시 브랜드 표시 · 히어로 안쪽 중복 네비 제거(상단 스티키 헤더 1곳만)")
             hero_css = page.evaluate("() => { var h = document.getElementById('bHero'); var cs = getComputedStyle(h); return {bg: cs.backgroundImage, w: h.getBoundingClientRect().width}; }")
             check("linear-gradient" in hero_css["bg"] and hero_css["w"] >= 389, "브랜드관 히어로: 풀와이드 컬러 그라데이션 배너")
             ct = page.inner_text("#bCampaign")
@@ -1265,6 +1268,178 @@ def main():
             check(bp_edit.locator("#bExample").is_hidden(), "포털에서 만든 운영 브랜드관은 예시 브랜드 표시 없음")
             bp_edit.close()
             page.click('[data-tab="home"]')
+            page.wait_for_selector("#homeSearch")
+
+            print("─ 7-10. 아기방 집들이 — 홈 미리보기 · /rooms 필터 · + 태그 팝오버 · 궁금해요 토글 · 글쓰기 · 브랜드관 연결")
+            page.wait_for_timeout(200)
+            check(page.locator("#roomsPreview").count() == 1 and page.locator("#roomsPreview .rprev-card").count() == 3
+                  and "아기방 집들이" in page.inner_text("#roomsPreview"),
+                  "홈: 아기방 집들이 미리보기 카드 3개")
+            check(page.locator('#roomsPreview a[href="/rooms"]').count() == 1
+                  and "전체 보기" in page.inner_text('#roomsPreview a[href="/rooms"]')
+                  and page.locator('#roomsPreview a[href="/rooms?write=1"]').count() == 1
+                  and "우리 아기방 올리기" in page.inner_text('#roomsPreview a[href="/rooms?write=1"]'),
+                  "홈 미리보기: 전체 보기 → /rooms · 우리 아기방 올리기 → /rooms?write=1")
+            check(page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth"),
+                  "홈: 아기방 집들이 미리보기 포함 390px 가로 스크롤 없음")
+            page.click('#roomsPreview a[href="/rooms"]')
+            page.wait_for_url("**/rooms")
+            page.wait_for_selector("#roomGrid .room-card")
+            check(page.locator("#roomGrid .room-card").count() == 4 and page.locator("#zoneChips .chip-btn").count() == 6,
+                  "/rooms: 예시 집들이 4곳 · 공간 필터 칩 6종(전체+5)")
+            check("아기 얼굴 없이 공간·용품 사진만 올려도 좋아요" in page.inner_text("#listView")
+                  and "+ 우리 아기방 올리기" in page.inner_text("#listView"),
+                  "/rooms: 프라이버시 안내 한 줄 · + 우리 아기방 올리기 버튼")
+            check(page.locator("#roomGrid .room-card .pin").count() >= 10, "/rooms: 카드 사진 위 + 태그 핀")
+            page.click('#zoneChips .chip-btn[data-zone="놀이방"]')
+            page.wait_for_function("() => document.querySelectorAll('#roomGrid .room-card').length === 1")
+            check("뒤집기 연습하는 놀이방" in page.inner_text("#roomGrid")
+                  and page.get_attribute('#zoneChips .chip-btn[data-zone="놀이방"]', "aria-pressed") == "true",
+                  "/rooms 필터: 놀이방 → 1곳")
+            page.click('#zoneChips .chip-btn[data-zone="전체"]')
+            page.wait_for_function("() => document.querySelectorAll('#roomGrid .room-card').length === 4")
+            check(page.locator("#roomGrid .room-card").count() == 4, "/rooms 필터: 전체 → 4곳")
+            tok_r = page.evaluate("() => { var c = document.querySelector('#roomGrid .room-card'); var cs = getComputedStyle(c); return {border: cs.borderTopWidth, shadow: cs.boxShadow, radius: cs.borderTopLeftRadius, bg: getComputedStyle(document.body).backgroundColor, chip: getComputedStyle(document.querySelector('#zoneChips .chip-btn')).borderTopLeftRadius}; }")
+            check(tok_r["border"] == "1px" and tok_r["shadow"] == "none" and tok_r["radius"] == "20px"
+                  and tok_r["bg"] == "rgb(250, 247, 238)" and tok_r["chip"] == "12px",
+                  "/rooms 카드: 순백 헤어라인 1px · 20px 라운드 · 그림자 없음 · 크림 바탕 · 12px 칩")
+            check(page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth"), "/rooms: 390px 가로 스크롤 없음")
+            check(bad_words_in(page.content()) == [], "/rooms: 금지어 0건")
+            page.set_viewport_size({"width": 390, "height": 900})
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.wait_for_timeout(250)
+            page.screenshot(path=os.path.join(DOWNLOADS, "bebe-rooms-list.png"))
+            check(os.path.getsize(os.path.join(DOWNLOADS, "bebe-rooms-list.png")) > 20000,
+                  "아기방 집들이 목록 스크린샷 저장 (390×900)")
+
+            seeds = requests.get(B + "/api/rooms").json()["rooms"]
+            bed = [r for r in seeds if r["zone"] == "침대존"][0]
+            page.goto(B + "/rooms/%d" % bed["id"], wait_until="networkidle")
+            page.wait_for_selector("#detailPins .pin")
+            check(page.locator("#detailPins .pin").count() == 4 and "잠투정 줄인 6개월 침대존" in page.inner_text("#detailTitle"),
+                  "/rooms/<id>: 상세 사진 위 + 태그 핀 4개 · 제목")
+            check(page.locator("#detailTagList .tag-pill").count() == 4 and "예시 집들이" in page.inner_text(".detail-info"),
+                  "상세: 제품 태그 목록 · 예시 집들이 표시")
+            page.click('#detailPins .pin >> nth=0')
+            page.wait_for_selector("#tagPop:not([hidden])")
+            check(page.inner_text("#popLabel") == "기모 우주복" and page.locator("#popRelayed").is_visible()
+                  and page.get_attribute("#popBrand", "href") == "/brands/cocori" and "코코리" in page.inner_text("#popBrand"),
+                  "+ 태그 팝오버: 제품명 · 릴레이로 받았어요 배지 · 브랜드관 보러가기(/brands/cocori)")
+            base_c = int(page.inner_text("#popCuriousCount"))
+            check(base_c == 12, "팝오버: 궁금해요 기본 카운트 12")
+            page.click("#popCurious")
+            page.wait_for_function("(n) => Number(document.getElementById('popCuriousCount').innerText) === n + 1", arg=base_c)
+            check(page.get_attribute("#popCurious", "aria-pressed") == "true", "궁금해요 토글: 누르면 +1 · 눌림")
+            page.click("#popCurious")
+            page.wait_for_function("(n) => Number(document.getElementById('popCuriousCount').innerText) === n", arg=base_c)
+            check(page.get_attribute("#popCurious", "aria-pressed") == "false", "궁금해요 토글: 다시 누르면 취소·원복")
+            page.click("#popCurious")
+            page.wait_for_function("(n) => Number(document.getElementById('popCuriousCount').innerText) === n + 1", arg=base_c)
+            page.click("#popClose")
+            check(page.locator("#tagPop").is_hidden(), "팝오버 닫기")
+            page.click('#detailPins .pin >> nth=1')
+            page.wait_for_selector("#tagPop:not([hidden])")
+            check(page.inner_text("#popLabel") == "터미타임 거울" and page.get_attribute("#popBrand", "href") == "/brands/mothers",
+                  "다른 핀: 터미타임 거울 → 마더스 브랜드관")
+            page.click('#detailPins .pin >> nth=0')
+            page.wait_for_function("() => document.getElementById('popLabel').innerText === '기모 우주복'")
+            page.set_viewport_size({"width": 390, "height": 950})
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.wait_for_timeout(300)
+            page.screenshot(path=os.path.join(DOWNLOADS, "bebe-rooms-detail.png"))
+            check(os.path.getsize(os.path.join(DOWNLOADS, "bebe-rooms-detail.png")) > 20000,
+                  "아기방 상세 + 팝오버 스크린샷 저장 (390×950)")
+            check(bad_words_in(page.content()) == [], "아기방 상세: 금지어 0건")
+            page.set_viewport_size({"width": 390, "height": 844})
+            page.click("#popClose")
+
+            page.goto(B + "/rooms?write=1", wait_until="networkidle")
+            page.wait_for_selector("#writeWrap:not([hidden])")
+            check(page.locator("#rwForm").is_visible() and page.locator("#rwLoginNote").is_hidden(),
+                  "글쓰기 시트: 로그인 상태 → 폼 표시")
+            page.click('#rwZone [data-wzone="침대존"]')
+            page.fill("#rwTitle", "브라우저 집들이 침대존")
+            page.fill("#rwMonths", "5")
+            page.fill("#rwArea", "2평")
+            page.fill("#rwBody", "커튼을 암막으로 바꿨더니 낮잠이 길어졌어요.")
+            page.locator("#rwCanvas").scroll_into_view_if_needed()
+            page.wait_for_timeout(150)
+            box = page.locator("#rwCanvas").bounding_box()
+            page.mouse.click(box["x"] + box["width"] * 0.3, box["y"] + box["height"] * 0.4)
+            page.wait_for_selector("#rwTags .rw-tag-row")
+            page.fill("#rwTags .rw-tag-label >> nth=0", "기모 우주복")
+            page.select_option("#rwTags .rw-tag-brand >> nth=0", "cocori")
+            page.check("#rwTags .rw-tag-relayed >> nth=0")
+            page.locator("#rwCanvas").scroll_into_view_if_needed()
+            page.wait_for_timeout(150)
+            box = page.locator("#rwCanvas").bounding_box()
+            page.mouse.click(box["x"] + box["width"] * 0.7, box["y"] + box["height"] * 0.6)
+            page.wait_for_function("() => document.querySelectorAll('#rwTags .rw-tag-row').length === 2")
+            page.fill("#rwTags .rw-tag-label >> nth=1", "우드 모빌")
+            check(page.locator("#rwPins .rw-pin").count() == 2, "글쓰기: 사진 터치로 + 태그 위치 2개 찍기")
+            page.click("#rwSubmit")
+            page.wait_for_url("**/rooms/*")
+            page.wait_for_selector("#detailPins .pin")
+            check("브라우저 집들이 침대존" in page.inner_text("#detailTitle") and page.locator("#detailPins .pin").count() == 2
+                  and page.locator("#detailTagList .tag-pill").count() == 2,
+                  "우리 아기방 올리기 → 새 집들이 상세로 이동 (제목·+ 태그 2개)")
+            page.wait_for_selector("#roomNotice")
+            check("아기방을 올렸어요" in page.inner_text("#roomNotice") and "+20P" in page.inner_text("#roomNotice"),
+                  "첫 아기방 집들이 → +20P 안내")
+            page.click('#detailPins .pin >> nth=0')
+            page.wait_for_selector("#tagPop:not([hidden])")
+            check(page.locator("#popRelayed").is_visible() and page.get_attribute("#popBrand", "href") == "/brands/cocori",
+                  "새 집들이 태그: 릴레이로 받았어요 · 코코리 브랜드관 연결 유지")
+            page.click("#popClose")
+            page.goto(B + "/rooms", wait_until="networkidle")
+            page.wait_for_selector("#roomGrid .room-card")
+            check(page.locator("#roomGrid .room-card").count() == 5 and "브라우저 집들이 침대존" in page.inner_text("#roomGrid"),
+                  "새 집들이가 /rooms 목록에 반영 (5곳)")
+
+            actx = browser.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR")
+            anon_page = actx.new_page()
+            anon_page.on("console", lambda m: console_errors.append("rooms-anon:" + m.text) if m.type == "error" else None)
+            anon_page.on("pageerror", lambda e: page_errors.append("rooms-anon:" + str(e)))
+            anon_page.goto(B + "/rooms?write=1", wait_until="networkidle")
+            anon_page.wait_for_selector("#writeWrap:not([hidden])")
+            check(anon_page.locator("#rwLoginNote").is_visible() and anon_page.locator("#rwForm").is_hidden(),
+                  "글쓰기: 비로그인 → 로그인 안내 (폼 숨김)")
+            anon_page.goto(B + "/rooms/%d" % bed["id"], wait_until="networkidle")
+            anon_page.wait_for_selector("#detailPins .pin")
+            anon_page.click('#detailPins .pin >> nth=0')
+            anon_page.wait_for_selector("#tagPop:not([hidden])")
+            ac = int(anon_page.inner_text("#popCuriousCount"))
+            anon_page.click("#popCurious")
+            anon_page.wait_for_function("(n) => Number(document.getElementById('popCuriousCount').innerText) === n + 1", arg=ac)
+            check(anon_page.get_attribute("#popCurious", "aria-pressed") == "true", "비로그인 세션도 궁금해요 토글 가능 (+1)")
+            anon_page.click("#popCurious")
+            anon_page.wait_for_function("(n) => Number(document.getElementById('popCuriousCount').innerText) === n", arg=ac)
+            actx.close()
+
+            page.set_viewport_size({"width": 390, "height": 1100})
+            page.goto(B + "/brands/cocori", wait_until="networkidle")
+            page.wait_for_function("() => { var n = document.getElementById('bName'); return n && n.innerText === '코코리'; }")
+            check(page.locator("#bRooms").count() == 1 and "이 브랜드가 놓인 아기방" in page.inner_text("#bRooms")
+                  and page.locator("#bRoomGrid .broom-card").count() >= 2,
+                  "브랜드관: 「이 브랜드가 놓인 아기방」 섹션 — 코코리 태그 집들이 카드")
+            check(page.locator("#bRoomGrid .broom-card").first.get_attribute("href").startswith("/rooms/")
+                  and "브라우저 집들이 침대존" in page.inner_text("#bRoomGrid"),
+                  "브랜드관 아기방 카드: /rooms/<id> 연결 · 새 집들이 포함")
+            check(page.locator("#bHero a").count() == 0 and page.locator("#bHero .hero-nav").count() == 0
+                  and page.locator("header.topbar a.top-back").count() == 1 and page.locator("header.topbar a.top-link").count() == 1,
+                  "브랜드관: 히어로 안쪽 중복 버튼 제거 (상단 스티키 헤더에만 ← 베베 릴레이·브랜드 목록)")
+            page.evaluate("() => { var s = document.getElementById('bRooms'); s.scrollIntoView({block: 'start'}); window.scrollBy(0, -64); }")
+            page.wait_for_timeout(300)
+            page.screenshot(path=os.path.join(DOWNLOADS, "bebe-brand-rooms.png"))
+            check(os.path.getsize(os.path.join(DOWNLOADS, "bebe-brand-rooms.png")) > 20000,
+                  "브랜드관 아기방 섹션 스크린샷 저장 (390×1100)")
+            check(bad_words_in(page.content()) == [], "브랜드관(아기방 섹션): 금지어 0건")
+            page.click('#bRoomGrid .broom-card >> nth=0')
+            page.wait_for_url("**/rooms/*")
+            page.wait_for_selector("#detailPins .pin")
+            check("브라우저 집들이 침대존" in page.inner_text("#detailTitle"), "브랜드관 아기방 카드 → /rooms/<id> 이동")
+            page.set_viewport_size({"width": 390, "height": 844})
+            page.goto(B + "/", wait_until="networkidle")
             page.wait_for_selector("#homeSearch")
 
             print("─ 8. 로그아웃 → 다시 로컬 로그인 → 새 가입 → 탈퇴")

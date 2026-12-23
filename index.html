@@ -2267,6 +2267,19 @@
   .portal-card small { display: block; margin-top: 3px; font-size: calc(12px * var(--fs)); color: rgba(255, 255, 255, .72); font-weight: 600; }
   .portal-card .go { flex: 0 0 auto; min-height: 40px; display: inline-flex; align-items: center; padding: 0 13px; border-radius: 12px; background: #FFFFFF; color: #1E2028; font-size: calc(12.5px * var(--fs)); font-weight: 800; }
   .s-brand-link { color: #3B57D9; text-decoration: none; font-weight: 800; }
+
+  /* ══ 아기방 집들이 미리보기 (홈 · 2026-12-23 · 스키마 v10) ══ */
+  .rooms-preview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  .rprev-card { display: flex; flex-direction: column; text-decoration: none; color: inherit; background: #FFFFFF; border: 1px solid var(--hair); border-radius: 18px; overflow: hidden; }
+  .rprev-media { position: relative; aspect-ratio: 4 / 3; background: var(--fill); display: block; overflow: hidden; }
+  .rprev-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .rprev-body { display: block; padding: 9px 10px 11px; }
+  .rprev-zone { display: inline-block; padding: 2px 7px; border-radius: 8px; background: #EFECFD; color: #4B3E9B; font-size: calc(10px * var(--fs)); font-weight: 800; }
+  .rprev-title { display: block; margin-top: 5px; font-size: calc(12.5px * var(--fs)); font-weight: 800; letter-spacing: -0.035em; line-height: 1.35; }
+  .rprev-meta { display: block; margin-top: 3px; font-size: calc(10.5px * var(--fs)); color: var(--faint); font-weight: 700; }
+  .rprev-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .rprev-actions .btn { flex: 1 1 140px; }
+  @media (max-width: 420px) { .rooms-preview { gap: 8px; } .rprev-title { font-size: calc(11.5px * var(--fs)); } }
 </style>
 </head>
 <body>
@@ -2360,6 +2373,7 @@
     brands: null,
     brandSlug: null,
     brandDetail: null,
+    rooms: null,
     tab: sessionStorage.getItem('relay.tab') || 'home',
     wardrobeFilter: sessionStorage.getItem('relay.wardrobe') || 'all',
     sampleTrack: 'all',
@@ -2632,6 +2646,9 @@
       }
       if (!state.brands) {
         try { state.brands = (await api('brands')).brands || []; } catch (e2) { state.brands = []; }
+      }
+      if (!state.rooms) {
+        try { state.rooms = (await api('rooms')).rooms || []; } catch (e2) { state.rooms = []; }
       }
       applyMe(await api('me'));
       await loadSizeAlerts();
@@ -3283,6 +3300,30 @@
     if (clr) clr.hidden = !(state.feedQ || '').length;
   }
 
+  /* ── 아기방 집들이 미리보기 (홈) ─────────── */
+  function roomsPreviewHtml() {
+    var rooms = (state.rooms || []).slice(0, 3);
+    var cards = rooms.map(function (r) {
+      return '<a class="rprev-card" href="/rooms/' + r.id + '" data-room-id="' + r.id + '">' +
+        '<span class="rprev-media"><img src="' + esc(r.imageUrl) + '" alt="' + esc(r.title) + ' 아기방 사진" loading="lazy"></span>' +
+        '<span class="rprev-body">' +
+          '<span class="rprev-zone">' + esc(r.zone) + '</span>' +
+          '<span class="rprev-title">' + esc(r.title) + '</span>' +
+          '<span class="rprev-meta">궁금해요 ' + (r.curiousTotal || 0) + ' · + 태그 ' + (r.tagCount || 0) + '</span>' +
+        '</span>' +
+      '</a>';
+    }).join('');
+    return '<section class="sec" id="roomsPreview" aria-labelledby="roomsPreviewH">' +
+      '<div class="sec-head"><h2 id="roomsPreviewH">아기방 집들이</h2><span class="sec-meta">ROOM TOUR</span></div>' +
+      '<p class="hint" style="margin-top:2px">다른 집 아기방 구경하고, 사진 속 <b>+ 제품</b>을 눌러 어디에 놓았는지 남겨 보세요. 아기 얼굴 없이 공간·용품 사진만 올려도 좋아요.</p>' +
+      (cards ? '<div class="rooms-preview">' + cards + '</div>' : '<div class="card" style="margin-top:12px;padding:16px 18px"><p class="hint" style="margin-top:0">아직 올라온 아기방 집들이가 없어요. 첫 아기방을 올려 보세요.</p></div>') +
+      '<div class="rprev-actions">' +
+        '<a class="btn primary" href="/rooms?write=1">+ 우리 아기방 올리기</a>' +
+        '<a class="btn ghost" href="/rooms">전체 보기 →</a>' +
+      '</div>' +
+    '</section>';
+  }
+
   function viewHome() {
     var p = state.me.profile;
     var now = new Date();
@@ -3388,7 +3429,7 @@
         '<p class="hint" style="margin-top:8px"><b>기부금영수증 없는 물품 나눔</b> · 수거·검수 없이 직송 연결 — 현금 모금이 아니에요.</p>' +
       '</section>';
 
-    return heroHtml + pivotHtml + storyCardHtml() +
+    return heroHtml + pivotHtml + storyCardHtml() + roomsPreviewHtml() +
       '<section class="sec" id="feedSec">' +
         '<div class="sec-head"><h2>릴레이 탐색</h2><span class="sec-meta">월령별 · 실시간 검색</span></div>' +
         '<div id="feedWrap">' + feedInnerHtml() + '</div>' +

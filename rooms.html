@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FAF7EE">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script>try{var f=localStorage.getItem('relay.font');if(f==='sm'||f==='lg'||f==='xl')document.documentElement.setAttribute('data-font',f);}catch(e){}</script>
+<title>아기방 집들이 · 베베 릴레이</title>
+<style>
+  /* ════════════════════════════════════════════════════════════════════
+     베베 릴레이 — 아기방 집들이 (/rooms · /rooms/<id>)
+     오늘의집 '집들이'에서 착안: 사진 위 + 제품 태그 핀 → 궁금해요 · 브랜드관 연결
+     디자인 가이드: 크림 #FAF7EE · 차콜 #1E2028 · 코발트 #3B57D9 · Pretendard Variable
+       일반 카드: 순백 + 1px solid rgba(30,32,40,.08) 헤어라인 + 20px 라운드 + 그림자 없음
+       버튼: 컴팩트 패딩 + 12px 라운드 · 팝 스티커 배지는 핵심 1~2곳만
+     ════════════════════════════════════════════════════════════════════ */
+  :root {
+    --fs: 1;
+    --bg: #FAF7EE;
+    --card: #FFFFFF;
+    --fill: #F3EEE2;
+    --ink: #1E2028;
+    --sub: #5E626F;
+    --faint: #8C8F9B;
+    --hair: rgba(30, 32, 40, .08);
+    --hair-strong: rgba(30, 32, 40, .16);
+    --cobalt: #3B57D9;
+    --coral: #F4715E;
+    --stk-yellow: #F5E453;
+    --stk-mint: #9BE0D3;
+    --stk-lav: #C3BCF7;
+    --tint-mint: #E4F6F0;
+    --tint-lav: #EFECFD;
+    --tint-peach: #FDEDE6;
+    --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "AppleSDGothicNeo", "Apple SD Gothic Neo", "Apple SD 산돌고딕 Neo", "맑은 고딕", "Malgun Gothic", sans-serif;
+  }
+  html[data-font="sm"] { --fs: 0.9; }
+  html[data-font="lg"] { --fs: 1.14; }
+  html[data-font="xl"] { --fs: 1.3; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); }
+  body {
+    color: var(--ink); font-family: var(--font); font-weight: 500;
+    font-size: calc(15px * var(--fs)); line-height: 1.6; letter-spacing: -0.035em;
+    word-break: keep-all; overflow-wrap: anywhere; overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, p { margin: 0; }
+  a { color: inherit; }
+  button, input, select, textarea { font-family: inherit; letter-spacing: inherit; font-size: inherit; color: inherit; }
+  input, select, textarea { background: #FFFFFF; border: 1px solid var(--hair-strong); border-radius: 12px; padding: 10px 12px; width: 100%; outline: none; }
+  input:focus, select:focus, textarea:focus { border-color: var(--cobalt); }
+  textarea { resize: vertical; }
+
+  /* 상단 헤더 */
+  .topbar { position: sticky; top: 0; z-index: 30; background: rgba(250, 247, 238, .95); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--hair); }
+  .topbar-in { max-width: 1040px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 18px 10px; }
+  .top-back, .top-link { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 38px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--hair-strong); background: #FFFFFF; color: var(--ink); text-decoration: none; white-space: nowrap; font-size: calc(12.5px * var(--fs)); font-weight: 800; letter-spacing: -0.03em; }
+  .top-back:active, .top-link:active { background: var(--fill); }
+  .top-brand { display: inline-flex; align-items: center; gap: 7px; min-width: 0; text-decoration: none; color: var(--ink); }
+  .brand-mark { width: 30px; height: 30px; flex: 0 0 auto; border-radius: 10px; background: var(--coral); color: #FFFFFF; border: 1.5px solid #1E2028; box-shadow: 1.5px 1.5px 0 rgba(30, 32, 40, .92); display: grid; place-items: center; }
+  .brand-mark svg { width: 17px; height: 17px; }
+  .brand-name { font-size: calc(15.5px * var(--fs)); font-weight: 800; letter-spacing: -0.045em; white-space: nowrap; }
+
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px 72px; }
+  .card { background: var(--card); border: 1px solid var(--hair); border-radius: 20px; }
+
+  /* 목록 헤드 */
+  .head { padding: 26px 0 4px; }
+  .head-kicker { display: inline-block; padding: 3px 10px; border-radius: 8px; background: var(--stk-yellow); color: #1E2028; border: 1.5px solid #1E2028; box-shadow: 1.5px 1.5px 0 rgba(30, 32, 40, .9); font-size: calc(11px * var(--fs)); font-weight: 800; letter-spacing: .1em; transform: rotate(-2deg); }
+  .head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+  .head h1 { font-size: clamp(28px, 8.5vw, 44px); font-weight: 800; letter-spacing: -0.05em; line-height: 1.12; }
+  .head p.sub { margin-top: 8px; font-size: calc(13.5px * var(--fs)); color: var(--sub); font-weight: 600; line-height: 1.65; max-width: 40em; }
+  .privacy-line { margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px; background: var(--tint-mint); color: #1F5B4E; font-size: calc(12px * var(--fs)); font-weight: 800; }
+  .privacy-line svg { width: 14px; height: 14px; }
+
+  /* 버튼 */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 9px 16px; border-radius: 12px; border: 1.5px solid #1E2028; background: var(--cobalt); color: #FFFFFF; font-size: calc(13.5px * var(--fs)); font-weight: 800; letter-spacing: -0.03em; text-decoration: none; cursor: pointer; text-align: center; box-shadow: 2px 2px 0 rgba(30, 32, 40, .55); transition: transform .08s ease-out, box-shadow .08s ease-out, background-color .15s; }
+  .btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(30, 32, 40, .55); }
+  .btn.ghost { background: #FFFFFF; color: #1E2028; border: 1px solid var(--hair-strong); box-shadow: none; }
+  .btn.dark { background: #1E2028; color: #FFFFFF; }
+  .btn.wide { width: 100%; }
+  .btn.small { min-height: 38px; padding: 7px 12px; font-size: calc(12.5px * var(--fs)); }
+
+  /* 공간 필터 칩 */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .chip-btn { min-height: 38px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--hair-strong); background: #FFFFFF; color: var(--ink); font-size: calc(12.5px * var(--fs)); font-weight: 800; letter-spacing: -0.03em; cursor: pointer; }
+  .chip-btn[aria-pressed="true"] { background: #1E2028; color: #FFFFFF; border-color: #1E2028; }
+
+  /* 카드 그리드 */
+  .room-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 16px; }
+  .room-card { background: var(--card); border: 1px solid var(--hair); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; }
+  .room-media { position: relative; display: block; aspect-ratio: 4 / 3; background: var(--fill); overflow: hidden; }
+  .room-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .room-card-body { padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 6px; }
+  .room-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .zone-chip { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 8px; background: var(--tint-lav); color: #4B3E9B; font-size: calc(11.5px * var(--fs)); font-weight: 800; }
+  .zone-chip.mint { background: var(--tint-mint); color: #1F5B4E; }
+  .zone-chip.peach { background: var(--tint-peach); color: #8A3A22; }
+  .tag-ex { display: inline-block; padding: 1px 7px; border-radius: 8px; background: var(--fill); color: var(--sub); font-size: calc(10.5px * var(--fs)); font-weight: 800; letter-spacing: -0.02em; vertical-align: 1px; }
+  .room-card-title { font-size: calc(17px * var(--fs)); font-weight: 800; letter-spacing: -0.04em; line-height: 1.35; text-decoration: none; color: var(--ink); }
+  .room-card-sub { font-size: calc(12.5px * var(--fs)); color: var(--sub); font-weight: 600; }
+  .room-card-stats { font-size: calc(12px * var(--fs)); color: var(--faint); font-weight: 700; }
+
+  /* 사진 위 + 태그 핀 */
+  .pins { position: absolute; inset: 0; pointer-events: none; }
+  .pin {
+    position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
+    width: 30px; height: 30px; border-radius: 50%; border: 2px solid #1E2028;
+    background: #FFFFFF; color: #1E2028; display: grid; place-items: center;
+    font-size: 18px; font-weight: 800; line-height: 1; cursor: pointer; padding: 0;
+    box-shadow: 0 2px 6px rgba(30, 32, 40, .22);
+  }
+  .pin:hover, .pin.active { background: var(--cobalt); color: #FFFFFF; border-color: var(--cobalt); }
+  .pin::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .9); opacity: 0; }
+  .pin.active::after { opacity: 1; }
+  .pin-num { font-size: 13px; }
+
+  /* 상세 */
+  .back-link { display: inline-flex; align-items: center; min-height: 40px; margin-top: 14px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--hair-strong); background: #FFFFFF; color: var(--ink); font-size: calc(12.5px * var(--fs)); font-weight: 800; text-decoration: none; }
+  .detail-card { margin-top: 12px; overflow: hidden; }
+  .detail-photo { position: relative; aspect-ratio: 4 / 3; background: var(--fill); }
+  .detail-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .detail-info { padding: 18px 20px 22px; }
+  .detail-info h1 { margin-top: 10px; font-size: calc(23px * var(--fs)); font-weight: 800; letter-spacing: -0.045em; line-height: 1.28; }
+  .detail-meta { margin-top: 8px; font-size: calc(12.5px * var(--fs)); color: var(--sub); font-weight: 600; }
+  .detail-body { margin-top: 12px; font-size: calc(14px * var(--fs)); line-height: 1.7; color: var(--ink); white-space: pre-line; }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .tag-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--hair-strong); background: #FFFFFF; color: var(--ink); font-size: calc(12.5px * var(--fs)); font-weight: 700; cursor: pointer; }
+  .tag-pill b { font-weight: 800; }
+  .tag-pill .cur { color: var(--cobalt); font-weight: 800; }
+  .tag-pill .relayed-dot { font-size: calc(10.5px * var(--fs)); padding: 1px 6px; border-radius: 8px; background: var(--tint-mint); color: #1F5B4E; font-weight: 800; }
+  .detail-cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+  /* 태그 팝오버 (하단) */
+  .tag-pop { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); display: flex; justify-content: center; }
+  .tag-pop-card { width: 100%; max-width: 560px; padding: 16px 18px 16px; border-radius: 22px; background: #FFFFFF; border: 1px solid var(--hair-strong); box-shadow: 0 10px 30px rgba(30, 32, 40, .18); }
+  .tag-pop-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .tag-pop-label { font-size: calc(17px * var(--fs)); font-weight: 800; letter-spacing: -0.04em; line-height: 1.35; }
+  .tag-pop-brand { margin-top: 3px; font-size: calc(12.5px * var(--fs)); color: var(--sub); font-weight: 600; }
+  .pop-x { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 12px; border: 1px solid var(--hair-strong); background: #FFFFFF; font-size: 16px; font-weight: 800; cursor: pointer; }
+  .pop-relayed { display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; padding: 4px 10px; border-radius: 10px; background: var(--tint-mint); color: #1F5B4E; font-size: calc(12px * var(--fs)); font-weight: 800; }
+  .tag-pop-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+  .curious-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 8px 14px; border-radius: 12px; border: 1.5px solid #1E2028; background: #FFFFFF; color: #1E2028; font-size: calc(13px * var(--fs)); font-weight: 800; cursor: pointer; }
+  .curious-btn svg { width: 17px; height: 17px; }
+  .curious-btn[aria-pressed="true"] { background: var(--coral); color: #FFFFFF; border-color: #1E2028; }
+  .curious-btn .n { font-variant-numeric: tabular-nums; }
+
+  /* 글쓰기 시트 */
+  .sheet-wrap { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; }
+  .sheet-back { position: absolute; inset: 0; background: rgba(30, 32, 40, .42); }
+  .sheet { position: relative; z-index: 2; width: 100%; max-width: 620px; max-height: 92vh; overflow-y: auto; border-radius: 24px 24px 0 0; background: var(--card); border: 1px solid var(--hair); border-bottom: 0; padding: 18px 18px calc(20px + env(safe-area-inset-bottom)); }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .sheet-head h2 { font-size: calc(19px * var(--fs)); font-weight: 800; letter-spacing: -0.04em; }
+  .sheet-x { width: 36px; height: 36px; border-radius: 12px; border: 1px solid var(--hair-strong); background: #FFFFFF; font-size: 16px; font-weight: 800; cursor: pointer; }
+  .fld { margin-top: 14px; }
+  .fld-label { display: block; font-size: calc(12px * var(--fs)); font-weight: 800; color: var(--sub); margin-bottom: 6px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt-btn { min-height: 40px; padding: 0 13px; border-radius: 12px; border: 1px solid var(--hair-strong); background: #FFFFFF; font-size: calc(12.5px * var(--fs)); font-weight: 800; cursor: pointer; }
+  .opt-btn[aria-pressed="true"] { background: #1E2028; color: #FFFFFF; border-color: #1E2028; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .hint { margin-top: 6px; font-size: calc(12px * var(--fs)); color: var(--sub); line-height: 1.6; }
+  .cover-opts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .cover-btn { position: relative; aspect-ratio: 4 / 3; padding: 0; border-radius: 12px; border: 2px solid transparent; background: var(--fill) center / cover no-repeat; cursor: pointer; overflow: hidden; }
+  .cover-btn span { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 0; background: rgba(30, 32, 40, .6); color: #FFFFFF; font-size: calc(10px * var(--fs)); font-weight: 800; }
+  .cover-btn[aria-pressed="true"] { border-color: var(--cobalt); }
+  .upload-line { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: calc(12.5px * var(--fs)); font-weight: 800; }
+  .upload-line input { padding: 6px; }
+  .rw-canvas { position: relative; margin-top: 10px; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: var(--fill); border: 1px solid var(--hair); cursor: crosshair; }
+  .rw-canvas img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .rw-canvas-hint { position: absolute; left: 10px; bottom: 10px; padding: 4px 9px; border-radius: 10px; background: rgba(30, 32, 40, .72); color: #FFFFFF; font-size: calc(11px * var(--fs)); font-weight: 700; pointer-events: none; }
+  .rw-pin { position: absolute; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; background: var(--cobalt); color: #FFFFFF; border: 2px solid #FFFFFF; display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+  .rw-tags { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .rw-tag-row { padding: 10px; border-radius: 14px; background: var(--fill); display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; }
+  .rw-tag-row .num { width: 26px; height: 26px; border-radius: 50%; background: var(--cobalt); color: #FFFFFF; display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+  .rw-tag-fields { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .rw-tag-line { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .rw-tag-row input[type="text"], .rw-tag-row select { padding: 8px 10px; font-size: calc(12.5px * var(--fs)); }
+  .rw-check { display: inline-flex; align-items: center; gap: 6px; font-size: calc(12px * var(--fs)); font-weight: 700; }
+  .rw-check input { width: auto; }
+  .rw-del { width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--hair-strong); background: #FFFFFF; font-size: 14px; font-weight: 800; cursor: pointer; }
+  .rw-error { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: var(--tint-peach); color: #8A3A22; font-size: calc(12.5px * var(--fs)); font-weight: 700; }
+  .sheet-note { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: var(--fill); font-size: calc(13px * var(--fs)); color: var(--sub); font-weight: 600; }
+  .sheet-note a { color: var(--cobalt); font-weight: 800; }
+
+  .empty-box { margin-top: 18px; padding: 28px 18px; text-align: center; }
+  .empty-box b { display: block; font-size: calc(16px * var(--fs)); font-weight: 800; }
+  .empty-box p { margin-top: 6px; font-size: calc(13px * var(--fs)); color: var(--sub); }
+
+  .foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--hair); }
+  .foot a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 13px; border-radius: 12px; border: 1px solid var(--hair); background: #FFFFFF; color: var(--ink); font-size: calc(12.5px * var(--fs)); font-weight: 700; text-decoration: none; }
+
+  @media (min-width: 700px) {
+    .room-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wrap { padding: 0 28px 88px; }
+    .sheet { border-radius: 24px; margin-bottom: 24px; }
+    .sheet-wrap { align-items: center; }
+  }
+  @media (min-width: 1024px) {
+    .room-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 440px) { .brand-name { display: none; } }
+  @media (max-width: 380px) { .wrap { padding: 0 16px 64px; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="top-back" href="/">← 베베 릴레이</a>
+    <a class="top-brand" href="/" aria-label="베베 릴레이 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 21V10" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12 11C12 7 8.5 4.5 5 5c0 3.8 3 6 7 6z" fill="#fff"/><path d="M12 9c0-3 2.8-5.2 6-5 0 3.2-2.4 5-6 5z" fill="#fff" opacity=".85"/></svg>
+      </span>
+      <span class="brand-name">베베 릴레이</span>
+    </a>
+    <a class="top-link" href="/brands">브랜드관</a>
+  </div>
+</header>
+
+<main id="roomsPage">
+  <section id="listView" hidden>
+    <div class="wrap">
+      <div class="head">
+        <span class="head-kicker">BABY ROOM TOUR</span>
+        <div class="head-row">
+          <div>
+            <h1>아기방 집들이</h1>
+            <p class="sub">다른 집 아기방 구경하고, 사진 속 <b>+ 제품</b>을 눌러 어디에 놓았는지·얼마나 궁금한지 남겨 보세요.</p>
+          </div>
+          <button type="button" class="btn" id="writeOpen">+ 우리 아기방 올리기</button>
+        </div>
+        <div class="privacy-line" id="privacyLine">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 3v6c0 4.4-3 7.4-7 9-4-1.6-7-4.6-7-9V6l7-3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          아기 얼굴 없이 공간·용품 사진만 올려도 좋아요
+        </div>
+      </div>
+      <div class="chips" id="zoneChips" role="group" aria-label="공간 필터"></div>
+      <div class="room-grid" id="roomGrid"></div>
+      <div class="card empty-box" id="listEmpty" hidden><b>아직 이 공간의 아기방 집들이가 없어요</b><p>첫 번째 아기방을 올려 보세요.</p></div>
+      <footer class="foot">
+        <a href="/">베베 릴레이 홈 →</a>
+        <a href="/brands">브랜드관 목록 →</a>
+        <a href="/story">브랜드 스토리 →</a>
+      </footer>
+    </div>
+  </section>
+
+  <section id="detailView" hidden>
+    <div class="wrap" id="detailWrap"></div>
+  </section>
+</main>
+
+<!-- + 태그 팝오버 -->
+<div id="tagPop" class="tag-pop" hidden>
+  <div class="tag-pop-card card" role="dialog" aria-modal="false" aria-labelledby="popLabel">
+    <div class="tag-pop-top">
+      <div>
+        <div class="tag-pop-label" id="popLabel"></div>
+        <div class="tag-pop-brand" id="popBrandName"></div>
+      </div>
+      <button type="button" class="pop-x" id="popClose" aria-label="태그 닫기">✕</button>
+    </div>
+    <span class="pop-relayed" id="popRelayed" hidden>릴레이로 받았어요</span>
+    <div class="tag-pop-actions">
+      <button type="button" class="curious-btn" id="popCurious" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4c-.3 0-.6-.1-.8-.3C6.4 15.9 3 12.9 3 9.2 3 6.3 5.2 4 8 4c1.6 0 3.1.8 4 2 .9-1.2 2.4-2 4-2 2.8 0 5 2.3 5 5.2 0 3.7-3.4 6.7-8.2 10.9-.2.2-.5.3-.8.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <span>궁금해요</span> <span class="n" id="popCuriousCount">0</span>
+      </button>
+      <a class="btn ghost" id="popBrand" href="#" hidden>브랜드관 보러가기 →</a>
+    </div>
+  </div>
+</div>
+
+<!-- 우리 아기방 올리기 시트 -->
+<div id="writeWrap" class="sheet-wrap" hidden>
+  <div class="sheet-back" id="writeBack"></div>
+  <div class="sheet card" role="dialog" aria-modal="true" aria-labelledby="rwHead">
+    <div class="sheet-head">
+      <h2 id="rwHead">우리 아기방 올리기</h2>
+      <button type="button" class="sheet-x" id="rwClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-note" id="rwLoginNote" hidden>아기방 집들이는 <b>로그인 후</b> 올릴 수 있어요.<br><a href="/">베베 릴레이에서 로그인하러 가기 →</a></div>
+    <form id="rwForm" hidden novalidate>
+      <div class="fld">
+        <span class="fld-label">공간</span>
+        <div class="opts" id="rwZone" role="group" aria-label="공간 선택"></div>
+      </div>
+      <div class="fld">
+        <label class="fld-label" for="rwTitle">제목</label>
+        <input id="rwTitle" type="text" maxlength="60" placeholder="예: 낮잠이 길어진 침대존">
+      </div>
+      <div class="two">
+        <div>
+          <label class="fld-label" for="rwMonths">아기 개월 수 <span style="font-weight:600">(선택)</span></label>
+          <input id="rwMonths" type="number" min="0" max="60" inputmode="numeric" placeholder="6">
+        </div>
+        <div>
+          <label class="fld-label" for="rwArea">공간 크기 <span style="font-weight:600">(선택)</span></label>
+          <input id="rwArea" type="text" maxlength="30" placeholder="3평 · 거실 코너">
+        </div>
+      </div>
+      <div class="fld">
+        <label class="fld-label" for="rwBody">짧은 소개 · 팁</label>
+        <textarea id="rwBody" rows="2" maxlength="500" placeholder="예: 수유등은 주황빛으로 낮게 두고, 기저귀는 한 손에 닿게 모았어요."></textarea>
+      </div>
+      <div class="fld">
+        <span class="fld-label">대표 사진 — 기본 공간 커버 고르기</span>
+        <div class="cover-opts" id="rwCovers"></div>
+        <label class="upload-line" for="rwPhoto">또는 사진 올리기
+          <input id="rwPhoto" type="file" accept="image/jpeg,image/png,image/webp">
+        </label>
+        <p class="hint">아기 얼굴 없이 공간·용품 사진만 올려도 좋아요. 사진을 올리지 않으면 고른 공간의 기본 일러스트가 대표 사진이 돼요.</p>
+      </div>
+      <div class="fld">
+        <span class="fld-label">사진 위 + 태그 — 사진을 눌러 제품 위치를 찍어 보세요</span>
+        <div class="rw-canvas" id="rwCanvas">
+          <img id="rwImg" alt="아기방 사진 미리보기">
+          <div class="pins" id="rwPins"></div>
+          <span class="rw-canvas-hint">터치해서 + 태그 위치 찍기</span>
+        </div>
+        <div class="rw-tags" id="rwTags"></div>
+      </div>
+      <p class="rw-error" id="rwError" hidden></p>
+      <button type="submit" class="btn wide" id="rwSubmit" style="margin-top:14px">아기방 올리기</button>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var ZONES = ['침대존', '수유존', '이유식존', '놀이방', '전체방'];
+  var state = {
+    rooms: [], covers: {}, zones: ZONES, listZone: '', room: null, brands: [],
+    loggedIn: false, me: null, activeTag: null, pendingTags: [], coverZone: '침대존',
+    uploadUrl: '', busy: false
+  };
+
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function el(id) { return document.getElementById(id); }
+  function api(path, opts) {
+    opts = opts || {};
+    var headers = { 'Accept': 'application/json' };
+    if (opts.body && !(opts.body instanceof FormData)) headers['Content-Type'] = 'application/json';
+    return fetch(path, {
+      method: opts.method || 'GET', headers: headers, body: opts.body || undefined, credentials: 'same-origin'
+    }).then(function (res) { return res.json().catch(function () { return {}; }).then(function (data) {
+      if (!res.ok || data.ok === false) throw new Error(data.error || ('HTTP ' + res.status));
+      return data;
+    }); });
+  }
+  function zoneClass(z) { return z === '수유존' ? ' mint' : (z === '이유식존' ? ' peach' : ''); }
+  function fmtDate(s) { var t = String(s || '').slice(0, 10); return t ? t.replace(/-/g, '.') : ''; }
+  function metaLine(room) {
+    var bits = [];
+    if (room.babyMonths != null) bits.push('만 ' + room.babyMonths + '개월');
+    if (room.areaText) bits.push(room.areaText);
+    if (room.authorName) bits.push(room.authorName);
+    return bits.join(' · ');
+  }
+  function pinsHtml(room) {
+    return (room.tags || []).map(function (t) {
+      return '<button type="button" class="pin" data-tag-id="' + t.id + '" data-room-id="' + room.id + '"' +
+        ' style="left:' + Number(t.posX) + '%;top:' + Number(t.posY) + '%"' +
+        ' aria-label="' + esc(t.label) + ' 태그">+</button>';
+    }).join('');
+  }
+  function findTag(tagId, roomId) {
+    var list = state.room ? [state.room] : state.rooms;
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      if (roomId && r.id !== roomId) continue;
+      for (var j = 0; j < (r.tags || []).length; j++) {
+        if (r.tags[j].id === tagId) return { room: r, tag: r.tags[j] };
+      }
+    }
+    return null;
+  }
+
+  /* ── 태그 팝오버 ─────────────────────────── */
+  function openPop(tagId, roomId) {
+    var found = findTag(tagId, roomId);
+    if (!found) return;
+    state.activeTag = found.tag;
+    var t = found.tag;
+    el('popLabel').textContent = t.label;
+    el('popBrandName').textContent = t.brandName ? t.brandName + ' 제품' : '브랜드 미지정';
+    el('popRelayed').hidden = !t.isRelayed;
+    var brand = el('popBrand');
+    if (t.brandSlug) {
+      brand.hidden = false;
+      brand.setAttribute('href', '/brands/' + encodeURIComponent(t.brandSlug));
+      brand.textContent = (t.brandName ? t.brandName : '브랜드') + ' 브랜드관 보러가기 →';
+    } else {
+      brand.hidden = true;
+      brand.setAttribute('href', '#');
+    }
+    el('popCuriousCount').textContent = String(t.curiousCount);
+    el('popCurious').setAttribute('aria-pressed', t.curioused ? 'true' : 'false');
+    [].forEach.call(document.querySelectorAll('.pin'), function (p) {
+      p.classList.toggle('active', Number(p.getAttribute('data-tag-id')) === t.id);
+    });
+    el('tagPop').hidden = false;
+  }
+  function closePop() {
+    el('tagPop').hidden = true;
+    state.activeTag = null;
+    [].forEach.call(document.querySelectorAll('.pin'), function (p) { p.classList.remove('active'); });
+  }
+  function toggleCurious() {
+    var t = state.activeTag;
+    if (!t) return;
+    var btn = el('popCurious');
+    if (btn.disabled) return;
+    btn.disabled = true;
+    api('/api/room-tags/' + t.id + '/curious', { method: 'POST', body: '{}' }).then(function (d) {
+      t.curiousCount = d.curiousCount;
+      t.curioused = !!d.curioused;
+      el('popCuriousCount').textContent = String(d.curiousCount);
+      btn.setAttribute('aria-pressed', d.curioused ? 'true' : 'false');
+      [].forEach.call(document.querySelectorAll('[data-count-tag="' + t.id + '"]'), function (n) {
+        n.textContent = String(d.curiousCount);
+      });
+      btn.disabled = false;
+    }).catch(function (e) { btn.disabled = false; alert(e.message || '잠시 문제가 생겼어요.'); });
+  }
+
+  /* ── 목록 ─────────────────────────────── */
+  function renderChips() {
+    var zones = ['전체'].concat(ZONES);
+    el('zoneChips').innerHTML = zones.map(function (z) {
+      var on = (state.listZone || '전체') === z;
+      return '<button type="button" class="chip-btn" data-zone="' + esc(z) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(z) + '</button>';
+    }).join('');
+  }
+  function renderList() {
+    el('listView').hidden = false;
+    el('detailView').hidden = true;
+    renderChips();
+    var rooms = state.rooms || [];
+    el('listEmpty').hidden = rooms.length > 0;
+    el('roomGrid').innerHTML = rooms.map(function (r) {
+      return '<article class="room-card" data-id="' + r.id + '">' +
+        '<div class="room-media">' +
+          '<a href="/rooms/' + r.id + '" aria-label="' + esc(r.title) + ' 자세히 보기">' +
+            '<img src="' + esc(r.imageUrl) + '" alt="' + esc(r.title) + ' 아기방 사진" loading="lazy">' +
+          '</a>' +
+          '<div class="pins">' + pinsHtml(r) + '</div>' +
+        '</div>' +
+        '<div class="room-card-body">' +
+          '<div class="room-card-meta"><span class="zone-chip' + zoneClass(r.zone) + '">' + esc(r.zone) + '</span>' +
+            (r.isSeed ? '<span class="tag-ex">예시 집들이</span>' : '') + '</div>' +
+          '<a class="room-card-title" href="/rooms/' + r.id + '">' + esc(r.title) + '</a>' +
+          '<p class="room-card-sub">' + esc(metaLine(r)) + '</p>' +
+          '<p class="room-card-stats">궁금해요 ' + (r.curiousTotal || 0) + ' · + 태그 ' + (r.tagCount || 0) + '개' +
+            (r.relayedCount ? ' · 릴레이로 받은 제품 ' + r.relayedCount + '개' : '') + '</p>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+  function loadList(zone) {
+    state.listZone = zone || '';
+    var qs = state.listZone && state.listZone !== '전체' ? ('?zone=' + encodeURIComponent(state.listZone)) : '';
+    return api('/api/rooms' + qs).then(function (d) {
+      state.rooms = d.rooms || [];
+      state.covers = d.covers || {};
+      state.zones = d.zones || ZONES;
+      renderList();
+    });
+  }
+
+  /* ── 상세 ─────────────────────────────── */
+  function renderDetail() {
+    var r = state.room;
+    if (!r) return;
+    el('listView').hidden = true;
+    el('detailView').hidden = false;
+    el('detailWrap').innerHTML =
+      '<a class="back-link" href="/rooms">← 아기방 집들이 전체</a>' +
+      '<article class="card detail-card">' +
+        '<div class="detail-photo" id="detailPhoto">' +
+          '<img src="' + esc(r.imageUrl) + '" alt="' + esc(r.title) + ' 아기방 사진">' +
+          '<div class="pins" id="detailPins">' + pinsHtml(r) + '</div>' +
+        '</div>' +
+        '<div class="detail-info">' +
+          '<div class="room-card-meta"><span class="zone-chip' + zoneClass(r.zone) + '">' + esc(r.zone) + '</span>' +
+            (r.isSeed ? '<span class="tag-ex">예시 집들이</span>' : '') + '</div>' +
+          '<h1 id="detailTitle">' + esc(r.title) + '</h1>' +
+          '<p class="detail-meta">' + esc(metaLine(r)) + ' · ' + esc(fmtDate(r.createdAt)) + '</p>' +
+          (r.body ? '<p class="detail-body">' + esc(r.body) + '</p>' : '') +
+          '<div class="tag-list" id="detailTagList">' + (r.tags || []).map(function (t) {
+            return '<button type="button" class="tag-pill" data-tag-id="' + t.id + '" data-room-id="' + r.id + '">' +
+              (t.isRelayed ? '<span class="relayed-dot">릴레이</span>' : '') +
+              '<b>' + esc(t.label) + '</b>' +
+              (t.brandName ? '<span>' + esc(t.brandName) + '</span>' : '') +
+              '<span class="cur">궁금해요 <span data-count-tag="' + t.id + '">' + t.curiousCount + '</span></span></button>';
+          }).join('') + '</div>' +
+          '<p class="hint">사진 위 <b>+</b> 를 누르면 제품 정보와 브랜드관으로 이어져요.</p>' +
+          '<div class="detail-cta">' +
+            '<a class="btn ghost" href="/rooms">다른 아기방 구경하기</a>' +
+            '<a class="btn ghost" href="/rooms?write=1">+ 우리 아기방 올리기</a>' +
+          '</div>' +
+        '</div>' +
+      '</article>' +
+      '<footer class="foot"><a href="/">베베 릴레이 홈 →</a><a href="/brands">브랜드관 목록 →</a></footer>';
+    document.title = r.title + ' · 아기방 집들이 · 베베 릴레이';
+  }
+  function loadDetail(id) {
+    return api('/api/rooms/' + encodeURIComponent(id)).then(function (d) {
+      state.room = d.room;
+      renderDetail();
+    }).catch(function () {
+      el('listView').hidden = true;
+      el('detailView').hidden = false;
+      el('detailWrap').innerHTML = '<div class="card empty-box" style="margin-top:24px"><b>아기방을 찾지 못했어요</b><p>주소가 바뀌었거나 없는 집들이예요.</p><div style="margin-top:14px"><a class="btn ghost" href="/rooms">아기방 집들이 목록 보기</a></div></div>';
+    });
+  }
+
+  /* ── 글쓰기 시트 ─────────────────────────── */
+  function openWrite() {
+    el('writeWrap').hidden = false;
+    if (!state.loggedIn) {
+      el('rwLoginNote').hidden = false;
+      el('rwForm').hidden = true;
+      return;
+    }
+    el('rwLoginNote').hidden = true;
+    el('rwForm').hidden = false;
+    el('rwError').hidden = true;
+    state.pendingTags = [];
+    state.uploadUrl = '';
+    state.coverZone = '침대존';
+    el('rwTitle').value = '';
+    el('rwMonths').value = '';
+    el('rwArea').value = '';
+    el('rwBody').value = '';
+    el('rwPhoto').value = '';
+    renderWriteZones();
+    renderCovers();
+    refreshCanvas();
+    renderPendingTags();
+  }
+  function closeWrite() { el('writeWrap').hidden = true; }
+  function renderWriteZones() {
+    el('rwZone').innerHTML = ZONES.map(function (z) {
+      return '<button type="button" class="opt-btn" data-wzone="' + esc(z) + '" aria-pressed="' + (state.coverZone === z ? 'true' : 'false') + '">' + esc(z) + '</button>';
+    }).join('');
+  }
+  function renderCovers() {
+    el('rwCovers').innerHTML = ZONES.map(function (z) {
+      return '<button type="button" class="cover-btn" data-cover="' + esc(z) + '" aria-pressed="' + (state.coverZone === z ? 'true' : 'false') + '"' +
+        ' style="background-image:url(&quot;' + esc(state.covers[z] || '') + '&quot;)" aria-label="' + esc(z) + ' 기본 커버"><span>' + esc(z) + '</span></button>';
+    }).join('');
+  }
+  function currentWriteImage() {
+    return state.uploadUrl || state.covers[state.coverZone] || '';
+  }
+  function refreshCanvas() {
+    el('rwImg').src = currentWriteImage();
+    el('rwPins').innerHTML = state.pendingTags.map(function (t, i) {
+      return '<span class="rw-pin" style="left:' + t.posX + '%;top:' + t.posY + '%">' + (i + 1) + '</span>';
+    }).join('');
+  }
+  function renderPendingTags() {
+    var brandOpts = '<option value="">브랜드 없음</option>' + state.brands.map(function (b) {
+      return '<option value="' + esc(b.slug) + '">' + esc(b.name) + '</option>';
+    }).join('');
+    el('rwTags').innerHTML = state.pendingTags.map(function (t, i) {
+      return '<div class="rw-tag-row" data-idx="' + i + '">' +
+        '<span class="num">' + (i + 1) + '</span>' +
+        '<div class="rw-tag-fields">' +
+          '<div class="rw-tag-line">' +
+            '<input type="text" class="rw-tag-label" maxlength="40" placeholder="제품명 (예: 기모 우주복)" value="' + esc(t.label) + '">' +
+            '<select class="rw-tag-brand">' + brandOpts + '</select>' +
+          '</div>' +
+          '<label class="rw-check"><input type="checkbox" class="rw-tag-relayed"' + (t.isRelayed ? ' checked' : '') + '> 릴레이로 받았어요</label>' +
+        '</div>' +
+        '<button type="button" class="rw-del" data-del="' + i + '" aria-label="태그 삭제">✕</button>' +
+      '</div>';
+    }).join('');
+    [].forEach.call(el('rwTags').querySelectorAll('.rw-tag-row'), function (row) {
+      var idx = Number(row.getAttribute('data-idx'));
+      var sel = row.querySelector('.rw-tag-brand');
+      sel.value = state.pendingTags[idx].brandSlug || '';
+      row.querySelector('.rw-tag-label').addEventListener('input', function (e) { state.pendingTags[idx].label = e.target.value; });
+      sel.addEventListener('change', function (e) { state.pendingTags[idx].brandSlug = e.target.value; });
+      row.querySelector('.rw-tag-relayed').addEventListener('change', function (e) { state.pendingTags[idx].isRelayed = e.target.checked; });
+    });
+  }
+  function addPendingTag(ev) {
+    var box = el('rwCanvas');
+    var rect = box.getBoundingClientRect();
+    var px = Math.max(2, Math.min(98, ((ev.clientX - rect.left) / rect.width) * 100));
+    var py = Math.max(2, Math.min(98, ((ev.clientY - rect.top) / rect.height) * 100));
+    state.pendingTags.push({ label: '', brandSlug: '', isRelayed: false, posX: Math.round(px * 10) / 10, posY: Math.round(py * 10) / 10 });
+    refreshCanvas();
+    renderPendingTags();
+    var inputs = el('rwTags').querySelectorAll('.rw-tag-label');
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  }
+  function submitWrite(ev) {
+    if (ev) ev.preventDefault();
+    var errBox = el('rwError');
+    errBox.hidden = true;
+    function fail(msg) { errBox.textContent = msg; errBox.hidden = false; }
+    var title = el('rwTitle').value.trim();
+    if (!title) { fail('아기방 제목을 적어 주세요.'); return; }
+    var payload = {
+      title: title, zone: state.coverZone,
+      babyMonths: el('rwMonths').value === '' ? null : Number(el('rwMonths').value),
+      areaText: el('rwArea').value.trim(), body: el('rwBody').value.trim(),
+      imageUrl: state.uploadUrl || '', coverZone: state.coverZone,
+      tags: state.pendingTags.filter(function (t) { return String(t.label || '').trim(); }).map(function (t) {
+        return { label: t.label.trim(), brandSlug: t.brandSlug || '', isRelayed: !!t.isRelayed, posX: t.posX, posY: t.posY };
+      })
+    };
+    if (state.busy) return;
+    state.busy = true;
+    el('rwSubmit').disabled = true;
+    api('/api/rooms', { method: 'POST', body: JSON.stringify(payload) }).then(function (d) {
+      state.busy = false;
+      el('rwSubmit').disabled = false;
+      closeWrite();
+      window.location.href = '/rooms/' + d.room.id + (d.pointsAwarded ? '?posted=1&points=' + d.pointsAwarded : '');
+    }).catch(function (e) {
+      state.busy = false;
+      el('rwSubmit').disabled = false;
+      fail(e.message || '올리지 못했어요. 다시 해 주세요.');
+    });
+  }
+  function uploadPhoto(file) {
+    if (!file) return;
+    var fd = new FormData();
+    fd.append('photo', file);
+    el('rwError').hidden = true;
+    fetch('/api/photos', { method: 'POST', body: fd, credentials: 'same-origin' })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok || d.ok === false) throw new Error(d.error || '사진을 올리지 못했어요.'); return d; }); })
+      .then(function (d) { state.uploadUrl = d.url; refreshCanvas(); })
+      .catch(function (e) { el('rwError').textContent = e.message || '사진을 올리지 못했어요.'; el('rwError').hidden = false; });
+  }
+
+  /* ── 이벤트 ─────────────────────────────── */
+  document.addEventListener('click', function (ev) {
+    var pin = ev.target.closest ? ev.target.closest('.pin') : null;
+    if (pin) { ev.preventDefault(); ev.stopPropagation(); openPop(Number(pin.getAttribute('data-tag-id')), Number(pin.getAttribute('data-room-id'))); return; }
+    var pill = ev.target.closest ? ev.target.closest('.tag-pill') : null;
+    if (pill) { ev.preventDefault(); openPop(Number(pill.getAttribute('data-tag-id')), Number(pill.getAttribute('data-room-id'))); return; }
+    var chip = ev.target.closest ? ev.target.closest('#zoneChips .chip-btn') : null;
+    if (chip) { loadList(chip.getAttribute('data-zone')); return; }
+    if (ev.target.closest && ev.target.closest('#writeOpen')) { openWrite(); return; }
+    if (ev.target.id === 'writeBack' || (ev.target.closest && ev.target.closest('#rwClose'))) { closeWrite(); return; }
+    var wz = ev.target.closest ? ev.target.closest('[data-wzone]') : null;
+    if (wz) {
+      state.coverZone = wz.getAttribute('data-wzone');
+      state.uploadUrl = '';
+      el('rwPhoto').value = '';
+      renderWriteZones(); renderCovers(); refreshCanvas();
+      return;
+    }
+    var cv = ev.target.closest ? ev.target.closest('[data-cover]') : null;
+    if (cv) {
+      state.coverZone = cv.getAttribute('data-cover');
+      state.uploadUrl = '';
+      el('rwPhoto').value = '';
+      renderWriteZones(); renderCovers(); refreshCanvas();
+      return;
+    }
+    var del = ev.target.closest ? ev.target.closest('[data-del]') : null;
+    if (del) {
+      state.pendingTags.splice(Number(del.getAttribute('data-del')), 1);
+      refreshCanvas(); renderPendingTags();
+      return;
+    }
+    if (ev.target.closest && ev.target.closest('#popCurious')) { toggleCurious(); return; }
+    if (ev.target.closest && ev.target.closest('#popClose')) { closePop(); return; }
+  });
+  el('rwCanvas').addEventListener('click', addPendingTag);
+  el('rwPhoto').addEventListener('change', function (e) { uploadPhoto(e.target.files && e.target.files[0]); });
+  el('rwForm').addEventListener('submit', submitWrite);
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') { if (!el('tagPop').hidden) closePop(); else if (!el('writeWrap').hidden) closeWrite(); }
+  });
+
+  /* ── 시작 ─────────────────────────────── */
+  function boot() {
+    var path = window.location.pathname.replace(/\/+$/, '');
+    var parts = path.split('/');
+    var isDetail = parts[1] === 'rooms' && parts[2];
+    Promise.all([
+      api('/api/me').catch(function () { return {}; }),
+      api('/api/brands').then(function (d) { return d.brands || []; }).catch(function () { return []; })
+    ]).then(function (res) {
+      state.me = res[0];
+      state.loggedIn = !!(state.me && state.me.auth && state.me.auth.loggedIn);
+      state.brands = res[1] || [];
+      if (isDetail) {
+        return loadDetail(decodeURIComponent(parts[2])).then(function () {
+          var qs = null; try { qs = new URLSearchParams(window.location.search); } catch (e) {}
+          if (qs && qs.get('posted') === '1') {
+            var pts = qs.get('points');
+            setNotice('아기방을 올렸어요!' + (pts && Number(pts) > 0 ? ' 첫 집들이 +' + pts + 'P' : ''));
+          }
+        });
+      }
+      return loadList('').then(function () {
+        var qs = null; try { qs = new URLSearchParams(window.location.search); } catch (e) {}
+        if (qs && qs.get('write') === '1') openWrite();
+      });
+    }).catch(function () {
+      el('listView').hidden = false;
+      el('roomGrid').innerHTML = '<div class="card empty-box" style="grid-column:1/-1"><b>아기방 집들이를 불러오지 못했어요</b><p>잠시 뒤에 다시 열어 주세요.</p></div>';
+    });
+  }
+  function setNotice(msg) {
+    var n = document.createElement('div');
+    n.id = 'roomNotice';
+    n.textContent = msg;
+    n.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:90;background:#1E2028;color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;font-size:13px;max-width:90vw;text-align:center;';
+    document.body.appendChild(n);
+    setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 3200);
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

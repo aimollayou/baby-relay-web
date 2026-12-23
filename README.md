@@ -60,9 +60,10 @@ relay-web/
 ├── index.html             화면 전체(표준 HTML/CSS/JS, 외부 리소스 0) — 로그인·가입·홈·옷장·층 지도·옷 여정·선배 등급·샘플·브랜드관(/브랜드 상세·데이터 지표)·알림·탈퇴·옷 추가 등록
 ├── admin.html             운영 관리자 화면(집계·이용자 목록·알림 발송함·브랜드관 추가/수정)
 ├── brand.html             브랜드 캠페인 화면(내 브랜드 소개·지표, 내 브랜드관 꾸미기, 월령·등급으로 대상 고르기, 추가 질문, 보낸 캠페인)
-├── brand-page.html        입점 브랜드 전용 브랜드관(/brands/<slug> 4단 룩북) · 입점 브랜드 디렉터리(/brands) — 로그인 없이 열람
+├── brand-page.html        입점 브랜드 전용 브랜드관(/brands/<slug> 4단 룩북 + 「이 브랜드가 놓인 아기방」) · 입점 브랜드 디렉터리(/brands) — 로그인 없이 열람
+├── rooms.html             아기방 집들이(/rooms 목록 · /rooms/<id> 상세 — 사진 위 + 제품 태그 핀 · 궁금해요 토글 · 글쓰기 시트)
 ├── story.html / story-en.html   전용 브랜드 스토리(/story · /story/en)
-├── migrate.py             구 미니앱 SQLite → relay-web DB 마이그레이션(스키마 v9)
+├── migrate.py             구 미니앱 SQLite → relay-web DB 마이그레이션(스키마 v10)
 ├── requirements.txt       Flask / gunicorn / requests
 └── tests/
     ├── e2e_api.py         API 통합 테스트(실제 서버 기동, 180개 확인)
@@ -80,6 +81,9 @@ relay-web/
 | `item_records` | 받음 인증(`cert_json`: 시각·사진), 넘김 후기(`pass_json`: 몇 달·상태·한마디·사진 동의) |
 | `brands` | 브랜드관 — `slug`(주소 키, UNIQUE), 이름·한 줄/2줄 소개·소개 문단·취급 품목(`items_json`)·링크(브랜드관 `websiteUrl`)·로고(data-URI, 없으면 이니셜 원형)·대표 색·`is_seed`(1=예시 브랜드, `RELAY_SEED_EXAMPLES=0` 이면 숨김). **v9 쇼케이스**: `name_en`(영문명), `hero_color`(히어로 #RRGGBB), `hero_image`(선택), `story_title`(룩북 제목), `story_body`(스토리 본문), `materials_json`(소재/인증 키워드), `likes_base`(예시 기본 찜 수) |
 | `brand_likes` | 브랜드 찜 토글 — `brand_id`, `liker_key`(로그인 `u:<user_key>` 또는 기기별 익명 세션 토큰 `a:<토큰>`), `created_at`, PK(brand_id, liker_key) — v9 |
+| `rooms` | 아기방 집들이 — `user_key`, `author_name`(보호자 닉네임), `title`, `zone`(`침대존`/`수유존`/`이유식존`/`놀이방`/`전체방`), `baby_months`(선택), `area_text`(선택), `body`(소개·팁), `image_url`(data:image/ · https:// · /media/ · 공간 일러스트), `is_seed`, `curious_count_base`(시드용), `created_at` — v10 |
+| `room_tags` | 사진 위 `+` 제품 태그 — `room_id`, `label`(제품명), `brand_slug`(brands.slug 연결, 선택), `sample_id`, `relay_item_id`, `is_relayed`(`릴레이로 받았어요`), `pos_x`·`pos_y`(0~100%), `curious_count`(기본 누적) — v10 |
+| `room_tag_curious` | 궁금해요 토글 — `tag_id`, `liker_key`(로그인 `u:<user_key>` 또는 비로그인 서명 세션 `a:<토큰>`), `created_at`, PK(tag_id, liker_key) — v10 |
 | `sample_requests` | 샘플 신청·수령 시각, `brand_id`(해당 브랜드) |
 | `matches` | 자동 매칭 제안(선배 `from_key` → 후배 `to_key`, 옷=같은 달 12개월 터울 / 장난감=개월 수 차이, 상태 suggested→certified→passed) |
 | `notifications` | 웹 알림(매칭·인증 받음·릴레이·샘플·옷 등록·사이즈 알림·관심). `ref_item_id`(v6)는 사이즈 알림·관심 알림에서 연결된 옷·용품 id |
@@ -90,7 +94,7 @@ relay-web/
 | `size_alerts` | 다음 사이즈 자동 알림 조건 — `user_key`, `sizes_json`, `categories_json`, `seasons_json`, `brand` |
 | `size_alert_matches` | 사이즈 알림 조건과 맞아 알림이 간 기록(`alert_id`, `user_key`, `item_id`, UNIQUE(alert_id,item_id)) — 알림에서 미리보기 접근 권한의 근거 |
 | `item_interests` | 사이즈 알림으로 본 옷에 ‘받고 싶어요’를 누른 기록(`item_id`, `user_key`) — 주인에게 관심 알림 1회 |
-| `schema_meta` | 스키마 버전(`version=6`) |
+| `schema_meta` | 스키마 버전(`version=10`) |
 
 > **일부러 없는 컬럼**: 실명, 생일의 ‘일’, 주소·동네, 전화번호, 이메일, 비밀번호. 추가하지 마세요.
 
@@ -521,3 +525,25 @@ python3 migrate.py --from ../mini-apps/baby-relay-idea/data/relay.sqlite3 --to .
 
 - **테스트**: `tests/e2e_api.py` **391개 통과**(351→+40: 10-12 — 목록/상세 쇼케이스 필드·트랙 2 샘플·D-day·릴레이 아이템·찜 토글 익명/로그인/원복/404·`/brands/cocori` 200 4단 마크업·디자인 토큰·`/brands` 디렉터리·없는 브랜드 404·금지어 0건·포털 꾸미기 생성/부분 저장/검증 400·기존 캠페인 API 계약·시드 꺼짐 404/200·v9 마이그레이션 컬럼 7종·`brand_likes`), `tests/e2e_browser.py` **307개 통과 · 콘솔 오류 0 · 페이지 오류 0**(266→+41: 7-9 — 브랜드 탭 쇼케이스 카드·포털 링크·예시 표시·가로 스크롤 없음, 브랜드관 히어로·캠페인 배너·룩북 탭/더 읽기·샘플 그리드·릴레이 아이템·후기·디자인 계산값(헤어라인·그림자 없음·42px·12px·스티커)·찜 토글+새로고침 유지·스크린샷·1280px 다단·디렉터리·샘플 카드→샘플 시트·포털 꾸미기 저장→`/brands/portal-test` 반영·`#track` 폼 유지).
 - **화면 캡처**: `/workspace/downloads/bebe-brand-page.png`(390×1250, `/brands/cocori` — 히어로 + 캠페인 배너 + LOOKBOOK 룩북 + 제품 그리드 시작) · `/workspace/downloads/bebe-brands-tab.png`(390×900, `index.html` 브랜드 탭 쇼케이스 목록) · `/workspace/downloads/bebe-brand-portal-edit.png`(390×1100, `brand.html` 내 브랜드관 꾸미기 폼 · 저장 완료).
+
+## 20. 아기방 집들이 — 오늘의집 '집들이'에서 착안한 사진 위 + 제품 태그 (2026-12-23 · 스키마 v10)
+
+사용자가 `"오늘의 집 사이트에 보면 내 방 자랑하기가 있는데, 내 방 자랑하기. 그것도 하면 좋을 것 같아."`라고 제안하고 승인(`"바로 만들어 줘"`)한 **아기방 집들이**를 구현했습니다. 다른 집 아기방 사진을 구경하고, 사진 위 **`+` 제품 태그 핀**을 눌러 제품명·`릴레이로 받았어요` 배지·브랜드관(`/brands/<slug>`)·`궁금해요` 실시간 카운트 토글로 이어지는 구조입니다. 디자인은 크림 `#FAF7EE` · 차콜 `#1E2028` · 코발트 `#3B57D9` · `Pretendard Variable` · 순백 카드 + `1px solid rgba(30,32,40,.08)` 헤어라인 · 20px 라운드 · 그림자 없음 · 컴팩트 12px 라운드 버튼을 그대로 따랐습니다.
+
+| 구분 | 내용 | 위치 |
+|---|---|---|
+| 스키마 v10 (`SCHEMA_VERSION = 10`) | `rooms`(아기방 집들이 글 — `user_key`·`author_name`·`title`·`zone`·`baby_months`·`area_text`·`body`·`image_url`·`is_seed`·`curious_count_base`·`created_at`) · `room_tags`(사진 속 `+` 제품 태그 — `room_id`·`label`·`brand_slug`·`sample_id`·`relay_item_id`·`is_relayed`·`pos_x`·`pos_y`·`curious_count`) · `room_tag_curious`(`tag_id`·`liker_key`·`created_at`, PK 복합키로 1인 1회) + 인덱스 4개. `_migrate()` 에서도 새 테이블을 보장해 v5~v9 구 DB에서 자동 생성 | `app.py` · `migrate.py` |
+| 예시 집들이 4곳 | `is_seed=1` 시드 4곳 — **침대존**「잠투정 줄인 6개월 침대존」· **수유존**「밤수유 동선 짧게 만든 수유존」· **이유식존**「이유식 시작한 7개월 이유식존」· **놀이방**「뒤집기 연습하는 놀이방」. 기존 예시 브랜드 `cocori`·`mothers`·`atelier-bom`·`haru-baby` 와 연결된 제품 태그(샘플 `s1`~`s12` 연결). 화면에는 `예시 집들이` 배지로 정직하게 표시하고, `RELAY_SEED_EXAMPLES=0` 이면 목록·상세·페이지에서 숨김(404) | `app.py` `SEED_ROOMS` |
+| 기본 공간 커버 일러스트 | 아기 얼굴 없이 공간만 그린 정적 SVG 5종(`침대존`·`수유존`·`이유식존`·`놀이방`·`전체방`) — 크림·파스텔·차콜 라인. 사진을 안 올리면 고른 공간의 일러스트가 대표 사진이 됨. `_room_cover_svg(zone)` | `app.py` · `GET /api/rooms` `covers` |
+| API `GET /api/rooms?zone=&brand=` | 최신순 목록. 각 방에 `tags[]`·`tagCount`·`relayedCount`·`curiousTotal`·`isSeed`·`imageUrl` 포함, `zones`·`covers` 도 함께 반환. `zone`(침대존/수유존/이유식존/놀이방/전체방/전체)과 `brand`(태그된 브랜드 slug) 필터 | `app.py` |
+| API `GET /api/rooms/<id>` | 단건 상세 + `tags[]`(연결된 `brandName`·`brandSlug`·`curiousCount`·`curioused` 포함). 없는 id·예시 꺼짐은 404 | `app.py` |
+| API `POST /api/rooms` | 로그인 필수(없으면 401). 제목·공간(`zone`)·사진(`imageUrl` — `data:image/`·`https://`·본인 `/media/` 또는 `coverZone` 기본 일러스트)·개월 수·평수·팁·`tags[]`(`label`, `brandSlug`, `isRelayed`, `posX`, `posY` 0~100%) 저장. 작성자 닉네임은 프로필 `guardian_nick`. **첫 아기방 집들이 1회만 +20P**(포인트 원장 `reason="room"`, `ref_item_id="first-room"` 유일 인덱스로 중복 차단, `pointsAwarded`·`pointsBalance` 반환) | `app.py` |
+| API `POST /api/room-tags/<tag_id>/curious` | `릴레이로 받았어요`와 무관하게 궁금해요 토글 — 로그인 `u:<user_key>` 또는 비로그인 서명 세션 `a:<토큰>`으로 1회. `{ok, tagId, curiousCount, curioused}` 반환. 카운트 = `room_tags.curious_count`(시드 기본) + 실제 토글 수 | `app.py` |
+| API `GET /api/brands/<slug>` 확장 | 응답 `brand.rooms` 와 최상위 `rooms` 에 그 브랜드 `slug` 가 태그된 아기방 집들이 목록 추가 | `app.py` |
+| 전용 페이지 `GET /rooms` · `GET /rooms/<id>` | `rooms.html` — 로그인 없이 열람. **목록 뷰**: 상단 `← 베베 릴레이`·`브랜드관`, `BABY ROOM TOUR` 팝 스티커, `+ 우리 아기방 올리기`, 프라이버시 안내 한 줄(`아기 얼굴 없이 공간·용품 사진만 올려도 좋아요`), 공간 필터 칩 6개(`전체` + 5), 카드(사진 위 `+` 핀·`예시 집들이` 배지·제목·개월 수·평수·닉네임·궁금해요 합계). **상세 뷰**: 큰 사진 위 실제 클릭 가능한 `+` 태그 핀(`posX%`·`posY%`) → 하단 팝오버(제품명, `릴레이로 받았어요` 배지, `브랜드관 보러가기 → /brands/<slug>`, `궁금해요` 버튼 실시간 카운트 토글) + 제품 태그 목록. **글쓰기 시트**: 로그인 필요(비로그인은 안내만), 공간 선택·제목·개월 수·공간 크기·팁·기본 공간 커버 선택/사진 업로드(`POST /api/photos`)·사진을 터치해 `+` 태그 위치 찍기 + 제품명·브랜드 선택·`릴레이로 받았어요` 체크 | `rooms.html` · `app.py` |
+| 홈 (`index.html`) | 하단 탭 8개는 그대로 두고, 홈에 **「아기방 집들이」 미리보기 섹션 `#roomsPreview`**(최신 카드 3개 + `전체 보기 → /rooms` + `+ 우리 아기방 올리기 → /rooms?write=1`) 추가. `boot()` 에서 `GET /api/rooms` 를 불러 `state.rooms` 에 담음 | `index.html` |
+| 브랜드관 (`brand-page.html`) | 하단에 **「이 브랜드가 놓인 아기방」 `#bRooms`** 섹션(태그된 집들이 카드 → `/rooms/<id>`). 요청대로 히어로 안쪽 중복 `← 베베 릴레이`/`브랜드 목록` 버튼(`.hero-nav`·`.nav-btn`)을 제거해 상단 스티키 헤더 한 곳에만 남김 | `brand-page.html` |
+| 금지어 | `/rooms`·`/rooms/<id>` HTML · `/api/rooms` 응답 · 시드 모두 `친환경`·`파주`·`헤이리`·`탄현`·`리와인드`·`그리너오브젝트` 0건 | 테스트로 확인 |
+
+- **테스트**: `tests/e2e_api.py` **440개 통과**(391→+49: 10-13 — 예시 집들이 4곳·isSeed·tags·relayedCount·curiousTotal·공간 커버 일러스트 5종·상세 태그의 brandName/brandSlug/curiousCount/curioused·zone/brand 필터·로그인 전 401·검증 400 4종·첫 집들이 +20P·두 번째 중복 지급 0·원장 1건만·최신순·브랜드관 API rooms 연결·궁금해요 익명 세션/다른 기기/로그인 토글·원복·404·`/rooms` 200 페이지·디자인 토큰·금지어 0건·브랜드관 `#bRooms`·히어로 중복 버튼 제거·예시 꺼짐 빈 목록·v10 마이그레이션 테이블 3종·시드 4곳·v5→v10), `tests/e2e_browser.py` **343개 통과 · 콘솔 오류 0 · 페이지 오류 0**(307→+36: 7-10 — 홈 미리보기 카드 3개·전체 보기/올리기 링크·가로 스크롤 없음, `/rooms` 4곳·필터 칩 6종·프라이버시 안내·+ 핀·놀이방 필터→1곳→전체 4곳·카드 디자인 계산값·금지어, `/rooms/<id>` + 태그 핀 4개·팝오버 제품명/릴레이 배지/브랜드관 링크·궁금해요 토글 +1/−1/원복·다른 핀 브랜드관·상세 스크린샷, 글쓰기 시트 로그인 폼·캔버스 터치로 태그 위치 2개·등록→상세 이동·+20P 안내·목록 5곳 반영, 비로그인 글쓰기 안내·익명 궁금해요 토글, 브랜드관 「이 브랜드가 놓인 아기방」 카드·히어로 중복 버튼 제거·카드→`/rooms/<id>` 이동·스크린샷).
+- **화면 캡처**: `/workspace/downloads/bebe-rooms-list.png`(390×900, `/rooms` 목록) · `/workspace/downloads/bebe-rooms-detail.png`(390×950, `/rooms/1` 상세 + `+` 태그 팝오버 열린 상태 — 궁금해요 13) · `/workspace/downloads/bebe-brand-rooms.png`(390×1100, `/brands/cocori` 하단 「이 브랜드가 놓인 아기방」 — 히어로 중복 버튼 제거 확인).

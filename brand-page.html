@@ -100,15 +100,7 @@
     max-width: 1040px; margin: 0 auto;
     padding: 12px 20px 16px;
   }
-  .hero-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .nav-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-    min-height: 40px; padding: 0 13px; border-radius: 12px;
-    background: rgba(255, 255, 255, .14); color: #FFFFFF;
-    border: 1px solid rgba(255, 255, 255, .36); text-decoration: none;
-    font-size: calc(12.5px * var(--fs)); font-weight: 800; letter-spacing: -0.03em; white-space: nowrap;
-  }
-  .nav-btn:active { background: rgba(255, 255, 255, .24); }
+  /* 상단 스티키 헤더에 이미 ← 베베 릴레이 · 브랜드 목록 버튼이 있어 히어로 안쪽 중복 버튼은 두지 않는다 */
   /* 팝 스티커 ① 영문명 */
   .hero-en {
     display: inline-block; margin-top: 10px; padding: 4px 11px;
@@ -300,6 +292,24 @@
   .brev-stars { color: #8A6A12; letter-spacing: 1px; font-size: calc(12.5px * var(--fs)); font-weight: 700; }
   .brev-comment { margin-top: 8px; font-size: calc(13.5px * var(--fs)); line-height: 1.65; }
 
+  /* 5. 이 브랜드가 놓인 아기방 */
+  .broom-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+  .broom-card {
+    display: block; text-decoration: none; color: inherit; overflow: hidden;
+    background: var(--card); border: 1px solid var(--hair); border-radius: 20px;
+  }
+  .broom-media { aspect-ratio: 4 / 3; background: var(--fill); overflow: hidden; display: block; }
+  .broom-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .broom-body { padding: 12px 16px 15px; display: flex; flex-direction: column; gap: 5px; }
+  .broom-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .broom-zone {
+    display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 8px;
+    background: var(--tint-lav); color: #4B3E9B; font-size: calc(11.5px * var(--fs)); font-weight: 800;
+  }
+  .broom-title { font-size: calc(16px * var(--fs)); font-weight: 800; letter-spacing: -0.04em; line-height: 1.35; }
+  .broom-sub { font-size: calc(12px * var(--fs)); color: var(--sub); font-weight: 600; }
+  .broom-empty { margin-top: 10px; padding: 14px 16px; border-radius: 14px; background: var(--fill); color: var(--sub); font-size: calc(12.5px * var(--fs)); }
+
   /* 푸터 */
   .foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--hair); }
   .foot a {
@@ -356,6 +366,7 @@
   @media (min-width: 700px) {
     .bsample-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .bdir-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .broom-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .hero-in { padding: 34px 28px 46px; }
     .wrap { padding: 0 28px 88px; }
     .hero-name { font-size: clamp(48px, 7vw, 76px); }
@@ -363,6 +374,7 @@
   }
   @media (min-width: 1024px) {
     .bsample-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .broom-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .hero-motif { width: 420px; height: 420px; right: 2%; bottom: -90px; }
   }
   @media (max-width: 440px) {
@@ -393,10 +405,6 @@
 <main id="brandPage" data-slug="" hidden>
   <section class="hero" id="bHero" aria-labelledby="bName">
     <div class="hero-in">
-      <nav class="hero-nav" aria-label="브랜드관 이동">
-        <a class="nav-btn" href="/">← 베베 릴레이</a>
-        <a class="nav-btn" href="/brands">브랜드 목록</a>
-      </nav>
       <span class="hero-en" id="bNameEn"></span>
       <h1 class="hero-name" id="bName"></h1>
       <p class="hero-tagline" id="bTagline"></p>
@@ -478,6 +486,13 @@
       <div class="sec-head"><h2 id="bReviewsH">이 브랜드 옷 후기</h2><span class="sec-meta" id="bReviewMeta"></span></div>
       <p class="hint">사진은 보호자가 동의했거나 얼굴이 가려진 사진만 보여요. 얼굴이 나온 사진은 기본적으로 앱 안에서만 보이고, 협찬 브랜드가 쓰려면 별도 동의가 필요해요.</p>
       <div id="bReviewList"></div>
+    </section>
+
+    <!-- 5. 이 브랜드가 놓인 아기방 -->
+    <section class="sec" id="bRooms" aria-labelledby="bRoomsH">
+      <div class="sec-head"><h2 id="bRoomsH">이 브랜드가 놓인 아기방</h2><span class="sec-meta" id="bRoomsMeta"></span></div>
+      <p class="hint">베베 릴레이 가정이 아기방 집들이에 이 브랜드 제품을 + 태그로 남긴 공간이에요. 카드를 누르면 사진 속 제품 위치를 볼 수 있어요.</p>
+      <div class="broom-grid" id="bRoomGrid"></div>
     </section>
 
     <footer class="foot">
@@ -668,6 +683,22 @@
       (r.comment ? '<p class="brev-comment">“' + esc(r.comment) + '”</p>' : '') +
       '</article>';
     }).join('') : '<div class="relay-empty">아직 이 브랜드 옷 후기가 없어요.</div>';
+
+    // 5. 이 브랜드가 놓인 아기방
+    var rooms = data.rooms || b.rooms || [];
+    el('bRoomsMeta').textContent = '집들이 ' + rooms.length + '곳';
+    el('bRoomGrid').innerHTML = rooms.length ? rooms.map(function (r) {
+      return '<a class="broom-card" href="/rooms/' + r.id + '" data-room-id="' + r.id + '">' +
+        '<span class="broom-media"><img src="' + esc(r.imageUrl) + '" alt="' + esc(r.title) + ' 아기방 사진" loading="lazy"></span>' +
+        '<span class="broom-body">' +
+          '<span class="broom-meta"><span class="broom-zone">' + esc(r.zone || '전체방') + '</span>' +
+            (r.isSeed ? ' <span class="tag-ex">예시 집들이</span>' : '') +
+            (r.relayedCount ? ' <span class="tag-ex">릴레이로 받았어요 ' + r.relayedCount + '</span>' : '') + '</span>' +
+          '<span class="broom-title">' + esc(r.title) + '</span>' +
+          '<span class="broom-sub">' + esc([r.authorName, (r.babyMonths != null ? '만 ' + r.babyMonths + '개월' : ''), r.areaText].filter(Boolean).join(' · ')) + '</span>' +
+        '</span>' +
+      '</a>';
+    }).join('') : '<div class="broom-empty">아직 이 브랜드가 놓인 아기방 집들이가 없어요. 첫 아기방을 올려 보세요.</div>';
 
     var note = el('bExampleNote');
     if (b.example) {

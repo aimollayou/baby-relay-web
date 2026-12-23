@@ -246,7 +246,7 @@ def main():
         check(cfg["kakaoEnabled"] is False, "카카오 키 없음 → kakaoEnabled false (준비 중 화면)")
         check(cfg["devLogin"] is True, "로컬 개발 로그인 허용")
         check(cfg["seedEnabled"] is True, "예시 데이터 기본 켜짐")
-        check(cfg["schemaVersion"] == 9, "스키마 버전 9")
+        check(cfg["schemaVersion"] == 10, "스키마 버전 10")
         check(cfg["prefill"]["baby"] == "알콩이", "로컬 시연용 미리 채우기 제공")
         html = requests.get(B + "/").text
         check("베베 릴레이" in html and 'id="view"' in html and 'src="http' not in html, "첫 화면 HTML 제공 (외부 리소스 없음)")
@@ -1222,6 +1222,133 @@ def main():
               and pdet["samples"][0]["track"] == "testbed",
               "브랜드관 샘플 목록에 포털에서 보낸 트랙 2 캠페인도 표시")
 
+        print("─ 10-13. 아기방 집들이 (스키마 v10) — 방 등록·+ 제품 태그·궁금해요 토글·첫 집들이 +20P·브랜드관 연결")
+        rl = requests.get(B + "/api/rooms")
+        rl_j = rl.json()
+        check(rl.status_code == 200 and rl_j["count"] == 4 and len(rl_j["rooms"]) == 4,
+              "집들이 목록: 예시 집들이 4곳")
+        check(all(x["isSeed"] is True for x in rl_j["rooms"])
+              and all("tags" in x and "relayedCount" in x and "curiousTotal" in x and x["imageUrl"].startswith("data:image/svg+xml")
+                      for x in rl_j["rooms"]), "집들이 목록: isSeed·tags·relayedCount·curiousTotal·공간 일러스트")
+        check(rl_j["zones"] == ["침대존", "수유존", "이유식존", "놀이방", "전체방"]
+              and sorted(rl_j["covers"].keys()) == sorted(rl_j["zones"])
+              and all(c.startswith("data:image/svg+xml") and len(c) > 1000 for c in rl_j["covers"].values()),
+              "집들이 목록: 공간 5종 + 기본 공간 커버 일러스트")
+        check(sorted(x["zone"] for x in rl_j["rooms"]) == sorted(["침대존", "수유존", "이유식존", "놀이방"]),
+              "예시 집들이: 침대·수유·이유식·놀이방 공간")
+        seed_bed = [x for x in rl_j["rooms"] if x["zone"] == "침대존"][0]
+        seed_detail = requests.get(B + "/api/rooms/%d" % seed_bed["id"]).json()["room"]
+        check(len(seed_detail["tags"]) == 4 and all("brandName" in t and "brandSlug" in t and "curiousCount" in t
+              and "curioused" in t for t in seed_detail["tags"]),
+              "집들이 상세: 태그에 brandName·brandSlug·curiousCount·curioused")
+        check(any(t["label"] == "기모 우주복" and t["brandSlug"] == "cocori" and t["brandName"] == "코코리"
+                  and t["isRelayed"] is True and t["curiousCount"] == 12 for t in seed_detail["tags"]),
+              "예시 집들이 태그: 브랜드 매칭·릴레이로 받았어요·기본 궁금해요 수")
+        check(seed_detail["curiousTotal"] == 4 + sum(t["curiousCount"] for t in seed_detail["tags"])
+              and seed_detail["relayedCount"] == 3, "집들이: curiousTotal·relayedCount 합산")
+        check(requests.get(B + "/api/rooms/99999").status_code == 404, "없는 아기방 집들이 → 404")
+        zf = requests.get(B + "/api/rooms?zone=" + quote("놀이방")).json()
+        check(zf["count"] == 1 and zf["rooms"][0]["zone"] == "놀이방", "공간 필터 ?zone=놀이방")
+        bf = requests.get(B + "/api/rooms?brand=cocori").json()
+        check(bf["count"] >= 1 and all(any(t["brandSlug"] == "cocori" for t in r["tags"]) for r in bf["rooms"]),
+              "브랜드 필터 ?brand=cocori")
+        check(requests.post(B + "/api/rooms", json={"title": "로그인 전", "zone": "전체방"}).status_code == 401,
+              "로그인 없이 아기방 등록 → 401")
+
+        rm = requests.Session()
+        rm.post(B + "/api/auth/dev", json={})
+        rm.post(B + "/api/profile", json={"guardian": "집들이 엄마", "baby": "집돌이", "birthYm": "2026-06",
+                                          "sex": "남아", "privacyConsent": True, "guardianConsent": True})
+        check(rm.get(B + "/api/me").json()["points"]["balance"] == 100, "집들이 테스트 계정: 가입 보너스 100P")
+        check(rm.post(B + "/api/rooms", json={"title": "", "zone": "침대존"}).status_code == 400, "제목 없음 → 400")
+        check(rm.post(B + "/api/rooms", json={"title": "공간 오류", "zone": "주방"}).status_code == 400, "없는 공간 → 400")
+        check(rm.post(B + "/api/rooms", json={"title": "브랜드 오류", "zone": "전체방",
+                                              "tags": [{"label": "x", "brandSlug": "nope"}]}).status_code == 400, "없는 브랜드 태그 → 400")
+        check(rm.post(B + "/api/rooms", json={"title": "사진 오류", "zone": "전체방",
+                                              "imageUrl": "javascript:alert(1)"}).status_code == 400, "사진 주소 형식 오류 → 400")
+        r = rm.post(B + "/api/rooms", json={
+            "title": "첫 집들이 침대존", "zone": "침대존", "babyMonths": 7, "areaText": "2평",
+            "body": "낮잠 잘 자는 비결은 암막 커튼.",
+            "imageUrl": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%3E%3C/svg%3E",
+            "tags": [{"label": "기모 우주복", "brandSlug": "cocori", "isRelayed": True, "posX": 30, "posY": 40},
+                     {"label": "우드 모빌", "brandSlug": "", "isRelayed": False, "posX": 70.5, "posY": 20.5}]})
+        cr = r.json()
+        new_room = cr.get("room", {})
+        check(r.status_code == 200 and cr.get("pointsAwarded") == 20 and cr.get("pointsBalance") == 120,
+              "첫 아기방 집들이 +20P")
+        check(new_room.get("authorName") == "집들이 엄마" and new_room.get("babyMonths") == 7
+              and new_room.get("areaText") == "2평" and new_room.get("isSeed") is False
+              and len(new_room.get("tags", [])) == 2 and new_room["tags"][0]["brandName"] == "코코리"
+              and new_room["tags"][0]["isRelayed"] is True and new_room["tags"][1]["posX"] == 70.5,
+              "아기방 등록: 닉네임·개월 수·평수·태그·위치 저장")
+        new_id = new_room["id"]
+        r = rm.post(B + "/api/rooms", json={"title": "두 번째 집들이 전체방", "zone": "전체방", "coverZone": "전체방",
+                                              "tags": [{"label": "터미타임 거울", "brandSlug": "mothers", "posX": 50, "posY": 50}]})
+        check(r.status_code == 200 and r.json().get("pointsAwarded") == 0 and r.json().get("pointsBalance") == 120,
+              "두 번째 집들이는 포인트 중복 지급 안 함")
+        check(r.json()["room"]["imageUrl"].startswith("data:image/svg+xml"), "사진 없이 등록 → 기본 공간 커버 적용")
+        me_rm = rm.get(B + "/api/me").json()
+        room_awards = [x for x in me_rm["points"]["ledger"] if x["reason"] == "room"]
+        check(len(room_awards) == 1 and room_awards[0]["delta"] == 20, "포인트 원장에 아기방 집들이 +20P 1건만")
+        check(rm.post(B + "/api/rooms", json={"title": "사진 없음", "zone": "전체방", "babyMonths": 99}).status_code == 400,
+              "개월 수 범위 밖 → 400")
+        latest = requests.get(B + "/api/rooms").json()["rooms"]
+        check(latest[0]["id"] >= new_id and not latest[0]["isSeed"], "목록은 최신순 — 새 집들이가 위로")
+        bdet_r = requests.get(B + "/api/brands/cocori").json()
+        check(any(rm_id["id"] == new_id for rm_id in bdet_r["rooms"])
+              and any(rm_id["id"] == new_id for rm_id in bdet_r["brand"]["rooms"]),
+              "브랜드관 API rooms: 새 집들이(brand_slug=cocori) 포함")
+        tag_id = new_room["tags"][0]["id"]
+        tag_id2 = new_room["tags"][1]["id"]
+        anon_r = requests.Session()
+        r = anon_r.post(B + "/api/room-tags/%d/curious" % tag_id)
+        c1 = r.json()
+        check(r.status_code == 200 and c1["curioused"] is True and c1["curiousCount"] == 1 and c1["tagId"] == tag_id,
+              "궁금해요 토글: 비로그인 세션으로 1회 → +1")
+        r = anon_r.post(B + "/api/room-tags/%d/curious" % tag_id)
+        check(r.json()["curioused"] is False and r.json()["curiousCount"] == 0, "궁금해요 다시 누르면 취소·원복")
+        anon_r.post(B + "/api/room-tags/%d/curious" % tag_id)
+        anon_r2 = requests.Session()
+        r = anon_r2.post(B + "/api/room-tags/%d/curious" % tag_id)
+        check(r.json()["curiousCount"] == 2 and r.json()["curioused"] is True, "다른 기기 세션은 따로 +1")
+        r = rm.post(B + "/api/room-tags/%d/curious" % tag_id)
+        check(r.json()["curiousCount"] == 3 and r.json()["curioused"] is True, "로그인 사용자도 따로 +1")
+        det_rm = rm.get(B + "/api/rooms/%d" % new_id).json()["room"]
+        check(det_rm["tags"][0]["curiousCount"] == 3 and det_rm["tags"][0]["curioused"] is True
+              and det_rm["tags"][1]["curioused"] is False, "상세: 내가 누른 태그만 curioused true")
+        check(requests.get(B + "/api/rooms/%d" % new_id).json()["room"]["tags"][0]["curioused"] is False,
+              "다른 사람 상세에는 curioused false")
+        check(requests.post(B + "/api/room-tags/999999/curious").status_code == 404, "없는 태그 궁금해요 → 404")
+        check(rm.post(B + "/api/room-tags/%d/curious" % tag_id2).json()["curiousCount"] == 1, "두 번째 태그는 별도 카운트")
+
+        rooms_html = requests.get(B + "/rooms").text
+        check(requests.get(B + "/rooms").status_code == 200 and "아기방 집들이" in rooms_html
+              and "아기 얼굴 없이 공간·용품 사진만 올려도 좋아요" in rooms_html
+              and "+ 우리 아기방 올리기" in rooms_html and "침대존" in rooms_html and "이유식존" in rooms_html,
+              "GET /rooms → 아기방 집들이 목록 페이지 200 (헤더·프라이버시 안내·공간 필터·글쓰기 버튼)")
+        check(requests.get(B + "/rooms/%d" % new_id).status_code == 200
+              and requests.get(B + "/rooms/%d" % seed_bed["id"]).status_code == 200,
+              "GET /rooms/<id> → 상세 페이지 200")
+        check(requests.get(B + "/rooms/99999").status_code == 404, "없는 /rooms/<id> → 404")
+        check("#FAF7EE" in rooms_html and "#1E2028" in rooms_html and "#3B57D9" in rooms_html
+              and "Pretendard Variable" in rooms_html and "min-height: 42px" in rooms_html
+              and "border-radius: 20px" in rooms_html and "border: 1px solid var(--hair)" in rooms_html,
+              "아기방 집들이: 디자인 토큰 (크림·차콜·코발트·Pretendard·42px 버튼·20px 라운드 헤어라인 카드)")
+        det_new_txt = requests.get(B + "/api/rooms/%d" % new_id).text
+        check('"posX"' in det_new_txt and '"posY"' in det_new_txt and "posX" in rooms_html,
+              "태그 위치 posX/posY 필드 (API·화면)")
+        api_rooms_txt = requests.get(B + "/api/rooms").text + requests.get(B + "/api/rooms/%d" % new_id).text + rooms_html
+        bad = [w for w in FORBIDDEN_WORDS if w in api_rooms_txt]
+        check(not bad, "아기방 집들이 HTML·API: 금지어 0건 (%s)" % ", ".join(FORBIDDEN_WORDS))
+        bp_html = requests.get(B + "/brands/cocori").text
+        check('id="bRooms"' in bp_html and "이 브랜드가 놓인 아기방" in bp_html,
+              "브랜드관 HTML: 「이 브랜드가 놓인 아기방」 섹션")
+        check('class="hero-nav"' not in bp_html and 'class="nav-btn"' not in bp_html
+              and bp_html.count("← 베베 릴레이</a>") == 1 and bp_html.count("브랜드 목록</a>") == 1,
+              "브랜드관: 히어로 안쪽 중복 버튼 제거 (상단 스티키 헤더 1곳만)")
+        check("roomsPreview" in requests.get(B + "/").text or "아기방 집들이" in requests.get(B + "/").text,
+              "홈 HTML: 아기방 집들이 미리보기 코드 포함")
+
         print("─ 11. 예시 데이터 끄기 (RELAY_SEED_EXAMPLES=0)")
         srv2_dir = os.path.join(tmp, "data2")
         srv2 = Server(srv2_dir, {"RELAY_SEED_EXAMPLES": "0", "RELAY_PREFILL": "0"})
@@ -1233,6 +1360,8 @@ def main():
             check(requests.get(B2 + "/api/brands").json()["brands"] == [], "예시 데이터 꺼짐: 브랜드 목록 빔")
             check(requests.get(B2 + "/api/brands/cocori").status_code == 404, "예시 데이터 꺼짐: 예시 브랜드 상세 404")
             check(requests.get(B2 + "/brands/cocori").status_code == 404, "예시 데이터 꺼짐: 예시 브랜드관 페이지 404")
+            check(requests.get(B2 + "/api/rooms").json()["rooms"] == [], "예시 데이터 꺼짐: 예시 아기방 집들이 목록 빔")
+            check(requests.get(B2 + "/rooms").status_code == 200, "예시 데이터 꺼짐: /rooms 빈 목록 페이지 200")
             check(requests.get(B2 + "/brands").status_code == 200, "예시 데이터 꺼짐: 빈 브랜드 디렉터리는 200")
             check(requests.post(B2 + "/api/brands/cocori/like").status_code == 404, "예시 데이터 꺼짐: 예시 브랜드 찜 404")
             d = requests.Session()
@@ -1275,12 +1404,21 @@ def main():
     check(con.execute("SELECT COUNT(*) FROM sample_requests").fetchone()[0] == 1, "샘플 신청 이전")
     cols = [r["name"] for r in con.execute("PRAGMA table_info(profiles)")]
     check(not any(c in cols for c in ("real_name", "email", "phone", "address", "birth_day", "password")), "프로필에 금지 컬럼 없음")
-    check(con.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone()[0] == "9", "마이그레이션 DB 스키마 버전 9")
+    check(con.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone()[0] == "10", "마이그레이션 DB 스키마 버전 10")
     check(con.execute("SELECT COUNT(*) FROM brands").fetchone()[0] == 4, "마이그레이션 DB 에 예시 브랜드 4곳")
     bcols = [r["name"] for r in con.execute("PRAGMA table_info(brands)")]
     check(all(c in bcols for c in ("name_en", "hero_color", "hero_image", "story_title", "story_body", "materials_json", "likes_base")),
           "마이그레이션 DB brands v9 쇼케이스 컬럼 7종")
     check(con.execute("SELECT COUNT(*) FROM brand_likes").fetchone()[0] == 0, "마이그레이션 DB brand_likes 테이블")
+    check({"rooms", "room_tags", "room_tag_curious"} <= {r["name"] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")},
+          "마이그레이션 DB 아기방 집들이 테이블 3종 (v10)")
+    check(con.execute("SELECT COUNT(*) FROM rooms WHERE is_seed=1").fetchone()[0] == 4
+          and con.execute("SELECT COUNT(*) FROM room_tags").fetchone()[0] >= 10, "마이그레이션 DB 예시 아기방 집들이 4곳·태그")
+    check(con.execute("SELECT COUNT(*) FROM rooms WHERE is_seed=1 AND image_url LIKE 'data:image/svg+xml%'").fetchone()[0] == 4,
+          "마이그레이션 DB 예시 집들이 공간 일러스트")
+    check(all(c in [r["name"] for r in con.execute("PRAGMA table_info(room_tags)")]
+              for c in ("room_id", "label", "brand_slug", "sample_id", "relay_item_id", "is_relayed", "pos_x", "pos_y", "curious_count")),
+          "마이그레이션 DB room_tags 컬럼")
     check(con.execute("SELECT name_en FROM brands WHERE slug='cocori'").fetchone()[0] == "COCORI", "예시 브랜드 쇼케이스 시드 채움")
     mig_cols = [r["name"] for r in con.execute("PRAGMA table_info(user_items)")]
     check("brand_id" in mig_cols, "마이그레이션 DB user_items.brand_id 컬럼")
@@ -1321,8 +1459,10 @@ def main():
     check({"size_alerts", "size_alert_matches", "item_interests", "points_ledger", "item_applications", "photo_fingerprints"} <= otables, "v5 → v7: 사이즈 알림·포인트 테이블 생성")
     check("verified_at" in [r[1] for r in oc.execute("PRAGMA table_info(profiles)")], "v5 → v7: profiles.verified_at 컬럼 추가")
     check("birth_date" in [r[1] for r in oc.execute("PRAGMA table_info(profiles)")], "v5 → v8: profiles.birth_date 컬럼 추가")
-    check(oc.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone()[0] == "9", "v5 → v9: 스키마 버전 9")
+    check(oc.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone()[0] == "10", "v5 → v10: 스키마 버전 10")
     check({"brand_likes"} <= otables, "v5 → v9: brand_likes 테이블 생성")
+    check({"rooms", "room_tags", "room_tag_curious"} <= otables, "v5 → v10: 아기방 집들이 테이블 3종 생성")
+    check(oc.execute("SELECT COUNT(*) FROM rooms WHERE is_seed=1").fetchone()[0] == 4, "v5 → v10: 예시 아기방 집들이 4곳 시드")
     check(all(c in [r[1] for r in oc.execute("PRAGMA table_info(brands)")]
               for c in ("name_en", "hero_color", "hero_image", "story_title", "story_body", "materials_json", "likes_base")),
           "v5 → v9: brands 쇼케이스 컬럼 7종 자동 추가")

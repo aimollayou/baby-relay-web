@@ -34,8 +34,8 @@ DB_PATH = os.environ.get("RELAY_DB_PATH") or os.path.join(DATA_DIR, "relay-web.s
 UPLOAD_DIR = os.environ.get("RELAY_UPLOAD_DIR") or os.path.join(DATA_DIR, "uploads")
 
 KST = timezone(timedelta(hours=9))
-# v9: 브랜드관 쇼케이스(영문명·히어로 컬러/이미지·룩북 제목/본문·소재 키워드·찜) + brand_likes
-SCHEMA_VERSION = 9
+# v10: 아기방 집들이(rooms · room_tags · room_tag_curious — 사진 위 + 제품 태그 · 궁금해요 토글)
+SCHEMA_VERSION = 10
 BRAND_KEY = os.environ.get("RELAY_BRAND_KEY", "").strip()
 
 KAKAO_REST_API_KEY = os.environ.get("KAKAO_REST_API_KEY", "").strip()
@@ -66,9 +66,12 @@ POINTS_PASS = 30         # 넘김 완료 — 단일 항목 최대
 POINTS_CERT = 10         # 받음 인증
 POINTS_REVIEW = 10       # 후기 (받음 인증 뒤에만)
 POINTS_REGISTER = 0      # 등록만으로는 0
-POINT_AWARDS = {"signup": POINTS_SIGNUP, "cert": POINTS_CERT, "pass": POINTS_PASS, "review": POINTS_REVIEW}
+POINTS_ROOM = 20         # 첫 아기방 집들이 등록 (스키마 v10 · 1회만)
+POINT_AWARDS = {"signup": POINTS_SIGNUP, "cert": POINTS_CERT, "pass": POINTS_PASS, "review": POINTS_REVIEW,
+                "room": POINTS_ROOM}
 POINT_REASON_LABELS = {
     "signup": "가입 보너스", "cert": "받음 인증", "pass": "넘김 완료", "review": "후기",
+    "room": "아기방 집들이",
     "apply_win": "응모 낙찰 차감", "apply_cancel": "응모 취소", "admin": "운영 조정",
 }
 APPLY_MIN_POINTS = 1     # 응모 최저 포인트
@@ -77,6 +80,7 @@ APPLY_MAX_POINTS = 20    # 응모 최고 한도 (물건마다 이 상한으로 �
 #   포인트 유효기간 / 최고 한도 동점 처리 / 미낙첨·취소 시 반환 — ideas/베베-릴레이-남은-결정.md
 POINTS_RULES = {
     "signup": POINTS_SIGNUP, "pass": POINTS_PASS, "cert": POINTS_CERT, "review": POINTS_REVIEW,
+    "room": POINTS_ROOM,
     "register": POINTS_REGISTER, "applyMin": APPLY_MIN_POINTS, "applyMax": APPLY_MAX_POINTS,
     "verifyRequired": True, "deductOn": "win",
     "note": "등록만은 0P · 후기·넘김 보상은 받음 인증과 연결 · 낙찰 때만 차감 · 첫 응모는 본인 인증 후",
@@ -195,6 +199,114 @@ def _seed_photo(bg, fg, label):
         "</svg>"
     ) % (bg, fg, fg, fg, label)
     return "data:image/svg+xml;charset=utf-8," + quote(svg)
+
+
+# ── 아기방 집들이 (스키마 v10) — 기본 공간 커버 일러스트 ───────────────────
+ROOM_ZONES = ("침대존", "수유존", "이유식존", "놀이방", "전체방")
+ROOM_MAX_TAGS = 12
+_ROOM_COVER_CACHE = {}
+
+def _room_cover_svg(zone):
+    """기본 공간 일러스트 — 아기 얼굴 없이 침대·수유·이유식·놀이방·전체방을 따뜻하게 표현한 정적 SVG data URI."""
+    zone = zone if zone in ROOM_ZONES else "전체방"
+    if zone in _ROOM_COVER_CACHE:
+        return _ROOM_COVER_CACHE[zone]
+    wall, floor, rug, accent, sky = {
+        "침대존": ("#F7EBDD", "#E7D3BC", "#F3C9A8", "#F5E453", "#BFD6EA"),
+        "수유존": ("#F3EEE6", "#E2D3C2", "#E4F6F0", "#9BE0D3", "#C9D8EC"),
+        "이유식존": ("#FBF1DE", "#E6D5B8", "#F7D7C4", "#F5E453", "#C5DCEB"),
+        "놀이방": ("#EEF4EC", "#DED5C2", "#CFE7D9", "#C3BCF7", "#D6E2F2"),
+        "전체방": ("#F7F1E6", "#E3D4C0", "#DCE9F7", "#F7D7C4", "#C7D9EE"),
+    }[zone]
+    base = (
+        "<rect width='800' height='560' fill='%s'/>"
+        "<rect y='430' width='800' height='130' fill='%s'/>"
+        "<rect x='70' y='64' width='176' height='196' rx='18' fill='#FFFFFF' stroke='#1E2028' stroke-width='4'/>"
+        "<rect x='86' y='80' width='144' height='164' rx='10' fill='%s'/>"
+        "<path d='M158 80 V244 M86 162 H230' stroke='#FFFFFF' stroke-width='6' opacity='.85'/>"
+        "<rect x='40' y='58' width='34' height='214' rx='14' fill='%s' stroke='#1E2028' stroke-width='4'/>"
+        "<rect x='242' y='58' width='34' height='214' rx='14' fill='%s' stroke='#1E2028' stroke-width='4'/>"
+        "<ellipse cx='470' cy='498' rx='280' ry='36' fill='%s' opacity='.92'/>"
+    ) % (wall, floor, sky, accent, accent, rug)
+    if zone == "침대존":
+        scene = (
+            "<path d='M498 280 V116' stroke='#1E2028' stroke-width='3'/>"
+            "<circle cx='466' cy='142' r='21' fill='#9BE0D3' stroke='#1E2028' stroke-width='3'/>"
+            "<circle cx='498' cy='164' r='17' fill='#F5E453' stroke='#1E2028' stroke-width='3'/>"
+            "<circle cx='530' cy='142' r='21' fill='#C3BCF7' stroke='#1E2028' stroke-width='3'/>"
+            "<path d='M256 434 L322 434 L306 392 L272 392 Z' fill='#F5E453' stroke='#1E2028' stroke-width='4' stroke-linejoin='round'/>"
+            "<rect x='286' y='434' width='8' height='34' fill='#1E2028' opacity='.55'/>"
+            "<rect x='340' y='292' width='340' height='168' rx='24' fill='#FFFFFF' stroke='#1E2028' stroke-width='4'/>"
+            "<rect x='352' y='310' width='316' height='26' rx='10' fill='#F3EEE2'/>"
+            "<path d='M384 324 V452 M424 324 V452 M464 324 V452 M504 324 V452 M544 324 V452 M584 324 V452 M624 324 V452'"
+            " stroke='#1E2028' stroke-width='3' opacity='.5'/>"
+            "<rect x='358' y='384' width='304' height='58' rx='18' fill='#F7D7C4'/>"
+            "<path d='M358 392 Q430 372 504 392 T662 392' fill='none' stroke='#1E2028' stroke-width='3' opacity='.35'/>"
+        )
+    elif zone == "수유존":
+        scene = (
+            "<rect x='296' y='286' width='264' height='160' rx='46' fill='#F7D7C4' stroke='#1E2028' stroke-width='4'/>"
+            "<rect x='322' y='326' width='212' height='92' rx='30' fill='#FFFFFF' stroke='#1E2028' stroke-width='3'/>"
+            "<rect x='278' y='306' width='44' height='156' rx='22' fill='#F3C9A8' stroke='#1E2028' stroke-width='4'/>"
+            "<rect x='534' y='306' width='44' height='156' rx='22' fill='#F3C9A8' stroke='#1E2028' stroke-width='4'/>"
+            "<rect x='344' y='340' width='86' height='64' rx='18' fill='#9BE0D3' stroke='#1E2028' stroke-width='3'/>"
+            "<path d='M604 452 V372 M696 452 V372' stroke='#1E2028' stroke-width='4'/>"
+            "<rect x='596' y='356' width='108' height='18' rx='9' fill='#FFFFFF' stroke='#1E2028' stroke-width='4'/>"
+            "<path d='M616 356 L652 356 L642 322 L626 322 Z' fill='#F5E453' stroke='#1E2028' stroke-width='3' stroke-linejoin='round'/>"
+            "<rect x='668' y='304' width='22' height='14' rx='5' fill='#9BE0D3' stroke='#1E2028' stroke-width='3'/>"
+            "<rect x='666' y='318' width='26' height='38' rx='9' fill='#FFFFFF' stroke='#1E2028' stroke-width='3'/>"
+        )
+    elif zone == "이유식존":
+        scene = (
+            "<rect x='300' y='330' width='340' height='20' rx='10' fill='#FFFFFF' stroke='#1E2028' stroke-width='4'/>"
+            "<path d='M332 350 V452 M608 350 V452' stroke='#1E2028' stroke-width='5'/>"
+            "<path d='M408 330 Q408 296 452 296 Q496 296 496 330 Z' fill='#9BE0D3' stroke='#1E2028' stroke-width='3'/>"
+            "<path d='M530 326 L582 258' stroke='#1E2028' stroke-width='5' stroke-linecap='round'/>"
+            "<ellipse cx='590' cy='248' rx='14' ry='19' fill='#FFFFFF' stroke='#1E2028' stroke-width='3'/>"
+            "<rect x='636' y='248' width='134' height='14' rx='7' fill='#FFFFFF' stroke='#1E2028' stroke-width='3'/>"
+            "<rect x='652' y='202' width='28' height='46' rx='8' fill='#F5E453' stroke='#1E2028' stroke-width='3'/>"
+            "<rect x='690' y='214' width='24' height='34' rx='8' fill='#C3BCF7' stroke='#1E2028' stroke-width='3'/>"
+            "<rect x='724' y='194' width='26' height='54' rx='8' fill='#F7D7C4' stroke='#1E2028' stroke-width='3'/>"
+            "<path d='M470 330 V318 M446 330 V322 M494 330 V322' stroke='#1E2028' stroke-width='2' opacity='.35'/>"
+        )
+    elif zone == "놀이방":
+        scene = (
+            "<path d='M262 92 Q420 148 600 92' fill='none' stroke='#1E2028' stroke-width='3'/>"
+            "<path d='M300 108 L322 144 L344 116 Z' fill='#F5E453' stroke='#1E2028' stroke-width='3' stroke-linejoin='round'/>"
+            "<path d='M408 128 L430 162 L452 130 Z' fill='#F7D7C4' stroke='#1E2028' stroke-width='3' stroke-linejoin='round'/>"
+            "<path d='M516 116 L538 148 L560 108 Z' fill='#C3BCF7' stroke='#1E2028' stroke-width='3' stroke-linejoin='round'/>"
+            "<rect x='260' y='332' width='420' height='148' rx='28' fill='#CFE7D9' stroke='#1E2028' stroke-width='4'/>"
+            "<path d='M330 332 V480 M400 332 V480 M470 332 V480 M540 332 V480 M610 332 V480 M260 382 H680 M260 432 H680'"
+            " stroke='#FFFFFF' stroke-width='3' opacity='.85'/>"
+            "<circle cx='342' cy='398' r='33' fill='#F5E453' stroke='#1E2028' stroke-width='4'/>"
+            "<path d='M311 398 Q342 374 373 398 Q342 422 311 398 Z' fill='none' stroke='#F4715E' stroke-width='4'/>"
+            "<rect x='470' y='410' width='46' height='46' rx='8' fill='#C3BCF7' stroke='#1E2028' stroke-width='3'/>"
+            "<rect x='522' y='432' width='42' height='42' rx='8' fill='#F7D7C4' stroke='#1E2028' stroke-width='3'/>"
+            "<rect x='480' y='364' width='40' height='40' rx='8' fill='#9BE0D3' stroke='#1E2028' stroke-width='3'/>"
+            "<circle cx='606' cy='398' r='26' fill='#FFFFFF' stroke='#1E2028' stroke-width='3'/>"
+            "<circle cx='590' cy='376' r='10' fill='#FFFFFF' stroke='#1E2028' stroke-width='3'/>"
+            "<circle cx='622' cy='376' r='10' fill='#FFFFFF' stroke='#1E2028' stroke-width='3'/>"
+            "<circle cx='598' cy='394' r='3' fill='#1E2028'/><circle cx='614' cy='394' r='3' fill='#1E2028'/>"
+        )
+    else:
+        scene = (
+            "<rect x='296' y='304' width='232' height='148' rx='22' fill='#FFFFFF' stroke='#1E2028' stroke-width='4'/>"
+            "<path d='M340 304 V452 M392 304 V452 M446 304 V452 M498 304 V452' stroke='#1E2028' stroke-width='3' opacity='.5'/>"
+            "<rect x='314' y='384' width='198' height='50' rx='16' fill='#9BE0D3'/>"
+            "<rect x='560' y='262' width='160' height='14' rx='7' fill='#FFFFFF' stroke='#1E2028' stroke-width='3'/>"
+            "<rect x='574' y='216' width='30' height='46' rx='8' fill='#F5E453' stroke='#1E2028' stroke-width='3'/>"
+            "<rect x='614' y='206' width='26' height='56' rx='8' fill='#F7D7C4' stroke='#1E2028' stroke-width='3'/>"
+            "<rect x='650' y='224' width='28' height='38' rx='8' fill='#C3BCF7' stroke='#1E2028' stroke-width='3'/>"
+            "<rect x='688' y='212' width='22' height='50' rx='8' fill='#9BE0D3' stroke='#1E2028' stroke-width='3'/>"
+            "<path d='M300 430 L360 430 L350 470 L310 470 Z' fill='#F7D7C4' stroke='#1E2028' stroke-width='3'/>"
+            "<path d='M330 430 Q302 404 314 378 Q340 396 330 430 Z' fill='#A8D5B5' stroke='#1E2028' stroke-width='3'/>"
+            "<path d='M332 430 Q360 400 372 380 Q382 410 332 430 Z' fill='#BFE3C9' stroke='#1E2028' stroke-width='3'/>"
+        )
+    svg = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 560' role='img' aria-label='아기방 공간 일러스트'>"
+           + base + scene + "</svg>")
+    uri = "data:image/svg+xml;charset=utf-8," + quote(svg)
+    _ROOM_COVER_CACHE[zone] = uri
+    return uri
 
 
 # ── 예시 카탈로그 (층 6개·등급 3단계는 구조라 항상, 사람·옷·짝·샘플·브랜드는 SEED_EXAMPLES 로 끔) ──
@@ -454,6 +566,52 @@ ITEM_BY_ID = {i["id"]: i for i in SEED["items"]}
 SAMPLE_BY_ID = {s["id"]: s for s in SEED["samples"]}
 BRAND_BY_SLUG = {b["slug"]: b for b in SEED["brands"]}
 
+# ── 예시 아기방 집들이 4곳 (스키마 v10) — is_seed=1 · 화면에 '예시 집들이' 배지로 표시 ──
+# 사진은 아기 얼굴 없이 공간만 그린 기본 일러스트(_room_cover_svg)를 쓴다.
+SEED_ROOMS = [
+    {
+        "title": "잠투정 줄인 6개월 침대존", "zone": "침대존", "babyMonths": 6, "areaText": "3평",
+        "authorName": "복숭아 엄마", "createdAt": "2026-12-19 09:30", "curiousBase": 4,
+        "body": "암막 커튼으로 낮잠을 길게 재웠어요. 침대 옆 손이 닿는 곳에 촉감 거울과 치발기를 두니 뒤집기 연습이 자연스러워졌어요. 잠들기 전엔 불을 주황빛으로 낮춰요.",
+        "tags": [
+            {"label": "기모 우주복", "brandSlug": "cocori", "sampleId": "s6", "isRelayed": True, "posX": 32, "posY": 58, "curiousCount": 12},
+            {"label": "터미타임 거울", "brandSlug": "mothers", "sampleId": "s3", "isRelayed": True, "posX": 68, "posY": 38, "curiousCount": 9},
+            {"label": "누빔 겉싸개", "brandSlug": "cocori", "sampleId": "s7", "isRelayed": True, "posX": 52, "posY": 72, "curiousCount": 6},
+            {"label": "우드 모빌", "brandSlug": "", "isRelayed": False, "posX": 50, "posY": 18, "curiousCount": 3},
+        ],
+    },
+    {
+        "title": "밤수유 동선 짧게 만든 수유존", "zone": "수유존", "babyMonths": 2, "areaText": "베드 옆 코너",
+        "authorName": "토리 엄마", "createdAt": "2026-12-19 15:10", "curiousBase": 3,
+        "body": "수유등은 주황빛으로 낮게 두고, 물컵과 기저귀를 바구니 하나에 모았어요. 새벽에 일어나도 세 걸음 안에 다 닿아요.",
+        "tags": [
+            {"label": "실리콘 손목 딸랑이", "brandSlug": "mothers", "sampleId": "s2", "isRelayed": False, "posX": 30, "posY": 55, "curiousCount": 7},
+            {"label": "보습 로션 30ml", "brandSlug": "haru-baby", "sampleId": "s11", "isRelayed": True, "posX": 70, "posY": 48, "curiousCount": 5},
+            {"label": "순면 배냇저고리 세트", "brandSlug": "cocori", "sampleId": "s5", "isRelayed": True, "posX": 48, "posY": 76, "curiousCount": 8},
+        ],
+    },
+    {
+        "title": "이유식 시작한 7개월 이유식존", "zone": "이유식존", "babyMonths": 7, "areaText": "식탁 코너",
+        "authorName": "보리 엄마", "createdAt": "2026-12-20 11:00", "curiousBase": 5,
+        "body": "이유식 의자 옆에 스푼과 턱받이를 바구니에 꽂아 두었어요. 컵은 손이 닿는 낮은 선반에 두니 스스로 잡으려고 해요.",
+        "tags": [
+            {"label": "실리콘 이유식 스푼", "brandSlug": "mothers", "sampleId": "s12", "isRelayed": True, "posX": 42, "posY": 52, "curiousCount": 11},
+            {"label": "오가닉 턱받이 2장", "brandSlug": "atelier-bom", "sampleId": "s8", "isRelayed": True, "posX": 60, "posY": 70, "curiousCount": 6},
+            {"label": "보습 워시 50ml", "brandSlug": "haru-baby", "sampleId": "s1", "isRelayed": False, "posX": 76, "posY": 42, "curiousCount": 4},
+        ],
+    },
+    {
+        "title": "뒤집기 연습하는 놀이방", "zone": "놀이방", "babyMonths": 5, "areaText": "거실 코너",
+        "authorName": "단감 엄마", "createdAt": "2026-12-20 17:40", "curiousBase": 2,
+        "body": "매트 가장자리를 벽에 붙이고 장난감은 세 개만 꺼내 두어요. 주말마다 바구니 안 장난감을 바꿔 주면 관심이 오래가요.",
+        "tags": [
+            {"label": "터미타임 거울", "brandSlug": "mothers", "sampleId": "s3", "isRelayed": True, "posX": 36, "posY": 50, "curiousCount": 10},
+            {"label": "실리콘 손목 딸랑이", "brandSlug": "mothers", "sampleId": "s2", "isRelayed": True, "posX": 64, "posY": 64, "curiousCount": 5},
+            {"label": "아기 손싸개 핸드메이드", "brandSlug": "atelier-bom", "sampleId": "s9", "isRelayed": True, "posX": 72, "posY": 36, "curiousCount": 4},
+        ],
+    },
+]
+
 
 # ── DB ────────────────────────────────────────────────────────────────────
 SCHEMA = """
@@ -547,6 +705,39 @@ CREATE TABLE IF NOT EXISTS brand_likes (
     liker_key TEXT NOT NULL,              -- 로그인 u:<user_key> 또는 기기(세션) a:<토큰>
     created_at TEXT NOT NULL,
     PRIMARY KEY (brand_id, liker_key)
+);
+-- 스키마 v10: 아기방 집들이 — 사진 위 + 제품 태그 · 궁금해요 토글
+CREATE TABLE IF NOT EXISTS rooms (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_key TEXT NOT NULL DEFAULT '',    -- 쓴 사람 (시드는 'seed')
+    author_name TEXT NOT NULL DEFAULT '', -- 보호자 닉네임
+    title TEXT NOT NULL,
+    zone TEXT NOT NULL DEFAULT '전체방',  -- 침대존 | 수유존 | 이유식존 | 놀이방 | 전체방
+    baby_months INTEGER,                  -- 개월 수 (선택)
+    area_text TEXT NOT NULL DEFAULT '',   -- 예: 3평 / 거실 코너 (선택)
+    body TEXT NOT NULL DEFAULT '',        -- 짧은 소개/팁
+    image_url TEXT NOT NULL DEFAULT '',   -- data:image/ · https:// · /media/… · 기본 공간 일러스트
+    is_seed INTEGER NOT NULL DEFAULT 0,
+    curious_count_base INTEGER NOT NULL DEFAULT 0,  -- 시드용 기본 궁금해요
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS room_tags (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    room_id INTEGER NOT NULL,
+    label TEXT NOT NULL,                  -- 제품명
+    brand_slug TEXT NOT NULL DEFAULT '',  -- brands.slug (선택)
+    sample_id TEXT,                       -- 샘플 연결 (선택)
+    relay_item_id TEXT,                   -- 릴레이 아이템 연결 (선택)
+    is_relayed INTEGER NOT NULL DEFAULT 0, -- '릴레이로 받았어요' 배지
+    pos_x REAL NOT NULL DEFAULT 50,       -- 0~100%
+    pos_y REAL NOT NULL DEFAULT 50,       -- 0~100%
+    curious_count INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS room_tag_curious (
+    tag_id INTEGER NOT NULL,
+    liker_key TEXT NOT NULL,              -- 로그인 u:<user_key> 또는 비로그인 세션 a:<토큰>
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (tag_id, liker_key)
 );
 CREATE TABLE IF NOT EXISTS sample_requests (
     user_key TEXT NOT NULL,
@@ -685,6 +876,10 @@ CREATE INDEX IF NOT EXISTS idx_reviews_brand ON reviews(brand_id);
 CREATE INDEX IF NOT EXISTS idx_campaigns_brand ON brand_campaigns(brand_id);
 CREATE INDEX IF NOT EXISTS idx_notifs_user ON notifications(user_key, id);
 CREATE INDEX IF NOT EXISTS idx_brand_likes_brand ON brand_likes(brand_id);
+CREATE INDEX IF NOT EXISTS idx_rooms_created ON rooms(created_at);
+CREATE INDEX IF NOT EXISTS idx_room_tags_room ON room_tags(room_id);
+CREATE INDEX IF NOT EXISTS idx_room_tags_brand ON room_tags(brand_slug);
+CREATE INDEX IF NOT EXISTS idx_room_curious_tag ON room_tag_curious(tag_id);
 CREATE INDEX IF NOT EXISTS idx_matches_to ON matches(to_key);
 CREATE INDEX IF NOT EXISTS idx_matches_from ON matches(from_key);
 """
@@ -770,6 +965,48 @@ def _migrate(con):
                  json.dumps(b.get("items") or [], ensure_ascii=False), b.get("link", ""), "", b.get("accent", ""), 1,
                  b.get("nameEn", ""), b.get("heroColor", b.get("accent", "")), b.get("heroImage", ""),
                  b.get("storyTitle", ""), b.get("storyBody", ""), mats_json, int(b.get("likesBase") or 0), stamp, stamp),
+            )
+    # 스키마 v10: 예시 아기방 집들이 4곳 (is_seed=1 · 제목으로 한 번만 넣는다)
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS rooms (id INTEGER PRIMARY KEY AUTOINCREMENT, user_key TEXT NOT NULL DEFAULT '', "
+        "author_name TEXT NOT NULL DEFAULT '', title TEXT NOT NULL, zone TEXT NOT NULL DEFAULT '전체방', "
+        "baby_months INTEGER, area_text TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '', "
+        "image_url TEXT NOT NULL DEFAULT '', is_seed INTEGER NOT NULL DEFAULT 0, "
+        "curious_count_base INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)"
+    )
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS room_tags (id INTEGER PRIMARY KEY AUTOINCREMENT, room_id INTEGER NOT NULL, "
+        "label TEXT NOT NULL, brand_slug TEXT NOT NULL DEFAULT '', sample_id TEXT, relay_item_id TEXT, "
+        "is_relayed INTEGER NOT NULL DEFAULT 0, pos_x REAL NOT NULL DEFAULT 50, pos_y REAL NOT NULL DEFAULT 50, "
+        "curious_count INTEGER NOT NULL DEFAULT 0)"
+    )
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS room_tag_curious (tag_id INTEGER NOT NULL, liker_key TEXT NOT NULL, "
+        "created_at TEXT NOT NULL, PRIMARY KEY (tag_id, liker_key))"
+    )
+    con.execute("CREATE INDEX IF NOT EXISTS idx_rooms_created ON rooms(created_at)")
+    con.execute("CREATE INDEX IF NOT EXISTS idx_room_tags_room ON room_tags(room_id)")
+    con.execute("CREATE INDEX IF NOT EXISTS idx_room_tags_brand ON room_tags(brand_slug)")
+    con.execute("CREATE INDEX IF NOT EXISTS idx_room_curious_tag ON room_tag_curious(tag_id)")
+    for rm in SEED_ROOMS:
+        old_room = con.execute("SELECT id FROM rooms WHERE is_seed=1 AND title=?", (rm["title"],)).fetchone()
+        if old_room:
+            continue
+        rcur = con.execute(
+            "INSERT INTO rooms (user_key, author_name, title, zone, baby_months, area_text, body, image_url, "
+            "is_seed, curious_count_base, created_at) VALUES (?,?,?,?,?,?,?,?,1,?,?)",
+            ("seed", rm.get("authorName", ""), rm["title"], rm["zone"], rm.get("babyMonths"), rm.get("areaText", ""),
+             rm.get("body", ""), _room_cover_svg(rm.get("coverZone") or rm["zone"]),
+             int(rm.get("curiousBase") or 0), rm.get("createdAt") or stamp),
+        )
+        rid = rcur.lastrowid
+        for t in rm.get("tags") or []:
+            con.execute(
+                "INSERT INTO room_tags (room_id, label, brand_slug, sample_id, relay_item_id, is_relayed, pos_x, pos_y, curious_count) "
+                "VALUES (?,?,?,?,?,?,?,?,?)",
+                (rid, t["label"], t.get("brandSlug") or "", t.get("sampleId"), t.get("relayItemId"),
+                 1 if t.get("isRelayed") else 0, float(t.get("posX", 50)), float(t.get("posY", 50)),
+                 int(t.get("curiousCount") or 0)),
             )
     # 스키마 v6: 10초 등록(사진 AI 인식·원터치 칩) + 다음 사이즈 자동 알림
     for col, ddl in (
@@ -1438,6 +1675,28 @@ def brand_showcase_page(slug):
                 "<p><a href=\"/brands\" style=\"color:#3B57D9;font-weight:700\">브랜드 목록으로 →</a></p>"
                 "</body></html>"), 404
     return send_from_directory(BASE_DIR, "brand-page.html")
+
+
+@app.get("/rooms")
+def rooms_page():
+    """아기방 집들이 — 목록 뷰 (GET /rooms). 로그인 없이 누구나 열람."""
+    return send_from_directory(BASE_DIR, "rooms.html")
+
+
+@app.get("/rooms/<int:room_id>")
+def room_detail_page(room_id):
+    """아기방 집들이 — 상세 뷰 (GET /rooms/<id>). 없는 id·예시 꺼짐은 404."""
+    with db() as con:
+        row = con.execute("SELECT * FROM rooms WHERE id=?", (room_id,)).fetchone()
+    if not row or (row["is_seed"] and not SEED_EXAMPLES):
+        return ("<!DOCTYPE html><html lang=\"ko\"><head><meta charset=\"utf-8\">"
+                "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+                "<title>없는 아기방 · 베베 릴레이</title></head>"
+                "<body style=\"background:#FAF7EE;color:#1E2028;font-family:sans-serif;padding:40px 20px\">"
+                "<h1 style=\"font-size:22px;margin:0 0 12px\">없는 아기방 집들이예요</h1>"
+                "<p><a href=\"/rooms\" style=\"color:#3B57D9;font-weight:700\">아기방 집들이 목록으로 →</a></p>"
+                "</body></html>"), 404
+    return send_from_directory(BASE_DIR, "rooms.html")
 
 
 @app.get("/favicon.ico")
@@ -3621,6 +3880,208 @@ def brand_reviews(con, brand):
     return out
 
 
+# ── 아기방 집들이 API (스키마 v10) ─────────────────────────────────────────
+def _room_tag_rows(con, room_id, lk=None):
+    """방의 + 제품 태그 — 브랜드 이름 매칭·궁금해요 누적 수·내가 눌렀는지 여부."""
+    out = []
+    for t in con.execute("SELECT * FROM room_tags WHERE room_id=? ORDER BY id", (room_id,)).fetchall():
+        brand_name = ""
+        if t["brand_slug"]:
+            br = con.execute("SELECT name FROM brands WHERE slug=?", (t["brand_slug"],)).fetchone()
+            brand_name = br["name"] if br else ""
+        extra = con.execute("SELECT COUNT(*) FROM room_tag_curious WHERE tag_id=?", (t["id"],)).fetchone()[0]
+        curioused = False
+        if lk:
+            curioused = con.execute("SELECT 1 FROM room_tag_curious WHERE tag_id=? AND liker_key=?",
+                                    (t["id"], lk)).fetchone() is not None
+        out.append({
+            "id": t["id"], "roomId": t["room_id"], "label": t["label"],
+            "brandSlug": t["brand_slug"] or "", "brandName": brand_name,
+            "sampleId": t["sample_id"], "relayItemId": t["relay_item_id"],
+            "isRelayed": bool(t["is_relayed"]), "posX": t["pos_x"], "posY": t["pos_y"],
+            "curiousCount": int(t["curious_count"] or 0) + int(extra),
+            "curioused": bool(curioused),
+        })
+    return out
+
+
+def _room_public(con, row, lk=None):
+    tags = _room_tag_rows(con, row["id"], lk)
+    return {
+        "id": row["id"], "authorName": row["author_name"], "title": row["title"], "zone": row["zone"],
+        "babyMonths": row["baby_months"], "areaText": row["area_text"], "body": row["body"],
+        "imageUrl": row["image_url"] or _room_cover_svg(row["zone"]),
+        "isSeed": bool(row["is_seed"]), "createdAt": row["created_at"],
+        "tags": tags, "tagCount": len(tags),
+        "relayedCount": sum(1 for t in tags if t["isRelayed"]),
+        "curiousTotal": int(row["curious_count_base"] or 0) + sum(t["curiousCount"] for t in tags),
+    }
+
+
+def _room_visible(row):
+    return bool(row) and (not row["is_seed"] or SEED_EXAMPLES)
+
+
+def list_rooms(con, zone="", brand=""):
+    """아기방 집들이 목록 — 최신순, zone·brand(태그된 브랜드 slug) 필터."""
+    lk = liker_key(create=False)
+    out = []
+    for r in con.execute("SELECT * FROM rooms ORDER BY created_at DESC, id DESC").fetchall():
+        if not _room_visible(r):
+            continue
+        if zone and zone != "전체" and r["zone"] != zone:
+            continue
+        pub = _room_public(con, r, lk)
+        if brand and not any((t["brandSlug"] or "").lower() == brand.lower() for t in pub["tags"]):
+            continue
+        out.append(pub)
+    return out
+
+
+def _num_or_none(v):
+    if v in (None, ""):
+        return None
+    try:
+        return int(round(float(v)))
+    except Exception:
+        return None
+
+
+@app.get("/api/rooms")
+def api_rooms():
+    zone = str(request.args.get("zone", "")).strip()
+    brand = str(request.args.get("brand", "")).strip()
+    if zone and zone not in ROOM_ZONES and zone != "전체":
+        return err("없는 공간이에요.")
+    with db() as con:
+        rooms = list_rooms(con, zone=zone, brand=brand)
+    return jsonify({"ok": True, "rooms": rooms, "count": len(rooms), "zones": list(ROOM_ZONES),
+                    "covers": {z: _room_cover_svg(z) for z in ROOM_ZONES}})
+
+
+@app.get("/api/rooms/<int:room_id>")
+def api_room_detail(room_id):
+    with db() as con:
+        row = con.execute("SELECT * FROM rooms WHERE id=?", (room_id,)).fetchone()
+        if not _room_visible(row):
+            return err("없는 아기방 집들이예요.", 404)
+        room = _room_public(con, row, liker_key(create=False))
+    return jsonify({"ok": True, "room": room})
+
+
+@app.post("/api/rooms")
+def api_room_create():
+    """아기방 집들이 등록 — 로그인 필수. 첫 집들이 1회만 +20P."""
+    key = current_user_key()
+    if not key:
+        return err("로그인이 필요해요.", 401)
+    body = request.get_json(silent=True) or {}
+    title = str(body.get("title", "")).strip()[:60]
+    zone = str(body.get("zone", "")).strip()
+    if not title:
+        return err("아기방 제목을 적어 주세요.")
+    if zone not in ROOM_ZONES:
+        return err("공간을 골라 주세요: " + " / ".join(ROOM_ZONES))
+    area_text = str(body.get("areaText", "") or "").strip()[:30]
+    text_body = str(body.get("body", "") or "").strip()[:500]
+    baby_months = _num_or_none(body.get("babyMonths"))
+    if baby_months is not None and (baby_months < 0 or baby_months > 60):
+        return err("개월 수는 0~60 사이로 적어 주세요.")
+    raw_tags = body.get("tags") or []
+    if not isinstance(raw_tags, list):
+        return err("태그 목록이 올바르지 않아요.")
+    if len(raw_tags) > ROOM_MAX_TAGS:
+        return err("태그는 최대 %d개까지 붙일 수 있어요." % ROOM_MAX_TAGS)
+    with db() as con:
+        tags = []
+        for t in raw_tags:
+            if not isinstance(t, dict):
+                continue
+            label = str(t.get("label", "")).strip()[:40]
+            if not label:
+                continue
+            slug = str(t.get("brandSlug", "") or "").strip().lower()[:30]
+            if slug and not con.execute("SELECT 1 FROM brands WHERE slug=?", (slug,)).fetchone():
+                return err("없는 브랜드예요: " + slug)
+            try:
+                px = max(0.0, min(100.0, float(t.get("posX", 50))))
+                py = max(0.0, min(100.0, float(t.get("posY", 50))))
+            except Exception:
+                px, py = 50.0, 50.0
+            tags.append({"label": label, "brandSlug": slug, "sampleId": str(t.get("sampleId") or "") or None,
+                         "relayItemId": str(t.get("relayItemId") or "") or None,
+                         "isRelayed": 1 if t.get("isRelayed") else 0,
+                         "posX": round(px, 1), "posY": round(py, 1)})
+        image = str(body.get("imageUrl", "") or "").strip()
+        if not image:
+            cover = str(body.get("coverZone") or zone).strip()
+            if cover not in ROOM_ZONES:
+                cover = zone
+            image = _room_cover_svg(cover)
+        elif image.startswith("data:image/"):
+            if len(image) > 200000:
+                return err("사진이 너무 커요. 2MB 이하로 다시 골라 주세요.")
+        elif image.startswith("https://"):
+            if len(image) > 500:
+                return err("사진 주소가 너무 길어요.")
+        elif image.startswith("/media/"):
+            if not _own_media_url(key, image):
+                return err("본인이 올린 사진만 쓸 수 있어요.")
+        else:
+            return err("사진은 data:image/… 또는 https:// 주소만 쓸 수 있어요.")
+        ensure_user(con, key)
+        prof = con.execute("SELECT guardian_nick FROM profiles WHERE user_key=?", (key,)).fetchone()
+        author = ((prof["guardian_nick"] if prof else "") or str(body.get("authorName", "") or "").strip()[:20]
+                  or "우리 아기방")
+        prior = con.execute("SELECT COUNT(*) FROM rooms WHERE user_key=? AND is_seed=0", (key,)).fetchone()[0]
+        stamp = now_str()
+        cur = con.execute(
+            "INSERT INTO rooms (user_key, author_name, title, zone, baby_months, area_text, body, image_url, "
+            "is_seed, curious_count_base, created_at) VALUES (?,?,?,?,?,?,?,?,0,0,?)",
+            (key, author, title, zone, baby_months, area_text, text_body, image, stamp),
+        )
+        rid = cur.lastrowid
+        for t in tags:
+            con.execute(
+                "INSERT INTO room_tags (room_id, label, brand_slug, sample_id, relay_item_id, is_relayed, pos_x, pos_y, curious_count) "
+                "VALUES (?,?,?,?,?,?,?,?,0)",
+                (rid, t["label"], t["brandSlug"], t["sampleId"], t["relayItemId"], t["isRelayed"], t["posX"], t["posY"]),
+            )
+        points_awarded = 0
+        if int(prior) == 0:
+            points_awarded = award_points(con, key, "room", ref_item_id="first-room", note="첫 아기방 집들이")
+        con.commit()
+        row = con.execute("SELECT * FROM rooms WHERE id=?", (rid,)).fetchone()
+        room = _room_public(con, row, liker_key(create=False))
+        bal = points_balance(con, key)
+    return jsonify({"ok": True, "room": room, "pointsAwarded": points_awarded, "pointsBalance": bal})
+
+
+@app.post("/api/room-tags/<int:tag_id>/curious")
+def api_room_tag_curious(tag_id):
+    """궁금해요 토글 — 로그인 u:<user_key> 또는 비로그인 서명 세션 a:<토큰>으로 1회."""
+    with db() as con:
+        t = con.execute("SELECT * FROM room_tags WHERE id=?", (tag_id,)).fetchone()
+        if not t:
+            return err("없는 태그예요.", 404)
+        r = con.execute("SELECT * FROM rooms WHERE id=?", (t["room_id"],)).fetchone()
+        if not _room_visible(r):
+            return err("없는 태그예요.", 404)
+        lk = liker_key(create=True)
+        old = con.execute("SELECT 1 FROM room_tag_curious WHERE tag_id=? AND liker_key=?", (tag_id, lk)).fetchone()
+        if old:
+            con.execute("DELETE FROM room_tag_curious WHERE tag_id=? AND liker_key=?", (tag_id, lk))
+            curioused = False
+        else:
+            con.execute("INSERT INTO room_tag_curious (tag_id, liker_key, created_at) VALUES (?,?,?)",
+                        (tag_id, lk, now_str()))
+            curioused = True
+        con.commit()
+        extra = con.execute("SELECT COUNT(*) FROM room_tag_curious WHERE tag_id=?", (tag_id,)).fetchone()[0]
+        count = int(t["curious_count"] or 0) + int(extra)
+    return jsonify({"ok": True, "tagId": tag_id, "curiousCount": count, "curioused": curioused})
+
+
 @app.get("/api/brands")
 def api_brands():
     with db() as con:
@@ -3643,8 +4104,11 @@ def api_brand_detail(slug):
         pub["relayItems"] = relay["relayItems"]
         pub["relayItemCount"] = relay["relayItemCount"]
         pub["relayLiveCount"] = relay["relayLiveCount"]
+        # 스키마 v10: 이 브랜드가 태그된 아기방 집들이
+        pub["rooms"] = list_rooms(con, brand=slug)
     return jsonify({"ok": True, "brand": pub, "campaigns": pub["campaigns"], "samples": pub["samples"],
-                    "relayItems": pub["relayItems"], "reviews": pub["reviews"], "stats": pub["stats"]})
+                    "relayItems": pub["relayItems"], "reviews": pub["reviews"], "stats": pub["stats"],
+                    "rooms": pub["rooms"]})
 
 
 @app.post("/api/brands/<slug>/like")
