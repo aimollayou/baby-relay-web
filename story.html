@@ -58,7 +58,7 @@
     position: sticky; top: 0; z-index: 30;
     background: rgba(250, 247, 238, .95);
     -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-    border-bottom: 1.5px solid #1E2028;
+    border-bottom: 1px solid rgba(30, 32, 40, .08);
   }
   .topbar-in {
     max-width: 760px; margin: 0 auto;
@@ -68,12 +68,12 @@
   .top-back {
     flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
     min-height: 36px; padding: 0 12px; border-radius: 999px;
-    border: 1.5px solid #1E2028; background: #FFFFFF; color: var(--ink);
-    box-shadow: var(--pop); text-decoration: none;
+    border: 1px solid rgba(30, 32, 40, .14); background: #FFFFFF; color: var(--ink);
+    box-shadow: none; text-decoration: none;
     font-size: calc(12.5px * var(--fs)); font-weight: 800; letter-spacing: -0.03em; white-space: nowrap;
     transition: transform .08s ease-out, box-shadow .08s ease-out, background-color .15s;
   }
-  .top-back:active { transform: translate(1.5px, 1.5px); box-shadow: 1px 1px 0 rgba(30, 32, 40, .92); }
+  .top-back:active { background: var(--fill); box-shadow: none; }
   .top-brand {
     display: inline-flex; align-items: center; gap: 7px; min-width: 0;
     text-decoration: none; color: var(--ink);
@@ -96,12 +96,12 @@
   .lang-switch {
     flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
     min-width: 44px; min-height: 36px; padding: 0 11px; border-radius: 999px;
-    border: 1.5px solid #1E2028; background: var(--stk-yellow); color: #1E2028;
-    box-shadow: var(--pop); text-decoration: none;
+    border: 1px solid rgba(30, 32, 40, .14); background: var(--stk-yellow); color: #1E2028;
+    box-shadow: none; text-decoration: none;
     font-size: calc(12.5px * var(--fs)); font-weight: 800; letter-spacing: .02em; white-space: nowrap;
     transition: transform .08s ease-out, box-shadow .08s ease-out;
   }
-  .lang-switch:active { transform: translate(1.5px, 1.5px); box-shadow: 1px 1px 0 rgba(30, 32, 40, .92); }
+  .lang-switch:active { filter: brightness(.96); box-shadow: none; }
   .top-back:focus-visible, .top-brand:focus-visible, .lang-switch:focus-visible,
   .btn:focus-visible, .foot a:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
 
@@ -155,9 +155,9 @@
   }
   .hero-sub .mark { background: linear-gradient(transparent 60%, var(--stk-mint) 60%); padding: 0 2px; }
   .hero-sum {
-    position: relative; margin-top: 22px; padding: 20px 18px 18px;
-    background: #FFFFFF; border: 1.5px solid #1E2028; border-radius: 18px;
-    box-shadow: var(--pop-lg);
+    position: relative; margin-top: 24px; padding: 24px 20px 20px;
+    background: #FFFFFF; border: 1px solid rgba(30, 32, 40, .08); border-radius: 22px;
+    box-shadow: none;
   }
   .hero-sum-badge {
     position: absolute; right: 14px; top: -12px; display: inline-block;
@@ -180,9 +180,9 @@
 
   /* ── 섹션 2 · Philosophy ────────────────────── */
   .phil-card {
-    position: relative; margin-top: 16px; padding: 20px 18px 20px;
-    background: #FFFFFF; border: 1.5px solid #1E2028; border-radius: 18px;
-    box-shadow: var(--pop-lg);
+    position: relative; margin-top: 14px; padding: 24px 20px 22px;
+    background: #FFFFFF; border: 1px solid rgba(30, 32, 40, .08); border-radius: 22px;
+    box-shadow: none;
   }
   .phil-card .phil-tag {
     display: inline-block; padding: 3px 12px; border-radius: 999px;
@@ -193,9 +193,7 @@
   .phil-card.c1 .phil-tag { background: var(--stk-yellow); }
   .phil-card.c2 .phil-tag { background: var(--stk-mint); }
   .phil-card.c3 .phil-tag { background: var(--stk-lav); }
-  .phil-card.c1 { border-top-left-radius: 6px; }
-  .phil-card.c2 { border-top-right-radius: 6px; }
-  .phil-card.c3 { border-top-left-radius: 6px; }
+  .phil-card.c1, .phil-card.c2, .phil-card.c3 { border-radius: 22px; }
   .phil-body { margin-top: 14px; }
   .phil-p { font-size: calc(15.5px * var(--fs)); line-height: 1.85; color: var(--ink); font-weight: 500; }
   .phil-p + .phil-p { margin-top: 18px; }
@@ -207,37 +205,27 @@
 
   /* ── 섹션 3 · Brand Identity ────────────────── */
   .id-card {
-    margin-top: 16px; padding: 20px 18px; display: flex; flex-direction: column; gap: 16px;
-    background: #FFFFFF; border: 1.5px solid #1E2028; border-radius: 18px;
-    box-shadow: var(--pop-lg);
+    margin-top: 14px; padding: 24px 20px; display: flex; flex-direction: column; gap: 20px;
+    background: #FFFFFF; border: 1px solid rgba(30, 32, 40, .08); border-radius: 22px;
+    box-shadow: none;
   }
   .id-symbol {
-    flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-    width: 128px; height: 128px; margin: 0 auto; padding: 12px 8px;
-    background: var(--stk-mint); border: 1.5px solid #1E2028; border-radius: 30px;
-    box-shadow: 3px 3px 0 #1E2028; transform: rotate(-2deg);
+    flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
+    width: 132px; height: 132px; margin: 0 auto; padding: 0;
+    background: var(--stk-mint); border-radius: 36px;
   }
-  .id-symbol svg { width: 56px; height: 56px; color: #1E2028; }
-  .id-symbol span {
-    display: inline-block; padding: 2px 8px; border-radius: 999px; background: #FFFFFF;
-    border: 1.2px solid #1E2028; font-size: calc(10.5px * var(--fs)); font-weight: 800; line-height: 1.4;
-    white-space: nowrap;
-  }
+  .id-symbol svg { width: 60px; height: 60px; color: #1E2028; }
   .id-name { font-size: calc(22px * var(--fs)); font-weight: 800; letter-spacing: -0.05em; line-height: 1.3; }
   .id-name small { display: inline-block; margin-left: 4px; font-size: calc(12.5px * var(--fs)); font-weight: 800; color: var(--sub); letter-spacing: 0; }
   .id-desc { margin-top: 8px; font-size: calc(15px * var(--fs)); line-height: 1.75; color: var(--ink); font-weight: 500; }
   .id-desc b { font-weight: 800; }
-  .id-note {
-    margin-top: 12px; padding: 11px 12px; border-radius: 13px; background: var(--surface);
-    border: 1.2px dashed #1E2028; color: var(--sub); font-size: calc(12.5px * var(--fs)); line-height: 1.6; font-weight: 600;
-  }
-  .id-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .id-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
   .id-mini {
-    padding: 14px 14px 13px; border: 1.5px solid #1E2028; border-radius: 16px;
-    box-shadow: var(--pop); min-height: 96px;
+    padding: 18px 16px 16px; border: 0; border-radius: 20px;
+    min-height: 104px;
   }
-  .id-mini.mint { background: var(--stk-mint); transform: rotate(-1deg); }
-  .id-mini.lav { background: var(--stk-lav); transform: rotate(1deg); }
+  .id-mini.mint { background: #E4F6F0; border-top: 3px solid var(--stk-mint); }
+  .id-mini.lav { background: #EFECFD; border-top: 3px solid var(--stk-lav); }
   .id-mini b { display: block; font-size: calc(20px * var(--fs)); font-weight: 800; letter-spacing: -0.05em; line-height: 1.2; }
   .id-mini span { display: block; margin-top: 5px; font-size: calc(12.5px * var(--fs)); font-weight: 700; line-height: 1.5; color: #2A2C36; }
 
@@ -251,12 +239,12 @@
   .vision-lines .hl-line { display: inline-block; margin-top: 8px; padding: 0 6px; background: var(--stk-yellow); border-radius: 8px; }
   .flow { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
   .flow-card {
-    padding: 16px 16px 15px; border: 1.5px solid #1E2028; border-radius: 18px;
-    box-shadow: var(--pop-lg); color: #1E2028;
+    padding: 20px 18px 18px; border: 0; border-radius: 22px;
+    box-shadow: none; color: #1E2028;
   }
-  .flow-card.fc1 { background: var(--stk-yellow); }
-  .flow-card.fc2 { background: var(--stk-mint); }
-  .flow-card.fc3 { background: var(--stk-lav); }
+  .flow-card.fc1 { background: #FEF6C7; }
+  .flow-card.fc2 { background: #E4F6F0; }
+  .flow-card.fc3 { background: #EFECFD; }
   .flow-k {
     display: inline-block; padding: 2px 9px; border-radius: 999px; border: 1.2px solid #1E2028;
     background: #FFFFFF; color: #1E2028; font-size: calc(11.5px * var(--fs)); font-weight: 800; line-height: 1.5;
@@ -268,8 +256,8 @@
   .flow-card p { margin-top: 6px; font-size: calc(14px * var(--fs)); line-height: 1.65; font-weight: 600; color: #22242E; }
   .flow-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
   .flow-chips span {
-    display: inline-block; padding: 2px 8px; border-radius: 999px; background: #FFFFFF;
-    border: 1.2px solid #1E2028; font-size: calc(11.5px * var(--fs)); font-weight: 800; line-height: 1.45;
+    display: inline-block; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, .72);
+    border: 0; font-size: calc(11.5px * var(--fs)); font-weight: 800; line-height: 1.45;
   }
   .flow-arrow {
     align-self: center; width: 34px; height: 34px; display: grid; place-items: center;
@@ -282,16 +270,17 @@
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     min-height: 54px; padding: 0 20px; border-radius: 999px;
-    border: 1.5px solid #1E2028; text-decoration: none;
+    border: 1px solid rgba(30, 32, 40, .14); text-decoration: none;
     font-size: calc(16px * var(--fs)); font-weight: 800; letter-spacing: -0.03em; line-height: 1.25;
-    box-shadow: var(--pop-lg); transition: transform .08s ease-out, box-shadow .08s ease-out;
+    box-shadow: none; transition: transform .08s ease-out, box-shadow .08s ease-out, filter .1s;
   }
-  .btn:active { transform: translate(1.5px, 1.5px); box-shadow: 1px 1px 0 rgba(30, 32, 40, .92); }
-  .btn.primary { background: var(--cobalt); color: #FFFFFF; }
+  .btn:active { filter: brightness(.96); }
+  .btn.primary { background: var(--cobalt); color: #FFFFFF; border: 1.5px solid #1E2028; box-shadow: var(--pop); }
+  .btn.primary:active { transform: translate(1.5px, 1.5px); box-shadow: 1px 1px 0 rgba(30, 32, 40, .92); filter: none; }
   .btn.ghost { background: #FFFFFF; color: var(--ink); }
   .cta-note { margin-top: 12px; text-align: center; font-size: calc(12.5px * var(--fs)); color: var(--sub); font-weight: 600; line-height: 1.6; }
   .foot {
-    margin-top: 40px; padding-top: 16px; border-top: 1.5px solid #1E2028;
+    margin-top: 40px; padding-top: 16px; border-top: 1px solid rgba(30, 32, 40, .08);
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     font-size: calc(12.5px * var(--fs)); font-weight: 700; color: var(--sub);
   }
@@ -306,7 +295,7 @@
     .id-symbol { margin: 0; width: 148px; height: 148px; }
     .id-symbol svg { width: 66px; height: 66px; }
     .id-grid { grid-template-columns: 1fr 1fr; }
-    .flow { display: grid; grid-template-columns: repeat(3, 1fr); align-items: stretch; gap: 12px; }
+    .flow { display: grid; grid-template-columns: repeat(2, 1fr); align-items: stretch; gap: 12px; }
     .flow-arrow { display: none; }
     .flow-card { height: 100%; }
     .cta { flex-direction: row; }
@@ -387,7 +376,7 @@
     </article>
   </section>
 
-  <!-- ══ 섹션 3 · Brand Identity — 이름의 의미 + 심볼 프리뷰 ═════════ -->
+  <!-- ══ 섹션 3 · Brand Identity — 이름의 의미 + 심볼 ═══════════════ -->
   <section class="story-sec" id="secIdentity" data-story-section="identity" aria-labelledby="idTitle">
     <div class="sec-top"><span class="sec-kicker lav">BRAND IDENTITY</span></div>
     <h2 class="sec-title" id="idTitle">이름에 담은 뜻</h2>
@@ -396,12 +385,10 @@
     <div class="id-card">
       <div class="id-symbol" aria-hidden="true">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8m0 0c0-4.4-3.2-6.6-7.5-6.6 0 4.4 3.1 6.6 7.5 6.6zm0 0c0-4.4 3.2-6.6 7.5-6.6 0 4.4-3.1 6.6-7.5 6.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>로고 최종안 준비 중</span>
       </div>
       <div>
         <p class="id-name">베베 릴레이 <small>bebe relay</small></p>
         <p class="id-desc"><b>‘베베’</b>는 갓 태어난 아기, <b>‘릴레이’</b>는 바통을 이어받아 다음 사람에게 건네는 이어 달리기예요. 먼저 지나간 아기가 쓰던 옷과 용품, 그리고 그 가정의 마음이 바통처럼 다음 아이의 손에 닿는 것. 베베 릴레이는 같은 시절을 지나는 아이와 가정을 개월 수로 잇습니다.</p>
-        <p class="id-note">지금 보이는 심볼은 헤더에 쓰는 작은 새싹 아이콘을 키운 임시 프리뷰예요. 로고 최종안이 정해지면 이 자리에 정식 심볼과 그 뜻을 담습니다.</p>
       </div>
     </div>
 
@@ -411,7 +398,7 @@
     </div>
   </section>
 
-  <!-- ══ 섹션 4 · Vision — 3줄 큰 그림 + 3장 플로우 카드 + CTA ═══════ -->
+  <!-- ══ 섹션 4 · Vision — 3줄 큰 그림 + 2트랙 플로우 카드 + CTA ═════ -->
   <section class="story-sec" id="secVision" data-story-section="vision" aria-labelledby="visionTitle">
     <div class="sec-top"><span class="sec-kicker yel">VISION</span></div>
     <h2 class="sec-title" id="visionTitle">우리가 만드는 흐름</h2>
@@ -424,29 +411,18 @@
     </div>
 
     <div class="flow" id="flowCards">
-      <article class="flow-card fc1" id="flowEntry">
-        <span class="flow-k">입구</span>
-        <h3>입구 · 간편 기부</h3>
-        <p>당근 올리기 귀찮은 아기 물건을 한 번에 넘기는 기부금영수증 없는 물품 나눔. 수거·검수 없이 직송·직거래로 연결해요.</p>
+      <article class="flow-card fc1" id="flowTrack1">
+        <span class="flow-k">트랙 1 · 엄마 → 후배 엄마</span>
+        <h3>간편 기부 · 릴레이</h3>
+        <p>당근 올리기 귀찮은 아기 물건을 다음 월령 후배 아기에게 넘기는 나눔·릴레이. 기부금영수증 없는 물품 나눔, 수거·검수 없이 직송·직거래로 연결해요.</p>
         <div class="flow-chips"><span>기부금영수증 없음</span><span>현금 모금 아님</span><span>직송·직거래 연결</span></div>
       </article>
 
-      <div class="flow-arrow" aria-hidden="true">↓</div>
-
-      <article class="flow-card fc2" id="flowTrack1">
-        <span class="flow-k">트랙 1</span>
-        <h3>트랙 1 · B급·촬영 샘플 나눔</h3>
-        <p>촬영·라벨 미스·이월 재고의 두 번째 쓸모 — 폐기 줄이기 · 재고 순환.</p>
-        <div class="flow-chips"><span>KC 인증 완료</span><span>라벨 컷 허용</span><span>재판매 금지 동의</span></div>
-      </article>
-
-      <div class="flow-arrow" aria-hidden="true">↓</div>
-
-      <article class="flow-card fc3" id="flowTrack2">
-        <span class="flow-k">트랙 2</span>
-        <h3>트랙 2 · 신제품 테스트베드</h3>
-        <p>출시 전 실제 월령 아이가 먼저 써 보고 남기는 핏·소재·세탁 후 상태·재구매 의향 리뷰.</p>
-        <div class="flow-chips"><span>실제 월령</span><span>솔직한 리뷰</span><span>출시 전 테스트</span></div>
+      <article class="flow-card fc2" id="flowTrack2">
+        <span class="flow-k">트랙 2 · 기업 → 엄마</span>
+        <h3>기업 샘플 · 테스트</h3>
+        <p>브랜드 B급·촬영 샘플 나눔과 신제품 출시 전 테스트베드. 출시 전 실제 월령 아이가 먼저 써 보고 핏·소재·세탁 후 상태·재구매 의향을 남겨요.</p>
+        <div class="flow-chips"><span>KC 인증 완료</span><span>라벨 컷 허용</span><span>재판매 금지 동의</span><span>핏·소재·세탁 후·재구매 의향 리뷰</span></div>
       </article>
     </div>
 

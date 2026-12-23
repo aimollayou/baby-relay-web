@@ -458,3 +458,22 @@ python3 migrate.py --from ../mini-apps/baby-relay-idea/data/relay.sqlite3 --to .
 
 - **테스트**: `tests/e2e_api.py` **339개 통과**(10-11: `/story`·`/story/en` 200 · 4단 섹션 · 10문단 글자 단위 일치(HTML 파서로 문단 추출) · `<strong>` · 헤더/언어 전환 링크 · 디자인 토큰 · 금지어 0건 · 홈/랜딩/설정/브랜드 포털 링크), `tests/e2e_browser.py` **251개 통과 · 콘솔 오류 0 · 페이지 오류 0**(1-2~1-4 랜딩→`/story`→`/story/en`→`KR`→홈, 7-8 홈→`/story`·뒤로가기·설정 행, 390px 가로 스크롤 없음).
 - **화면 캡처**: `/workspace/downloads/bebe-story-page-top.png`(모바일 390×1100 — 히어로 + Philosophy 시작) · `/workspace/downloads/bebe-story-page-full.png`(모바일 390px fullPage, 390×4421) · `/workspace/downloads/bebe-story-en-top.png`(영문 390×1100).
+
+## 17. 가벼운 카드 리듬 · 2트랙 재정리 · 미완성 문구 제거 (2026-12-23 · 스키마 v8 유지 · DB·API 변경 없음)
+
+사용자가 지적한 세 가지를 `index.html` · `story.html` · `story-en.html` · `brand.html` 전체에 한 번에 반영했습니다. 크림 캔버스(`#FAF7EE`) · 차콜 잉크(`#1E2028`) · 코발트(`#3B57D9`) · 스티커 민트/라벤더/옐로우(`#9BE0D3`/`#C3BCF7`/`#F5E453`) · `Pretendard Variable` 브랜드 토큰은 그대로입니다. `app.py`·DB 스키마(v8)·API 엔드포인트는 손대지 않았습니다.
+
+| 구분 | 내용 | 위치 |
+|---|---|---|
+| 카드 리듬 | 카드·내부 박스·칩·점선 박스에 겹치던 `1.5px solid #1E2028` + 오프셋 그림자를 걷어냈습니다. 일반 카드(`.card`·`.item`·`.sample`·`.bcard`·`.b-hero`·`.brev`·`.floor`·`.stat`·`.fcard`·`.hcard`·`.hbrand`·`.rank-item`·`.story-card`·`.phil-card`·`.id-card`·`.hero-sum`)는 **순백 + `1px solid rgba(30,32,40,.08)` 헤어라인 · 18~22px 라운드 · 그림자 없음**으로, 모바일 좌우 여백은 20px·카드 안쪽 패딩은 18~24px로 넓혔습니다. 히어로 블록(`.home-hero`·`.my-hero`·`.su-hero`)은 **실선·그림자 없이 컬러 블록만** 남겼습니다. 카드 안 박스(`.track-card`·`.notice`·`.empty`·`.review`·`.metric`)는 테두리 없이 **연한 틴트**만, 칩은 **파스텔 무테두리 알약**으로 바꿨습니다. 입력·선택 버튼은 헤어라인, 선택(`aria-pressed=true`) 상태만 차콜 채움입니다 | `index.html`(끝 `<style>` "가벼워진 카드 리듬" 블록) · `story.html` · `story-en.html` · `brand.html` |
+| 팝 스티커 유지 | **핵심 CTA(`.btn.primary`)** 와 작은 포인트 스티커 배지 — `.story-tag`(OUR STORY) · `.sec-meta` · `.stk-tag` · `.pivot-k`(트랙 1·2) · `.phil-tag` · `.flow-k` · `.hero-tag` · `.hero-title .hl` · `.fbadge` · `.hero-sum-badge` · `.dhead-kr` — 만 검은 실선·오프셋 그림자를 유지합니다 | 위 파일들 |
+| 트랙 2개로 통합 | 홈 `#pivotSec` 3장 → **2장**: `트랙 1 · 엄마 → 후배 엄마` **간편 기부 · 릴레이**(기부금영수증 없는 물품 나눔 · 수거·검수 없이 직송/직거래 연결, 클릭 → 간편 기부 등록 시트) / `트랙 2 · 기업 → 엄마` **기업 샘플 · 테스트**(브랜드 B급·촬영 샘플 나눔 + 신제품 출시 전 테스트베드 · KC 인증 완료 · 라벨 컷 허용 · 재판매 금지 동의 · 핏·소재·세탁 후 상태·재구매 의향 리뷰, 클릭 → 샘플 탭 전체). 랜딩 소개·규칙 문구와 홈 샘플 섹션 안내도 두 트랙 기준으로 수정 | `index.html`(`viewLogin` · `viewHome` · `#pivotSec`) |
+| 샘플 탭 | 안내 카드를 **트랙 2 · 기업 → 엄마** 안의 두 유형(`유형 A · 기업 샘플` B급·촬영 샘플 나눔 / `유형 B · 신제품 테스트` 신제품 출시 전 테스트베드)으로 재구성. 트랙 1(간편 기부·릴레이)은 옷장에서 넘긴다고 안내. 필터 칩(`전체 / B급·샘플 나눔 / 신제품 테스트`)과 `track` 값(`b-grade`/`testbed`)은 그대로 | `index.html`(`viewSamples`) |
+| 브랜드 포털 | 상단 소개·트랙 카드·캠페인 폼 라벨을 **"이 포털은 트랙 2 공간이며 두 유형(B급·촬영 샘플 나눔 / 신제품 테스트베드)이 모두 트랙 2 안에서 운영된다"**로 명확히 했습니다. 폼의 `#track` 옵션 값 `b-grade`/`testbed` 와 API 계약은 유지 | `brand.html` |
+| /story · /story/en Identity | `로고 최종안 준비 중` 배지와 "임시 프리뷰" 점선 박스(영문 `Final logo coming soon` / temporary preview)를 삭제. 민트 라운드 사각형 위 깔끔한 새싹 심볼 + 이름의 뜻 + `베베` / `릴레이` 두 카드만 남겼습니다 | `story.html` · `story-en.html`(`#secIdentity`) |
+| /story · /story/en Vision | 플로우 카드 3장 → **2장**: `트랙 1 · 엄마 → 후배 엄마` 간편 기부 · 릴레이 / `트랙 2 · 기업 → 엄마` 기업 샘플 · 테스트. 영문은 `Track 1 · Parent → Next Parent` **Parent-to-Parent Relay & Easy Giving** / `Track 2 · Brand → Parent` **Brand Samples & Pre-Launch Testbed** | `story.html` · `story-en.html`(`#secVision`) |
+| 그대로 둔 것 | 메인 브랜드 스토리 요약 카드의 첫 줄 훅 카피(`BRAND_STORY_SUB` · `BRAND_STORY_PEEK`)와 확정 전문 10문단은 손대지 않았습니다 | `index.html` |
+| 금지어 | 한국어 페이지 `친환경`·`파주`·`헤이리`·`탄현`·`리와인드`·`그리너오브젝트` 0건, 영문 `eco-friendly`·`greenwashing`·`Paju`·`Heyri`·`Tanhyeon`·`Rewind`·`Greener Object` 0건 유지 | 테스트로 확인 |
+
+- **테스트**: `tests/e2e_api.py` **349개 통과**(339→+10: 홈 피벗 2장·예전 3장 문구 제거·`/story` Identity 미완성 문구 삭제·2트랙 Vision 2장·`/story/en` 동일·브랜드 포털 트랙 2 안 두 유형 안내·`b-grade`/`testbed` 값 유지), `tests/e2e_browser.py` **259개 통과 · 콘솔 오류 0 · 페이지 오류 0**(251→+8: `/story`·`/story/en` Identity·Vision 2장, 미완성 문구 없음, 가벼운 카드·스티커 유지 계산값, 샘플 탭 트랙 2 안 두 유형, 브랜드 포털 카드 톤, 390px 가로 스크롤 없음).
+- **화면 캡처**: `/workspace/downloads/bebe-clean-home.png`(모바일 390×1250 홈 — 가벼워진 카드 + 2트랙) · `/workspace/downloads/bebe-clean-story.png`(390×1250 `/story` 상단) · `/workspace/downloads/bebe-clean-identity.png`(390×1100 `/story` Brand Identity + Vision — 미완성 문구 제거·가벼운 박스 확인).

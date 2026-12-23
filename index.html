@@ -2047,6 +2047,163 @@
   }
   .track-note { margin-top: 10px; font-weight: 700; color: var(--ink); }
 
+
+  /* ══ 가벼워진 카드 리듬 (2026-12-23) ═══════════════════════════════════════
+     사용자 피드백 반영: 카드·내부 박스·배지·칩·점선 박스까지 검은 1.5px 실선과
+     오프셋 그림자가 겹쳐 모바일이 답답하고 공간이 좁아 보임 → 리듬 정리.
+     · 유지(팝 스티커): 핵심 CTA(.btn.primary) · 작은 포인트 스티커 배지
+       (.sec-meta · .story-tag · .stk-tag · .pivot-k · .phil-tag · .flow-k ·
+        .hero-tag · .hero-title .hl · .fbadge · .hero-sum-badge · .dhead-kr)
+     · 일반 정보/리스트/본문 카드: 순백 + 헤어라인(1px rgba(30,32,40,.08)) 또는
+       연한 틴트 배경, 부드러운 라운드(18~24px), 넓은 여백, 그림자 없음
+     · 카드 안 카드: 테두리 없이 연한 틴트·구분선만
+     · 칩/입력/선택 버튼: 헤어라인 또는 무테두리, 선택 상태만 차콜 채움
+     브랜드 토큰(크림·차콜·코발트·옐로/민트/라벤더·Pretendard Variable)은 그대로. */
+  :root {
+    --hair: rgba(30, 32, 40, .08);
+    --hair-strong: rgba(30, 32, 40, .14);
+    --tint-mint: #E6F6F1;
+    --tint-lav: #EFECFD;
+    --tint-yel: #FEF6C7;
+  }
+  .view { padding: 14px 20px calc(150px + env(safe-area-inset-bottom)); }
+  .sec { margin-top: 34px; }
+  .topbar { border-bottom: 1px solid var(--hair); }
+  .top-fs, .pill-demo, .top-gear { border: 1px solid var(--hair-strong); box-shadow: none; background: #FFFFFF; }
+  .top-gear[aria-current="page"], .top-fs.is-up { background: var(--stk-yellow); border-color: transparent; }
+  .pill-demo.has { background: var(--coral); border-color: transparent; color: #FFFFFF; }
+  .tabbar { border: 1px solid var(--hair); box-shadow: 0 8px 28px rgba(30, 32, 40, .12); }
+
+  /* 일반 카드 — 순백 + 헤어라인 · 넓은 패딩 · 그림자 없음 */
+  .card { border: 1px solid var(--hair); border-radius: 20px; padding: 18px 20px; box-shadow: none; }
+  .set-card-tight { padding: 12px 18px; }
+  .item { border: 1px solid var(--hair); border-radius: 20px; padding: 18px 20px; margin-top: 12px; box-shadow: none; }
+  .sample { border: 1px solid var(--hair); border-radius: 20px; padding: 18px 20px; margin-top: 12px; box-shadow: none; }
+  .bcard { border: 1px solid var(--hair); border-radius: 18px; padding: 16px 18px; box-shadow: none; }
+  .bcard:active { transform: none; box-shadow: none; }
+  .b-hero { border: 1px solid var(--hair); border-radius: 20px; padding: 20px 18px; box-shadow: none; }
+  .brev { border: 1px solid var(--hair); border-radius: 16px; padding: 14px 16px; box-shadow: none; }
+  .floor { border: 1px solid var(--hair); border-radius: 18px; padding: 16px 18px 12px; box-shadow: none; }
+  .floor.is-me { border: 1px solid var(--hair); background: var(--tint-yel); box-shadow: none; }
+  .stat { border: 1px solid var(--hair); border-radius: 16px; padding: 14px 16px 12px; box-shadow: none; }
+  .stat + .stat, .stat:nth-child(even), .stat:nth-child(n+3) { border: 1px solid var(--hair); padding-left: 16px; }
+  .fcard { border: 1px solid var(--hair); border-radius: 18px; padding: 8px 8px 12px; box-shadow: none; }
+  .fthumb { border: 0; border-radius: 12px; }
+  .fcard-save { border: 1px solid var(--hair-strong); box-shadow: none; }
+  .hcard { border: 1px solid var(--hair); border-radius: 18px; box-shadow: none; }
+  .hcard-art { border-bottom: 1px solid var(--hair); }
+  .hbrand { border: 1px solid var(--hair); border-radius: 18px; padding: 16px 18px; box-shadow: none; }
+  .rank-item { border: 1px solid var(--hair); border-radius: 16px; box-shadow: none; }
+  .tcollage { gap: 4px; background: rgba(30, 32, 40, .06); border: 0; border-radius: 18px; box-shadow: none; }
+  .tcell { border-radius: 10px; }
+  .fcard:active, .hcard:active, .hbrand:active, .rank-item:active, .pivot-card:active { transform: none; box-shadow: none; }
+  .story-card { border: 1px solid var(--hair); border-radius: 22px; padding: 22px 20px 20px; box-shadow: none; }
+  .story-card > .story-tag { top: -11px; right: 18px; }
+  .story-full { border: 0; background: var(--tint-yel); }
+
+  /* 컬러 블록(히어로) — 실선·오프셋 그림자 없이 넓고 편하게 */
+  .home-hero, .my-hero, .su-hero { border: 0; border-radius: 24px; box-shadow: none; }
+  .home-hero { padding: 22px 20px 20px; }
+  .home-hero .hsearch input { border: 1px solid var(--hair); box-shadow: none; }
+  .home-hero .hsearch-clear { border: 0; background: rgba(30, 32, 40, .06); }
+  .home-hero .floorbar i { border: 0; background: rgba(255, 255, 255, .3); }
+  .home-hero .floorbar i.on { border: 0; }
+  .my-hero { padding: 20px 20px 18px; }
+  .my-hero .hero-age { border: 0; box-shadow: none; }
+  .my-hero .floorbar i { border: 0; }
+  .my-hero .floorbar i.on { border: 0; }
+  .su-hero { padding: 24px 20px 22px; }
+
+  /* 카드 안 박스 → 테두리 없이 연한 틴트·구분선만 */
+  .notice, .empty { border: 0; background: var(--fill); border-radius: 14px; }
+  .warn-box { border: 0; }
+  .review, .me-row .quote { border: 0; background: var(--fill); border-radius: 14px; }
+  .metric, .me-sum .metric, .stat-num { border: 0; background: var(--fill); border-radius: 14px; }
+  .metric + .metric, .stat-num + .stat-num { border-left: 0; padding-left: 8px; }
+  .track-card { border: 0; border-radius: 16px; padding: 16px 16px 15px; }
+  .track-card.tc-b { background: var(--tint-mint); }
+  .track-card.tc-t { background: var(--tint-lav); }
+  .track-guide { padding: 18px 18px 16px; }
+  .track-head { padding: 2px 2px 12px; }
+  .track-title { margin-top: 10px; font-family: var(--font-display); font-size: calc(19px * var(--fs)); font-weight: 800; letter-spacing: -0.04em; }
+  .track-grid { gap: 8px; }
+
+  /* 칩·태그 → 부드러운 파스텔 알약 (테두리·그림자 없음) */
+  .chip { border: 0; background: var(--fill); color: var(--sub); font-weight: 700; }
+  .chip.ok { background: #DDF3EC; color: #1F5B4E; }
+  .chip.wait { background: #FFF1BF; color: #6A520B; }
+  .chip.info { background: var(--fill); color: var(--sub); }
+  .chip.accent { background: #ECE8FD; color: #4B3E9B; }
+  .size { border: 0; background: var(--fill); }
+  .tag-ex { border: 0; background: var(--fill); }
+  .node { border: 0; }
+  .rec-n { border: 0; }
+  .safety { border: 0; }
+  .cert-photo, .item-photo, .care-thumb, .brev-photo, .brev-ph, .alert-photo, .alert-item { border: 0; border-radius: 14px; }
+  .alert-match { border: 1px solid var(--hair); box-shadow: none; }
+  .alert-match img, .alert-ph { border: 0; }
+  .photo-drop, .ai-photo { border: 1.5px dashed var(--hair-strong); background: var(--fill); }
+  .photo-ic, .ai-photo-ic { border: 0; box-shadow: none; }
+  .ai-banner { border: 0; }
+  .age-badge { border: 0; }
+  .fsheet-art { border: 0; border-radius: 16px; }
+  .blogo { border: 0; }
+  .t-gen .role { border: 0; }
+  .t-top .role { border: 0; background: var(--fill); }
+  .bar { border: 0; background: var(--fill); }
+  .bar-row .bt { border: 0; background: var(--fill); }
+  .grade-medal { border: 0; box-shadow: none; border-radius: 20px; }
+  .rung { border: 1px solid var(--hair); background: var(--fill); }
+  .rung:first-child { border-top: 1px solid var(--hair); }
+  .rung.cur { background: var(--tint-yel); box-shadow: none; }
+  .flow span { border: 0; background: var(--fill); font-weight: 700; }
+  .flow span.mid { background: var(--tint-yel); }
+  .stat-sentence { border: 0; box-shadow: none; background: var(--tint-yel); border-radius: 14px; }
+  .stepper { border: 1px solid var(--hair); padding: 5px; }
+  .stepper button { border: 0; background: var(--fill); }
+  .check-row { border: 1px solid var(--hair); background: var(--surface); }
+  .check-row .box { border: 1.5px solid var(--hair-strong); }
+  .check-row input:checked + .box { border-color: #1E2028; }
+  .sheet { border: 0; border-radius: 26px 26px 0 0; box-shadow: 0 -12px 40px rgba(30, 32, 40, .18); }
+  .sheet-handle { background: #D8D0BC; }
+  .toast { border: 0; box-shadow: 0 8px 24px rgba(30, 32, 40, .22); }
+  .font-opt, .set-radio, .set-value-link, .set-toggle,
+  .jchip, .pick-chip, .preset-chip, .su-opts button, .opts button, .rate-opts button,
+  .seg button, .hchip, .feed-reset { border: 1px solid var(--hair-strong); box-shadow: none; background: #FFFFFF; }
+  .set-toggle[aria-checked="true"] { background: var(--cobalt); border-color: var(--cobalt); }
+  .set-toggle::after { border: 0; box-shadow: 0 2px 5px rgba(30, 32, 40, .22); }
+  .seg button[aria-pressed="true"], .hchip[aria-pressed="true"], .jchip[aria-pressed="true"], .pick-chip[aria-pressed="true"],
+  .su-opts button[aria-pressed="true"], .opts button[aria-pressed="true"],
+  .set-radio[aria-pressed="true"], .font-opt[aria-pressed="true"] {
+    background: #1E2028; border-color: #1E2028; color: #FFFFFF; box-shadow: none;
+  }
+  .font-opt[aria-pressed="true"] .fo-sample { color: #FFFFFF; }
+  .rate-opts button[aria-pressed="true"] { background: var(--tint-yel); border-color: var(--hair-strong); color: #1E2028; box-shadow: none; }
+  .hchip:active, .seg button:active, .set-radio:active, .set-value-link:active,
+  .jchip:active, .pick-chip:active, .preset-chip:active { transform: none; box-shadow: none; }
+  .input { border: 1px solid var(--hair-strong); }
+  .input:focus { border-color: #1E2028; box-shadow: 0 0 0 3px var(--stk-lav); }
+
+  /* 버튼 — 기본 고스트는 헤어라인, 핵심 CTA(primary)만 팝 스티커 유지 */
+  .btn { border: 1px solid var(--hair-strong); box-shadow: none; }
+  .btn:active { transform: none; box-shadow: none; filter: brightness(.96); }
+  .btn.primary { border: 1.5px solid #1E2028; box-shadow: var(--pop); }
+  .btn.primary:active { transform: translate(1.5px, 1.5px); box-shadow: 1px 1px 0 rgba(30, 32, 40, .92); filter: none; }
+  .btn.ghost { border: 1px solid var(--hair-strong); box-shadow: none; }
+  .btn.soft { border-color: transparent; background: var(--tint-yel); color: #1E2028; box-shadow: none; }
+  .btn.kakao { border-color: transparent; }
+  .btn:disabled { box-shadow: none; }
+
+  /* 2트랙 피벗 — 여유 있는 카드 2장 + 스티커 트랙 라벨 */
+  .pivot-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+  @media (min-width: 700px) { .pivot-grid { grid-template-columns: 1fr 1fr; } }
+  .pivot-card { border: 0; border-radius: 20px; padding: 18px 18px 17px; box-shadow: none; }
+  .pivot-card.p1 { background: var(--tint-yel); }
+  .pivot-card.p2 { background: var(--tint-mint); }
+  .pivot-card b { margin-top: 10px; font-size: calc(18px * var(--fs)); }
+  .pivot-card small { margin-top: 6px; font-size: calc(13px * var(--fs)); line-height: 1.6; color: #3D4150; font-weight: 600; }
+  .pivot-k, .stk-tag { background: #FFFFFF; border: 1.2px solid #1E2028; box-shadow: 1.5px 1.5px 0 rgba(30, 32, 40, .9); }
+  .pivot-k { padding: 3px 10px; transform: rotate(-2deg); }
 </style>
 </head>
 <body>
@@ -2673,7 +2830,7 @@
     return '<div class="su-wrap">' +
       '<section class="su-hero"><h2>같은 달에 태어난 아기끼리,<br>1년 터울 형제·자매</h2>' +
       '<p>아기 옷은 사이즈보다 계절이 먼저 안 맞아요. 같은 달에 태어난 1년 선배의 옷은 계절도 사이즈도 정확히 맞아요. 받는 날 인증, 넘기는 날 후기 — 기록은 두 번이면 돼요. 참가비는 없어요.</p>' +
-      '<p style="font-weight:700">당근 올리기 귀찮은 아기옷은 <b>간편 기부</b>로 넘기고, 브랜드 <b>B급·촬영 샘플</b>은 폐기 대신 나눔으로, <b>신제품</b>은 출시 전 실제 월령 아기가 먼저 써 보는 <b>테스트베드</b>까지 이어져요.</p></section>' +
+      '<p style="font-weight:700">트랙은 두 갈래예요. <b>트랙 1 · 엄마 → 후배 엄마</b> — 당근 올리기 귀찮은 아기 물건을 다음 월령 후배 아기에게 넘기는 <b>간편 기부·릴레이</b>. <b>트랙 2 · 기업 → 엄마</b> — 브랜드 <b>B급·촬영 샘플 나눔</b>과 출시 전 실제 월령 아기가 먼저 써 보는 <b>신제품 테스트베드</b>.</p></section>' +
       (msg ? '<div class="warn-box" role="status">' + esc(msg) + '</div>' : '') +
       (cfg.kakaoEnabled
         ? '<a class="btn kakao wide big" href="api/auth/kakao/start" style="margin-top:16px;text-decoration:none"><span>카카오 로그인으로 시작하기</span></a>'
@@ -2690,6 +2847,7 @@
         '<li>옷은 <b>당사자끼리 직접</b> 주고받고, 플랫폼은 기록만 남겨요.</li>' +
         '<li>다 쓰면 다음 동생에게, 그다음은 <b>나눔</b>으로. 돈은 주고받지 않아요.</li>' +
         '<li><b>간편 기부</b>는 기부금영수증 없는 <b>물품 나눔</b>이에요(현금 모금 아님). 수거·검수 없이 <b>직송/직거래 연결</b>만 해요.</li>' +
+        '<li><b>트랙 2 · 기업 → 엄마</b>는 브랜드 <b>B급·촬영 샘플 나눔</b>과 <b>신제품 출시 전 테스트베드</b>예요. KC 인증 완료 · 라벨 컷 허용 · 재판매 금지 동의 · 솔직한 리뷰.</li>' +
       '</ul></div>' +
       storyCardHtml() +
     '</div>';
@@ -3067,7 +3225,7 @@
     var heroHtml = '<section class="hero home-hero" aria-label="릴레이 찾기">' +
       '<p class="hero-kicker">' + dateLine + ' · ' + esc(p.baby) + ' ' + esc(agePart) + ' · ' + floorTxt + '</p>' +
       '<h2>당근 올리기 귀찮은 아기옷은<br>간편 기부로, 신제품은 테스트로</h2>' +
-      '<p class="hero-meta">같은 달 1년 선배의 옷은 월령으로 찾고, 브랜드 B급·촬영 샘플은 폐기 대신 나눔으로, 출시 전 신제품은 실제 월령 아기가 먼저 써 보는 테스트베드까지 이어져요. 옷·용품·브랜드를 검색하고 월령으로 골라 보세요.</p>' +
+      '<p class="hero-meta">같은 달 1년 선배의 옷은 월령으로 찾고, <b>트랙 1 · 엄마 → 후배 엄마</b>(간편 기부·릴레이)와 <b>트랙 2 · 기업 → 엄마</b>(B급·촬영 샘플 나눔 · 신제품 테스트베드)로 이어져요. 옷·용품·브랜드를 검색하고 월령으로 골라 보세요.</p>' +
       '<div class="hsearch">' +
         '<svg class="hsearch-ic" aria-hidden="true"><use href="#i-search"></use></svg>' +
         '<input id="homeSearch" type="text" inputmode="search" autocomplete="off" maxlength="30" placeholder="옷·용품·브랜드 검색" aria-label="옷·용품·브랜드 검색" value="' + esc(q) + '">' +
@@ -3137,22 +3295,17 @@
 
     var pivotHtml =
       '<section class="sec" id="pivotSec">' +
-        '<div class="sec-head"><h2>간편 기부 · B급·샘플 나눔 · 신제품 테스트</h2><span class="sec-meta">베베 릴레이 한눈에</span></div>' +
-        '<div class="pivot-grid" role="group" aria-label="베베 릴레이 3가지">' +
+        '<div class="sec-head"><h2>두 갈래 트랙으로 이어져요</h2><span class="sec-meta">베베 릴레이 한눈에</span></div>' +
+        '<div class="pivot-grid" role="group" aria-label="베베 릴레이 두 트랙">' +
           '<button type="button" class="pivot-card p1" data-act="home-donate">' +
-            '<span class="pivot-k">입구 · 간편 기부</span>' +
-            '<b>당근 올리기 귀찮은 아기옷, 한 번에 넘기기</b>' +
-            '<small>엄마→엄마 직송/직거래 연결 · 기부금영수증 없는 물품 나눔</small>' +
+            '<span class="pivot-k">트랙 1 · 엄마 → 후배 엄마</span>' +
+            '<b>간편 기부 · 릴레이</b>' +
+            '<small>당근 올리기 귀찮은 아기 물건을 다음 월령 후배 아기에게 넘기는 나눔 · 기부금영수증 없는 물품 나눔 · 수거·검수 없이 직송/직거래 연결</small>' +
           '</button>' +
-          '<button type="button" class="pivot-card p2" data-act="sample-track-go" data-track="b-grade">' +
-            '<span class="pivot-k">트랙 1 · B급·샘플 나눔</span>' +
-            '<b>버려질 샘플의 두 번째 쓸모</b>' +
-            '<small>촬영·미세 오염·실밥·라벨 미스·이월 재고 나눔 · 폐기 줄이기 · 재고 순환</small>' +
-          '</button>' +
-          '<button type="button" class="pivot-card p3" data-act="sample-track-go" data-track="testbed">' +
-            '<span class="pivot-k">트랙 2 · 신제품 테스트</span>' +
-            '<b>출시 전 실제 월령 체험단</b>' +
-            '<small>핏·소재·세탁 후 상태·재구매 의향 리뷰 → 브랜드 데이터 리포트</small>' +
+          '<button type="button" class="pivot-card p2" data-act="sample-track-go" data-track="all">' +
+            '<span class="pivot-k">트랙 2 · 기업 → 엄마</span>' +
+            '<b>기업 샘플 · 테스트</b>' +
+            '<small>브랜드 B급·촬영 샘플 나눔 + 신제품 출시 전 테스트베드 · KC 인증 완료 · 라벨 컷 허용 · 재판매 금지 동의 · 핏·소재·세탁 후 상태·재구매 의향 리뷰</small>' +
           '</button>' +
         '</div>' +
         '<p class="hint" style="margin-top:8px"><b>기부금영수증 없는 물품 나눔</b> · 수거·검수 없이 직송 연결 — 현금 모금이 아니에요.</p>' +
@@ -3175,7 +3328,7 @@
       '</section>' +
       '<section class="sec">' +
         '<div class="sec-head"><h2>지금 응모 중인 브랜드 샘플 · B급 나눔</h2><span class="sec-meta">샘플 캠페인</span></div>' +
-        '<p class="hint" style="margin-top:2px">트랙 1 B급·촬영 샘플 나눔(폐기 줄이기)과 트랙 2 신제품 출시 전 테스트베드(리뷰·데이터) — 두 트랙을 한곳에서 봐요. 브랜드 샘플은 운영이 각 가정으로 연결하고, B급·촬영 샘플은 수거·검수 없이 필요한 가정에 직송/직거래로 이어요. 등급이 높은 선배부터 먼저 신청해요.</p>' +
+        '<p class="hint" style="margin-top:2px">트랙 2 · 기업 샘플·테스트의 두 유형 — B급·촬영 샘플 나눔(폐기 줄이기)과 신제품 출시 전 테스트베드(리뷰·데이터). 브랜드 샘플은 운영이 각 가정으로 연결하고, B급·촬영 샘플은 수거·검수 없이 필요한 가정에 직송/직거래로 이어요. 등급이 높은 선배부터 먼저 신청해요.</p>' +
         '<div class="hs-row" role="group" aria-label="브랜드 샘플 캠페인">' + sampleSlide + '</div>' +
         '<button type="button" class="btn ghost wide" data-act="tab" data-tab="samples">샘플 캠페인 전체 보기</button>' +
       '</section>' +
@@ -3839,19 +3992,24 @@
     }).join('');
 
     var guideHtml = '<div class="card track-guide">' +
+        '<div class="track-head">' +
+          '<span class="stk-tag">트랙 2 · 기업 → 엄마</span>' +
+          '<h3 class="track-title">기업 샘플 · 테스트</h3>' +
+          '<p class="hint">브랜드 캠페인은 모두 <b>트랙 2</b> 안에서 두 유형으로 운영돼요 — <b>B급·촬영 샘플 나눔</b>과 <b>신제품 출시 전 테스트베드</b>. 두 유형을 아래 칩으로 골라 볼 수 있어요.</p>' +
+        '</div>' +
         '<div class="track-grid">' +
           '<div class="track-card tc-b">' +
-            '<span class="stk-tag">트랙 1 · 입구 · 폐기 줄이기</span>' +
+            '<span class="stk-tag">유형 A · 기업 샘플</span>' +
             '<h3>B급·촬영 샘플 나눔</h3>' +
-            '<p class="hint">촬영용·미세 오염·실밥·라벨 미스·사이즈 품절 이월 재고를 필요한 가정에 무료로 나눠요. <b>KC 인증 완료, 입는 데 문제없는 제품만</b>(KC 미인증 시제품·단추 탈락·날카로운 부자재 제외). <b>라벨 컷 허용 · 되팔기 금지</b>.</p>' +
+            '<p class="hint">촬영용·미세 오염·실밥·라벨 미스·사이즈 품절 이월 재고를 필요한 가정에 무료로 나눠요. <b>KC 인증 완료, 입는 데 문제없는 제품만</b>(KC 미인증 시제품·단추 탈락·날카로운 부자재 제외). <b>라벨 컷 허용 · 되팔기 금지</b> · 폐기 줄이기 · 재고 순환.</p>' +
           '</div>' +
           '<div class="track-card tc-t">' +
-            '<span class="stk-tag">트랙 2 · 본체 · 리뷰·데이터</span>' +
+            '<span class="stk-tag">유형 B · 신제품 테스트</span>' +
             '<h3>신제품 출시 전 테스트베드</h3>' +
-            '<p class="hint">출시 전 신제품을 실제 월령 아기가 먼저 써 보고 핏·소재·세탁 후 상태·재구매 의향을 남기는 체험단이에요. 월령별 실사용 리뷰가 브랜드 데이터 리포트로 이어져요.</p>' +
+            '<p class="hint">출시 전 신제품을 실제 월령 아기가 먼저 써 보고 <b>핏·소재·세탁 후 상태·재구매 의향</b>을 남기는 체험단이에요. 월령별 실사용 리뷰가 브랜드 데이터 리포트로 이어져요.</p>' +
           '</div>' +
         '</div>' +
-        '<p class="hint track-note"><b>기부금영수증 없는 물품 나눔</b>(현금 모금 아님) · 수거·세탁·검수·재배송 없이 <b>직송/직거래 연결</b>만 해요.</p>' +
+        '<p class="hint track-note"><b>트랙 1 · 엄마 → 후배 엄마</b>(간편 기부·릴레이)는 옷장에서 넘겨요 · 기부금영수증 없는 물품 나눔(현금 모금 아님) · 수거·세탁·검수·재배송 없이 <b>직송/직거래 연결</b>만 해요.</p>' +
       '</div>';
 
     var cards = shown.length ? shown.map(function (s) {
@@ -3884,8 +4042,8 @@
     }).join('') : '<div class="empty" style="margin-top:10px">이 트랙에 열린 샘플이 아직 없어요. 다른 트랙 칩을 눌러 보세요.</div>';
 
     return '<section class="sec" style="margin-top:10px">' +
-      '<div class="sec-head"><h2>브랜드 샘플</h2><span class="sec-meta">B급·샘플 나눔 / 신제품 테스트</span></div>' +
-      '<p class="hint">입구는 <b>B급·촬영 샘플 나눔</b>(폐기 줄이기), 본체는 <b>신제품 출시 전 테스트베드</b>(리뷰·데이터)예요. 두 트랙을 칩으로 골라 볼 수 있어요.</p>' +
+      '<div class="sec-head"><h2>브랜드 샘플</h2><span class="sec-meta">트랙 2 · 기업 → 엄마</span></div>' +
+      '<p class="hint"><b>B급·촬영 샘플 나눔</b>(폐기 줄이기)과 <b>신제품 출시 전 테스트베드</b>(리뷰·데이터) — 두 유형 모두 <b>트랙 2 · 기업 → 엄마</b> 안에서 운영돼요.</p>' +
       guideHtml +
       '<div class="hchips" role="group" aria-label="샘플 트랙 선택">' + trackChips + '</div>' +
       '<p class="hint"><b>등급 높은 선배 우선</b> — 신청은 골드 → 릴레이 → 씨앗 선배 순으로 먼저 가져가요(등급은 받는 우선권). <b>우수 후기 보상</b> — 캠페인 뒤 브랜드가 고른 우수 후기에는 포인트·추가 샘플·정품·할인권이 갈 수 있어요(브랜드가 정하고, 우리가 선정·전달을 운영). 회원은 돈을 내지 않고 받기만 해요.</p>' +

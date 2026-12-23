@@ -58,7 +58,7 @@
     position: sticky; top: 0; z-index: 30;
     background: rgba(250, 247, 238, .95);
     -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-    border-bottom: 1.5px solid #1E2028;
+    border-bottom: 1px solid rgba(30, 32, 40, .08);
   }
   .topbar-in {
     max-width: 760px; margin: 0 auto;
@@ -68,12 +68,12 @@
   .top-back {
     flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
     min-height: 36px; padding: 0 12px; border-radius: 999px;
-    border: 1.5px solid #1E2028; background: #FFFFFF; color: var(--ink);
-    box-shadow: var(--pop); text-decoration: none;
+    border: 1px solid rgba(30, 32, 40, .14); background: #FFFFFF; color: var(--ink);
+    box-shadow: none; text-decoration: none;
     font-size: calc(12.5px * var(--fs)); font-weight: 800; letter-spacing: -0.01em; white-space: nowrap;
     transition: transform .08s ease-out, box-shadow .08s ease-out, background-color .15s;
   }
-  .top-back:active { transform: translate(1.5px, 1.5px); box-shadow: 1px 1px 0 rgba(30, 32, 40, .92); }
+  .top-back:active { background: var(--fill); box-shadow: none; }
   .top-brand {
     display: inline-flex; align-items: center; gap: 7px; min-width: 0;
     text-decoration: none; color: var(--ink);
@@ -96,12 +96,12 @@
   .lang-switch {
     flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
     min-width: 44px; min-height: 36px; padding: 0 11px; border-radius: 999px;
-    border: 1.5px solid #1E2028; background: var(--stk-yellow); color: #1E2028;
-    box-shadow: var(--pop); text-decoration: none;
+    border: 1px solid rgba(30, 32, 40, .14); background: var(--stk-yellow); color: #1E2028;
+    box-shadow: none; text-decoration: none;
     font-size: calc(12.5px * var(--fs)); font-weight: 800; letter-spacing: .02em; white-space: nowrap;
     transition: transform .08s ease-out, box-shadow .08s ease-out;
   }
-  .lang-switch:active { transform: translate(1.5px, 1.5px); box-shadow: 1px 1px 0 rgba(30, 32, 40, .92); }
+  .lang-switch:active { filter: brightness(.96); box-shadow: none; }
   .top-back:focus-visible, .top-brand:focus-visible, .lang-switch:focus-visible,
   .btn:focus-visible, .foot a:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
 
@@ -154,9 +154,9 @@
   }
   .hero-sub .mark { background: linear-gradient(transparent 60%, var(--stk-mint) 60%); padding: 0 2px; }
   .hero-sum {
-    position: relative; margin-top: 22px; padding: 20px 18px 18px;
-    background: #FFFFFF; border: 1.5px solid #1E2028; border-radius: 18px;
-    box-shadow: var(--pop-lg);
+    position: relative; margin-top: 24px; padding: 24px 20px 20px;
+    background: #FFFFFF; border: 1px solid rgba(30, 32, 40, .08); border-radius: 22px;
+    box-shadow: none;
   }
   .hero-sum-badge {
     position: absolute; right: 14px; top: -12px; display: inline-block;
@@ -179,9 +179,9 @@
 
   /* ── Section 2 · Philosophy ─────────────────────────────────────── */
   .phil-card {
-    position: relative; margin-top: 16px; padding: 20px 18px 20px;
-    background: #FFFFFF; border: 1.5px solid #1E2028; border-radius: 18px;
-    box-shadow: var(--pop-lg);
+    position: relative; margin-top: 14px; padding: 24px 20px 22px;
+    background: #FFFFFF; border: 1px solid rgba(30, 32, 40, .08); border-radius: 22px;
+    box-shadow: none;
   }
   .phil-card .phil-tag {
     display: inline-block; padding: 3px 12px; border-radius: 999px;
@@ -192,9 +192,7 @@
   .phil-card.c1 .phil-tag { background: var(--stk-yellow); }
   .phil-card.c2 .phil-tag { background: var(--stk-mint); }
   .phil-card.c3 .phil-tag { background: var(--stk-lav); }
-  .phil-card.c1 { border-top-left-radius: 6px; }
-  .phil-card.c2 { border-top-right-radius: 6px; }
-  .phil-card.c3 { border-top-left-radius: 6px; }
+  .phil-card.c1, .phil-card.c2, .phil-card.c3 { border-radius: 22px; }
   .phil-body { margin-top: 14px; }
   .phil-p { font-size: calc(15.5px * var(--fs)); line-height: 1.78; color: var(--ink); font-weight: 500; }
   .phil-p + .phil-p { margin-top: 18px; }
@@ -206,37 +204,27 @@
 
   /* ── Section 3 · Brand Identity ─────────────────────────────────── */
   .id-card {
-    margin-top: 16px; padding: 20px 18px; display: flex; flex-direction: column; gap: 16px;
-    background: #FFFFFF; border: 1.5px solid #1E2028; border-radius: 18px;
-    box-shadow: var(--pop-lg);
+    margin-top: 14px; padding: 24px 20px; display: flex; flex-direction: column; gap: 20px;
+    background: #FFFFFF; border: 1px solid rgba(30, 32, 40, .08); border-radius: 22px;
+    box-shadow: none;
   }
   .id-symbol {
-    flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-    width: 128px; height: 128px; margin: 0 auto; padding: 12px 8px;
-    background: var(--stk-mint); border: 1.5px solid #1E2028; border-radius: 30px;
-    box-shadow: 3px 3px 0 #1E2028; transform: rotate(-2deg);
+    flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
+    width: 132px; height: 132px; margin: 0 auto; padding: 0;
+    background: var(--stk-mint); border-radius: 36px;
   }
-  .id-symbol svg { width: 56px; height: 56px; color: #1E2028; }
-  .id-symbol span {
-    display: inline-block; padding: 2px 8px; border-radius: 999px; background: #FFFFFF;
-    border: 1.2px solid #1E2028; font-size: calc(10.5px * var(--fs)); font-weight: 800; line-height: 1.4;
-    white-space: nowrap;
-  }
+  .id-symbol svg { width: 60px; height: 60px; color: #1E2028; }
   .id-name { font-size: calc(22px * var(--fs)); font-weight: 800; letter-spacing: -0.035em; line-height: 1.3; }
   .id-name small { display: inline-block; margin-left: 4px; font-size: calc(12.5px * var(--fs)); font-weight: 800; color: var(--sub); letter-spacing: 0; }
   .id-desc { margin-top: 8px; font-size: calc(15px * var(--fs)); line-height: 1.68; color: var(--ink); font-weight: 500; }
   .id-desc b { font-weight: 800; }
-  .id-note {
-    margin-top: 12px; padding: 11px 12px; border-radius: 13px; background: var(--surface);
-    border: 1.2px dashed #1E2028; color: var(--sub); font-size: calc(12.5px * var(--fs)); line-height: 1.55; font-weight: 600;
-  }
-  .id-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .id-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
   .id-mini {
-    padding: 14px 14px 13px; border: 1.5px solid #1E2028; border-radius: 16px;
-    box-shadow: var(--pop); min-height: 96px;
+    padding: 18px 16px 16px; border: 0; border-radius: 20px;
+    min-height: 104px;
   }
-  .id-mini.mint { background: var(--stk-mint); transform: rotate(-1deg); }
-  .id-mini.lav { background: var(--stk-lav); transform: rotate(1deg); }
+  .id-mini.mint { background: #E4F6F0; border-top: 3px solid var(--stk-mint); }
+  .id-mini.lav { background: #EFECFD; border-top: 3px solid var(--stk-lav); }
   .id-mini b { display: block; font-size: calc(20px * var(--fs)); font-weight: 800; letter-spacing: -0.035em; line-height: 1.2; }
   .id-mini span { display: block; margin-top: 5px; font-size: calc(12.5px * var(--fs)); font-weight: 700; line-height: 1.45; color: #2A2C36; }
 
@@ -250,12 +238,12 @@
   .vision-lines .hl-line { display: inline-block; margin-top: 8px; padding: 0 6px; background: var(--stk-yellow); border-radius: 8px; }
   .flow { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
   .flow-card {
-    padding: 16px 16px 15px; border: 1.5px solid #1E2028; border-radius: 18px;
-    box-shadow: var(--pop-lg); color: #1E2028;
+    padding: 20px 18px 18px; border: 0; border-radius: 22px;
+    box-shadow: none; color: #1E2028;
   }
-  .flow-card.fc1 { background: var(--stk-yellow); }
-  .flow-card.fc2 { background: var(--stk-mint); }
-  .flow-card.fc3 { background: var(--stk-lav); }
+  .flow-card.fc1 { background: #FEF6C7; }
+  .flow-card.fc2 { background: #E4F6F0; }
+  .flow-card.fc3 { background: #EFECFD; }
   .flow-k {
     display: inline-block; padding: 2px 9px; border-radius: 999px; border: 1.2px solid #1E2028;
     background: #FFFFFF; color: #1E2028; font-size: calc(11.5px * var(--fs)); font-weight: 800; line-height: 1.5;
@@ -267,8 +255,8 @@
   .flow-card p { margin-top: 6px; font-size: calc(14px * var(--fs)); line-height: 1.58; font-weight: 600; color: #22242E; }
   .flow-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
   .flow-chips span {
-    display: inline-block; padding: 2px 8px; border-radius: 999px; background: #FFFFFF;
-    border: 1.2px solid #1E2028; font-size: calc(11.5px * var(--fs)); font-weight: 800; line-height: 1.45;
+    display: inline-block; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, .72);
+    border: 0; font-size: calc(11.5px * var(--fs)); font-weight: 800; line-height: 1.45;
   }
   .flow-arrow {
     align-self: center; width: 34px; height: 34px; display: grid; place-items: center;
@@ -281,16 +269,17 @@
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     min-height: 54px; padding: 0 20px; border-radius: 999px;
-    border: 1.5px solid #1E2028; text-decoration: none;
+    border: 1px solid rgba(30, 32, 40, .14); text-decoration: none;
     font-size: calc(16px * var(--fs)); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25;
-    box-shadow: var(--pop-lg); transition: transform .08s ease-out, box-shadow .08s ease-out;
+    box-shadow: none; transition: transform .08s ease-out, box-shadow .08s ease-out, filter .1s;
   }
-  .btn:active { transform: translate(1.5px, 1.5px); box-shadow: 1px 1px 0 rgba(30, 32, 40, .92); }
-  .btn.primary { background: var(--cobalt); color: #FFFFFF; }
+  .btn:active { filter: brightness(.96); }
+  .btn.primary { background: var(--cobalt); color: #FFFFFF; border: 1.5px solid #1E2028; box-shadow: var(--pop); }
+  .btn.primary:active { transform: translate(1.5px, 1.5px); box-shadow: 1px 1px 0 rgba(30, 32, 40, .92); filter: none; }
   .btn.ghost { background: #FFFFFF; color: var(--ink); }
   .cta-note { margin-top: 12px; text-align: center; font-size: calc(12.5px * var(--fs)); color: var(--sub); font-weight: 600; line-height: 1.55; }
   .foot {
-    margin-top: 40px; padding-top: 16px; border-top: 1.5px solid #1E2028;
+    margin-top: 40px; padding-top: 16px; border-top: 1px solid rgba(30, 32, 40, .08);
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     font-size: calc(12.5px * var(--fs)); font-weight: 700; color: var(--sub);
   }
@@ -303,7 +292,7 @@
     .id-card { flex-direction: row; align-items: center; gap: 24px; padding: 24px; }
     .id-symbol { margin: 0; width: 148px; height: 148px; }
     .id-symbol svg { width: 66px; height: 66px; }
-    .flow { display: grid; grid-template-columns: repeat(3, 1fr); align-items: stretch; gap: 12px; }
+    .flow { display: grid; grid-template-columns: repeat(2, 1fr); align-items: stretch; gap: 12px; }
     .flow-arrow { display: none; }
     .flow-card { height: 100%; }
     .cta { flex-direction: row; }
@@ -384,7 +373,7 @@
     </article>
   </section>
 
-  <!-- ══ Section 3 · Brand Identity — name meaning + symbol preview ═ -->
+  <!-- ══ Section 3 · Brand Identity — name meaning + symbol ══════════ -->
   <section class="story-sec" id="secIdentity" data-story-section="identity" aria-labelledby="idTitle">
     <div class="sec-top"><span class="sec-kicker lav">BRAND IDENTITY</span></div>
     <h2 class="sec-title" id="idTitle">What Our Name Means</h2>
@@ -393,12 +382,10 @@
     <div class="id-card">
       <div class="id-symbol" aria-hidden="true">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8m0 0c0-4.4-3.2-6.6-7.5-6.6 0 4.4 3.1 6.6 7.5 6.6zm0 0c0-4.4 3.2-6.6 7.5-6.6 0 4.4-3.1 6.6-7.5 6.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>Final logo coming soon</span>
       </div>
       <div>
         <p class="id-name">Bebe Relay <small>베베 릴레이</small></p>
         <p class="id-desc"><b>“Bebe”</b> is a tiny newborn. <b>“Relay”</b> is a race where the baton is handed from one runner to the next. Here, it means the clothes, gear, and care of a family who came before reaching the next child’s hands. Bebe Relay connects children and families in the same season of growth by months of age.</p>
-        <p class="id-note">The symbol above is a temporary preview — the little sprout from our header, enlarged. Once the final logo is chosen, this is where the official symbol and its meaning will live.</p>
       </div>
     </div>
 
@@ -408,7 +395,7 @@
     </div>
   </section>
 
-  <!-- ══ Section 4 · Vision — 3-line picture + 3 flow cards + CTA ═══ -->
+  <!-- ══ Section 4 · Vision — 3-line picture + 2 track cards + CTA ══ -->
   <section class="story-sec" id="secVision" data-story-section="vision" aria-labelledby="visionTitle">
     <div class="sec-top"><span class="sec-kicker yel">VISION</span></div>
     <h2 class="sec-title" id="visionTitle">The Flow We’re Building</h2>
@@ -421,29 +408,18 @@
     </div>
 
     <div class="flow" id="flowCards">
-      <article class="flow-card fc1" id="flowEntry">
-        <span class="flow-k">Entry</span>
-        <h3>Entry · Easy Give</h3>
-        <p>A goods-only sharing with no donation receipt, for the baby things that are too much trouble to list on Karrot one by one. No collection or inspection — we simply connect direct shipping or a meet-up.</p>
+      <article class="flow-card fc1" id="flowTrack1">
+        <span class="flow-k">Track 1 · Parent → Next Parent</span>
+        <h3>Parent-to-Parent Relay &amp; Easy Giving</h3>
+        <p>Baby things that are too much trouble to list on Karrot one by one are passed on to a younger baby of the next age band. A goods-only sharing with no donation receipt — no collection or inspection, just direct shipping or a meet-up.</p>
         <div class="flow-chips"><span>No donation receipt</span><span>Not a cash fundraiser</span><span>Direct shipping or meet-up</span></div>
       </article>
 
-      <div class="flow-arrow" aria-hidden="true">↓</div>
-
-      <article class="flow-card fc2" id="flowTrack1">
-        <span class="flow-k">Track 1</span>
-        <h3>Track 1 · B-grade &amp; Photo-Shoot Samples</h3>
-        <p>A second life for photo-shoot samples, label misprints, and carried-over stock — less waste, stock kept in circulation.</p>
-        <div class="flow-chips"><span>KC-certified only</span><span>Labels may be cut</span><span>No-resale agreement</span></div>
-      </article>
-
-      <div class="flow-arrow" aria-hidden="true">↓</div>
-
-      <article class="flow-card fc3" id="flowTrack2">
-        <span class="flow-k">Track 2</span>
-        <h3>Track 2 · Pre-Launch Testbed</h3>
-        <p>Real babies of the right age try new products before launch and leave honest reviews on fit, material, how they hold up after washing, and whether they’d buy again.</p>
-        <div class="flow-chips"><span>Real age range</span><span>Honest reviews</span><span>Pre-launch testing</span></div>
+      <article class="flow-card fc2" id="flowTrack2">
+        <span class="flow-k">Track 2 · Brand → Parent</span>
+        <h3>Brand Samples &amp; Pre-Launch Testbed</h3>
+        <p>Brand B-grade and photo-shoot sample sharing, plus a pre-launch testbed. Real babies of the right age try new products first and leave honest reviews on fit, material, how they hold up after washing, and whether they’d buy again.</p>
+        <div class="flow-chips"><span>KC-certified only</span><span>Labels may be cut</span><span>No-resale agreement</span><span>Fit · material · wash · repurchase</span></div>
       </article>
     </div>
 

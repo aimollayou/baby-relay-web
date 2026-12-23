@@ -1007,6 +1007,10 @@ def main():
               "요약 카드 핵심 2줄은 확정 전문에서 그대로 가져온 문장")
         check('id="storyOpenBtn" data-act="story-open" href="/story"' in home,
               "홈·랜딩 요약 카드 '전체 이야기 읽기' → /story 링크")
+        check(home.count('class="pivot-card ') == 2 and all(x in home for x in ("트랙 1 · 엄마 → 후배 엄마", "간편 기부 · 릴레이", "트랙 2 · 기업 → 엄마", "기업 샘플 · 테스트")),
+              "홈 #pivotSec: 3장 → 2트랙 카드 2장 (트랙 1 엄마→후배 엄마 · 트랙 2 기업→엄마)")
+        check("입구 · 간편 기부" not in home and "트랙 1 · B급·샘플 나눔" not in home and "트랙 2 · 신제품 테스트" not in home,
+              "홈: 예전 3장 트랙 문구 제거")
         check("function storyCardHtml()" in home and "return heroHtml + pivotHtml + storyCardHtml() +" in home,
               "홈: 요약 카드를 #pivotSec 바로 아래·탐색 피드(#feedSec) 위에 배치")
         check("'</ul></div>' +\n      storyCardHtml() +" in home, "랜딩(viewLogin): 같은 요약 카드가 /story 로 이어짐")
@@ -1033,10 +1037,14 @@ def main():
             check((">" + tag + "<") in sh, "/story Philosophy 카드 소제목 — %s" % tag)
         check('id="philStart"' in sh and 'id="philQuestion"' in sh and 'id="philAnswer"' in sh,
               "/story Philosophy 3카드 (시작 · 현실의 질문 · 우리가 찾은 답)")
-        check("이름에 담은 뜻" in sh and "베베 릴레이" in sh and "로고 최종안 준비 중" in sh and "<svg" in sh,
-              "/story Brand Identity: 이름의 의미 + 인라인 SVG 심볼 프리뷰 + 로고 최종안 준비 중")
-        for flow in ("입구 · 간편 기부", "트랙 1 · B급·촬영 샘플 나눔", "트랙 2 · 신제품 테스트베드"):
+        check("이름에 담은 뜻" in sh and "베베 릴레이" in sh and "<svg" in sh and sh.count('class="id-mini') == 2,
+              "/story Brand Identity: 이름의 의미 + 인라인 SVG 심볼 + 베베·릴레이 두 카드")
+        check("로고 최종안 준비 중" not in sh and "임시 프리뷰" not in sh and "id-note" not in sh,
+              "/story Brand Identity: 미완성 문구(로고 최종안 준비 중 · 임시 프리뷰) 삭제")
+        for flow in ("트랙 1 · 엄마 → 후배 엄마", "간편 기부 · 릴레이", "트랙 2 · 기업 → 엄마", "기업 샘플 · 테스트"):
             check(flow in sh, "/story Vision 플로우 카드 — %s" % flow)
+        check(sh.count('class="flow-card') == 2 and 'id="flowEntry"' not in sh and sh.count('id="flowTrack') == 2,
+              "/story Vision: 플로우 카드 2장으로 재정리 (트랙 1 · 트랙 2)")
         check('id="ctaStart" href="/"' in sh and 'id="ctaBrand" href="/"' in sh
               and "베베 릴레이 시작하기" in sh and "브랜드·협찬 문의" in sh, "/story CTA 2개: 시작하기 · 브랜드·협찬 문의 → /")
         check('id="langSwitch" href="/story/en"' in sh and 'id="backHome" href="/"' in sh
@@ -1065,8 +1073,13 @@ def main():
               "/story/en: 강조 문구 굵게 (한 곳)")
         for kw in ("forty-six", "three long years", "cloth diapers", "test market", "pre-launch".title()):
             check(kw.lower() in eh.lower(), "/story/en 핵심 서사 포함 — %s" % kw)
-        for flow in ("Entry · Easy Give", "Track 1 · B-grade &amp; Photo-Shoot Samples", "Track 2 · Pre-Launch Testbed"):
+        check("Final logo coming soon" not in eh and "temporary preview" not in eh.lower() and "id-note" not in eh,
+              "/story/en Brand Identity: 미완성/임시 로고 문구 삭제")
+        for flow in ("Track 1 · Parent → Next Parent", "Parent-to-Parent Relay &amp; Easy Giving",
+                     "Track 2 · Brand → Parent", "Brand Samples &amp; Pre-Launch Testbed"):
             check(flow in eh, "/story/en Vision 플로우 카드 — %s" % flow)
+        check(eh.count('class="flow-card') == 2 and eh.count('class="id-mini') == 2,
+              "/story/en: 플로우 카드 2장 · 베베/릴레이 두 카드")
         check('id="ctaStart" href="/"' in eh and 'id="ctaBrand" href="/"' in eh
               and "Start with Bebe Relay" in eh and "Brand &amp; Sponsorship Inquiries" in eh, "/story/en CTA 2개")
         check('id="langSwitch" href="/story"' in eh and 'id="backHome" href="/"' in eh and "← Home" in eh
@@ -1084,6 +1097,11 @@ def main():
         for label, html in (("홈페이지", home), ("스토리 페이지", sh), ("영문 스토리", eh), ("브랜드 포털", brand_html)):
             bad = [w for w in FORBIDDEN_WORDS if w in html]
             check(not bad, "%s: 금지어 0건 (%s)" % (label, ", ".join(FORBIDDEN_WORDS)))
+        check("트랙 2 · 유형 A · 기업 샘플 나눔" in brand_html and "트랙 2 · 유형 B · 신제품 테스트베드" in brand_html
+              and "트랙 1 · 엄마 → 후배 엄마" in brand_html and "두 유형 모두" in brand_html,
+              "브랜드 포털: 두 유형 모두 트랙 2 · 기업 → 엄마 안에서 운영됨을 안내")
+        check('value="b-grade"' in brand_html and 'value="testbed"' in brand_html and "track: el('track').value" in brand_html,
+              "브랜드 캠페인 폼: 트랙 값 계약(b-grade / testbed) 유지")
         check("베베 릴레이 브랜드 스토리 읽기" in brand_html and 'href="/story"' in brand_html,
               "브랜드 포털 하단: 브랜드 스토리 링크 → /story")
         check('href="/story/en"' in brand_html, "브랜드 포털 하단: English story 링크 → /story/en")

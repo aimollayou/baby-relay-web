@@ -173,6 +173,43 @@
     .twocol { grid-template-columns: 1fr 1fr; }
     .threecol { grid-template-columns: repeat(3, 1fr); }
   }
+
+  /* ══ 가벼워진 카드 리듬 (2026-12-23) — 검은 테두리·그림자 최소화, 여백 확보 ══ */
+  .wrap { padding: 30px 20px 96px; }
+  h2 { margin: 36px 0 12px; }
+  h2::before { border: 0; }
+  .rule2 { background: rgba(30, 32, 40, .14); height: 1px; }
+  .rule2::before { border: 0; }
+  .card { background: #FFFFFF; border: 1px solid rgba(30, 32, 40, .08); border-radius: 20px; padding: 18px 20px; margin-top: 12px; box-shadow: none; }
+  .note { background: var(--fill); border: 0; border-radius: 14px; padding: 14px 16px; }
+  input, select, textarea { border: 1px solid rgba(30, 32, 40, .14); border-radius: 14px; }
+  input:focus, select:focus, textarea:focus { border-color: #1E2028; box-shadow: 0 0 0 3px var(--stk-lav); }
+  button { border: 1.5px solid #1E2028; box-shadow: var(--shadow); }
+  button.ghost { border: 1px solid rgba(30, 32, 40, .14); box-shadow: none; }
+  th { background: var(--fill); border-top: 0; border-bottom: 1px solid rgba(30, 32, 40, .08); color: var(--sub); }
+  th:first-child, th:last-child { border: 0; border-radius: 0; }
+  th:first-child { border-top-left-radius: 12px; border-bottom-left-radius: 12px; padding-left: 12px; }
+  th:last-child { border-top-right-radius: 12px; border-bottom-right-radius: 12px; }
+  td { border-top: 1px solid rgba(30, 32, 40, .06); }
+  .chip { border: 0; background: var(--fill); color: var(--sub); font-weight: 700; }
+  .chip.ok { background: #DDF3EC; color: #1F5B4E; }
+  .chip.warn { background: #ECE8FD; color: #4B3E9B; }
+  .trk-card, .sf-card { border-radius: 20px; padding: 18px 18px 16px; }
+  .trk-b { background: #E4F6F0; border: 0; }
+  .trk-t { background: #EFECFD; border: 0; }
+  .sf-card { background: var(--surface); }
+  .stk-tag {
+    display: inline-block; padding: 3px 10px; border-radius: 8px; border: 1.2px solid #1E2028;
+    background: #FFFFFF; color: #1E2028; font-size: calc(11.5px * var(--fs)); font-weight: 800; line-height: 1.5;
+    transform: rotate(-2deg); box-shadow: 1.5px 1.5px 0 rgba(30, 32, 40, .9);
+  }
+  .trk-card h3 { margin: 12px 0 0; font-size: calc(18px * var(--fs)); }
+  .track-note { margin-top: 10px; color: var(--sub); font-size: calc(13px * var(--fs)); line-height: 1.65; }
+  .hint { margin: 8px 0 0; font-size: calc(13px * var(--fs)); line-height: 1.65; color: var(--sub); }
+  @media (max-width: 560px) {
+    .wrap { padding: 24px 18px 70px; }
+    .card { padding: 16px 16px; }
+  }
 </style>
 </head>
 <body>
@@ -180,23 +217,24 @@
   <p class="wm" aria-hidden="true">Bebe Relay</p>
   <h1>브랜드 캠페인 · <span id="brandName">-</span></h1>
   <div class="rule2" aria-hidden="true"></div>
-  <p class="sub">2트랙 브랜드 포털 — 입구의 <b>B급·촬영 샘플 나눔</b>으로 폐기비를 줄이고 초기 반응을 먼저 받은 뒤, 본체의 <b>신제품 출시 전 테스트베드</b>에서 실제 월령 아기의 핏·소재·세탁 후 상태·재구매 의향 리뷰와 데이터 리포트를 받아요. 월령 구간과 선배 등급으로 대상을 골라 캠페인을 보냅니다. (회원 계정과 완전히 분리)</p>
+  <p class="sub">베베 릴레이는 <b>트랙 1 · 엄마 → 후배 엄마</b>(간편 기부·릴레이)와 <b>트랙 2 · 기업 → 엄마</b>(기업 샘플·테스트) 두 갈래예요. 이 브랜드 포털은 <b>트랙 2</b> 공간이고, 두 유형이 모두 트랙 2 안에서 운영돼요 — <b>B급·촬영 샘플 나눔</b>으로 폐기비를 줄이고 초기 반응을 받은 뒤, <b>신제품 출시 전 테스트베드</b>에서 실제 월령 아기의 핏·소재·세탁 후 상태·재구매 의향 리뷰와 데이터 리포트를 받습니다. 월령 구간과 선배 등급으로 대상을 골라 캠페인을 보냅니다. (회원 계정과 완전히 분리)</p>
   <div class="note"><b>보이는 정보는 닉네임·아이 태명·월령·등급·후기 수까지</b>입니다. 주소·연락처·실명은 보이지 않습니다 — 배송은 브랜드가 직접 하는 설계이고, 배송 연계 지점은 주석으로 표시했습니다. <b>샘플 배송</b>은 회원이 신청 화면에서 <b>별도 체크 동의(필수)</b>한 경우에만 받는 분 성함·주소·연락처가 브랜드에 전달되고, <b>배송 완료 후 파기</b>합니다. 샘플 물량·배송비는 브랜드 부담입니다. <b>우수 후기 보상(포인트·추가 샘플·정품·할인권)</b>은 브랜드가 정하고 운영진이 선정·전달을 맡습니다. 회원 참여 보상은 <b>넘김 완료 +30P(가장 큼) · 받음 인증 +10P · 후기 +10P · 가입 100P</b>이고, 응모는 <b>낙찰 때만 차감</b>됩니다(첫 응모는 본인 인증 후).</div>
   <div class="note" id="photoRuleNote"><b>사진 사용 원칙</b> — 브랜드에는 <b>동의된 사진만</b> 넘어갑니다. 얼굴이 가려진 사진(뒷모습·손·옷만)은 기본 허용이고, <b>얼굴이 노출된 사진은 별도 동의</b>(언제든 철회 가능)를 받은 것만 쓸 수 있습니다. 옷·사이즈 같은 지표는 비식별 집계로만 제공합니다.</div>
 
-  <h2>2트랙 구조 — 입구에서 폐기 줄이기, 본체에서 리뷰·데이터</h2>
+  <h2>2트랙 구조 — 트랙 2 안의 두 유형: 기업 샘플 · 테스트</h2>
   <div class="twocol">
     <div class="card trk-card trk-b">
-      <span class="chip ok">트랙 1 · 입구 · 폐기 줄이기</span>
+      <span class="stk-tag">트랙 2 · 유형 A · 기업 샘플 나눔</span>
       <h3>B급·촬영 샘플 나눔</h3>
       <p class="sub">촬영용·미세 오염·실밥·라벨 미스·사이즈 품절 이월 재고를 필요한 가정에 무료로 나눠요. 버려질 샘플의 두 번째 쓸모로 <b>폐기비 절감 · 폐기 줄이기 · 재고 순환</b>, 그리고 출시 전 초기 반응을 먼저 받아요. 라벨 컷·표시 허용, 회원은 신청 시 <b>재판매 금지 동의</b>를 체크해야 합니다.</p>
     </div>
     <div class="card trk-card trk-t">
-      <span class="chip warn">트랙 2 · 본체 · 리뷰·데이터</span>
+      <span class="stk-tag">트랙 2 · 유형 B · 신제품 테스트베드</span>
       <h3>신제품 출시 전 테스트베드</h3>
       <p class="sub">출시 전 신제품을 실제 월령 아기가 먼저 써 보고 <b>핏 · 소재 · 세탁 후 상태 · 재구매 의향</b>을 남기는 체험단이에요. 월령별 실사용 리뷰가 데이터 리포트로 이어집니다.</p>
     </div>
   </div>
+  <p class="hint track-note">두 유형 모두 <b>트랙 2 · 기업 → 엄마</b> 안에서 운영돼요. 회원이 아기 물건을 후배 엄마에게 넘기는 <b>트랙 1 · 엄마 → 후배 엄마</b>(간편 기부·릴레이)는 브랜드 포털이 아닌 회원 옷장 공간입니다.</p>
 
   <h2>안전 · 보호 기준 3가지</h2>
   <div class="threecol">
@@ -236,14 +274,14 @@
     <div class="note"><b>파일럿 목표 규모</b> — 첫 3개월 출생월 6개 층 × 40가정 ≈ 240가정, 첫 캠페인은 그중 20~30가정(제안 단계 목표치).</div>
   </div>
 
-  <h2>② 캠페인 내용 — 트랙 · 추가로 물어볼 후기 질문</h2>
+  <h2>② 캠페인 내용 — 트랙 2 유형 · 추가로 물어볼 후기 질문</h2>
   <div class="card">
     <label class="f" for="title">캠페인 제목 (예: 신제품 보습워시 체험)</label>
     <input id="title" type="text" maxlength="40" placeholder="예: 신제품 보습워시 체험">
-    <label class="f" for="track">트랙 선택</label>
+    <label class="f" for="track">트랙 2 유형 선택</label>
     <select id="track">
-      <option value="b-grade">B급·촬영 샘플 나눔 — 입구 · 폐기 줄이기</option>
-      <option value="testbed" selected>신제품 출시 전 테스트베드 — 본체 · 리뷰·데이터</option>
+      <option value="b-grade">트랙 2 · 유형 A — B급·촬영 샘플 나눔 (기업 샘플)</option>
+      <option value="testbed" selected>트랙 2 · 유형 B — 신제품 출시 전 테스트베드</option>
     </select>
     <label class="f" for="q1">추가 질문 1 (선택 — 답할수록 후기가 자세해져요)</label>
     <input id="q1" type="text" maxlength="80" placeholder="예: 거품이 어땠나요?">

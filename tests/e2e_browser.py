@@ -156,12 +156,16 @@ def main():
                 check(tag in phil.inner_text(), "/story Philosophy 카드 소제목 — %s" % tag)
             check("마흔여섯" in phil_text and "3년이라는 긴 난임 기간" in phil_text and "천기저귀" in phil_text and "완벽하진 않지만" in phil_text,
                   "/story: 개인 서사 문단 포함 (마흔여섯 · 3년 난임 · 천기저귀 · 완벽하진 않지만)")
-            check("이름에 담은 뜻" in page.inner_text("#secIdentity") and "로고 최종안 준비 중" in page.inner_text("#secIdentity")
-                  and page.locator("#secIdentity svg").count() >= 1,
-                  "/story Brand Identity: 이름의 의미 + SVG 심볼 프리뷰 + 로고 최종안 준비 중")
+            ident = page.inner_text("#secIdentity")
+            check("이름에 담은 뜻" in ident and "로고 최종안 준비 중" not in ident and "임시 프리뷰" not in ident
+                  and "로고 최종안" not in ident and page.locator("#secIdentity svg").count() >= 1,
+                  "/story Brand Identity: 이름의 의미 + SVG 심볼 + 미완성 문구 없음")
+            check(page.locator("#secIdentity .id-mini").count() == 2 and "베베" in ident and "릴레이" in ident,
+                  "/story Brand Identity: 베베 · 릴레이 두 카드")
             vis = page.inner_text("#secVision")
-            check(all(t in vis for t in ("입구 · 간편 기부", "트랙 1 · B급·촬영 샘플 나눔", "트랙 2 · 신제품 테스트베드")),
-                  "/story Vision: 플로우 카드 3장 (입구 · 트랙 1 · 트랙 2)")
+            check(all(t in vis for t in ("트랙 1 · 엄마 → 후배 엄마", "간편 기부 · 릴레이", "트랙 2 · 기업 → 엄마", "기업 샘플 · 테스트"))
+                  and page.locator("#flowCards .flow-card").count() == 2 and page.locator("#flowEntry").count() == 0,
+                  "/story Vision: 플로우 카드 2장 (트랙 1 엄마→후배 엄마 · 트랙 2 기업→엄마)")
             check(page.locator("#ctaStart").get_attribute("href") == "/" and page.locator("#ctaBrand").get_attribute("href") == "/"
                   and "베베 릴레이 시작하기" in page.inner_text("#ctaStart") and "브랜드·협찬 문의" in page.inner_text("#ctaBrand"),
                   "/story CTA 2개 → /")
@@ -172,8 +176,10 @@ def main():
                   "/story 헤더: EN 전환 버튼 → /story/en")
             check(page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth && document.body.scrollWidth <= window.innerWidth"),
                   "/story: 390px 가로 스크롤 없음")
-            check(page.evaluate("() => getComputedStyle(document.body).backgroundColor === 'rgb(250, 247, 238)' && getComputedStyle(document.querySelector('.phil-card')).borderTopColor === 'rgb(30, 32, 40)'"),
-                  "/story: 팝 스티커 톤 (크림 캔버스 · 차콜 실선)")
+            check(page.evaluate("() => { var cs = getComputedStyle(document.querySelector('.phil-card')); return getComputedStyle(document.body).backgroundColor === 'rgb(250, 247, 238)' && cs.borderTopColor === 'rgba(30, 32, 40, 0.08)' && cs.borderTopWidth === '1px' && cs.boxShadow === 'none'; }"),
+                  "/story: 가벼운 카드 톤 (크림 캔버스 · 헤어라인 · 그림자 없음)")
+            check(page.evaluate("() => { var k = getComputedStyle(document.querySelector('.sec-kicker')); var f = getComputedStyle(document.querySelector('.flow-k')); var c = getComputedStyle(document.querySelector('.flow-card')); return k.borderTopColor === 'rgb(30, 32, 40)' && f.borderTopColor === 'rgb(30, 32, 40)' && c.borderTopWidth === '0px' && c.boxShadow === 'none'; }"),
+                  "/story: 스티커 배지(섹션 키커 · 트랙 라벨)만 검은 테두리 유지 · 플로우 카드는 무테두리")
             check(bad_words_in(page.content()) == [], "/story: 금지어 0건 ('친환경'·파주·헤이리·탄현·리와인드·그리너오브젝트)")
             page.set_viewport_size({"width": 390, "height": 1100})
             page.wait_for_timeout(350)
@@ -200,6 +206,13 @@ def main():
             en_html_lower = page.content().lower()
             check(not any(w.lower() in en_html_lower for w in EN_FORBIDDEN_WORDS),
                   "/story/en: 영문 금지어 0건 (eco-friendly·greenwashing·지역·회사명)")
+            check("Final logo" not in page.content() and "temporary" not in en_html_lower,
+                  "/story/en: 미완성/임시 로고 문구 없음")
+            en_vis = page.inner_text("#secVision")
+            check(all(t in en_vis for t in ("Track 1 · Parent → Next Parent", "Parent-to-Parent Relay & Easy Giving",
+                                             "Track 2 · Brand → Parent", "Brand Samples & Pre-Launch Testbed"))
+                  and page.locator("#flowCards .flow-card").count() == 2,
+                  "/story/en Vision: 플로우 카드 2장 (Track 1 · Track 2)")
             check(page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth && document.body.scrollWidth <= window.innerWidth"),
                   "/story/en: 390px 가로 스크롤 없음")
             page.screenshot(path=os.path.join(DOWNLOADS, "bebe-story-en-top.png"))
@@ -305,9 +318,9 @@ def main():
                   "제목 글꼴은 다른 화면과 같은 Pretendard (실제 %s)" % ff)
             check(page.evaluate("() => !Array.from(document.querySelectorAll('link[rel=stylesheet]')).some(l => /Playfair|fonts\\.googleapis/.test(l.href))"),
                   "Playfair Display 웹폰트 import 없음")
-            card = page.evaluate("() => { var c = document.querySelector('#settingsPage .card'); var s = getComputedStyle(c); return s.backgroundColor + '|' + s.borderTopColor + '|' + s.borderTopLeftRadius; }")
-            check(card == "rgb(255, 255, 255)|rgb(30, 32, 40)|16px",
-                  "설정 카드도 화이트·차콜 실선·16px 라운드 (실제 %s)" % card)
+            card = page.evaluate("() => { var c = document.querySelector('#settingsPage .card'); var s = getComputedStyle(c); return s.backgroundColor + '|' + s.borderTopColor + '|' + s.borderTopLeftRadius + '|' + s.boxShadow; }")
+            check(card == "rgb(255, 255, 255)|rgba(30, 32, 40, 0.08)|20px|none",
+                  "설정 카드도 화이트·헤어라인·20px 라운드·그림자 없음 (실제 %s)" % card)
             check(page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth"), "모바일 390px 가로 스크롤 없음")
             for label in ("글씨 크기", "알림", "우리 아기", "사진·동의", "계정", "안내"):
                 check(label in st, "설정 섹션: " + label)
@@ -872,16 +885,22 @@ def main():
             check("사진 비공개" in brev_text, "브랜드관 후기: 사진 비공개 표시")
             page.screenshot(path=os.path.join(SHOTS, "25-brand-detail-photo-blocked.png"))
 
-            print("─ 7-7. 2트랙 피벗 — 간편 기부 · B급·샘플 나눔 · 신제품 테스트")
+            print("─ 7-7. 2트랙 재정리 — 엄마→후배 엄마 · 기업→엄마 + 가벼운 카드")
             page.click('[data-tab="home"]')
             page.wait_for_selector("#homeSearch")
             hero_txt = page.inner_text(".home-hero")
             check("간편 기부" in hero_txt and "B급" in hero_txt and "샘플" in hero_txt and "테스트" in hero_txt,
                   "홈 히어로: 간편 기부 · 브랜드 B급·샘플 · 신제품 테스트 문구")
             pv_txt = page.inner_text("#pivotSec")
-            check("당근 올리기 귀찮은 아기옷" in pv_txt and "버려질 샘플의 두 번째 쓸모" in pv_txt
-                  and "출시 전 실제 월령 체험단" in pv_txt and "기부금영수증 없는 물품 나눔" in pv_txt
-                  and "수거·검수 없이 직송 연결" in pv_txt, "홈: 2트랙 바로가기 3장 + 기부금영수증 없는 물품 나눔·직송 연결 안내")
+            check(page.locator("#pivotSec .pivot-card").count() == 2
+                  and all(t in pv_txt for t in ("트랙 1 · 엄마 → 후배 엄마", "간편 기부 · 릴레이", "트랙 2 · 기업 → 엄마", "기업 샘플 · 테스트",
+                                                 "기부금영수증 없는 물품 나눔", "수거·검수 없이 직송/직거래 연결",
+                                                 "KC 인증 완료", "라벨 컷 허용", "재판매 금지 동의", "핏·소재·세탁 후 상태·재구매 의향 리뷰")),
+                  "홈: 2트랙 카드 2장 (트랙 1 엄마→후배 엄마 · 트랙 2 기업→엄마)")
+            check(page.evaluate("() => { var c = getComputedStyle(document.querySelector('#pivotSec .pivot-card')); return c.borderTopWidth === '0px' && c.boxShadow === 'none'; }"),
+                  "홈: 피벗 카드 가벼운 스타일 (무테두리 · 그림자 없음)")
+            check(page.evaluate("() => { var k = getComputedStyle(document.querySelector('#pivotSec .pivot-k')); return k.borderTopColor === 'rgb(30, 32, 40)' && k.boxShadow.indexOf('1.5px 1.5px') !== -1; }"),
+                  "홈: 트랙 1·2 라벨은 포인트 스티커 유지")
             check("친환경" not in page.content(), "홈: '친환경' 과장 표현 없음")
             check(all(w not in page.content() for w in ("파주", "헤이리", "탄현")), "홈: 지역 단서(파주·헤이리·탄현) 없음")
             page.set_viewport_size({"width": 390, "height": 1250})
@@ -910,9 +929,13 @@ def main():
             page.click('[data-tab="samples"]')
             page.wait_for_selector("text=브랜드 샘플")
             s_txt = page.inner_text("#view")
-            check("B급·촬영 샘플 나눔" in s_txt and "신제품 출시 전 테스트베드" in s_txt
-                  and "폐기 줄이기" in s_txt and "라벨 컷 허용 · 되팔기 금지" in s_txt
-                  and "수거·세탁·검수·재배송 없이" in s_txt, "샘플 탭: 2트랙 안내 카드")
+            check("트랙 2 · 기업 → 엄마" in s_txt and "기업 샘플 · 테스트" in s_txt
+                  and "B급·촬영 샘플 나눔" in s_txt and "신제품 출시 전 테스트베드" in s_txt
+                  and "두 유형" in s_txt and "폐기 줄이기" in s_txt and "라벨 컷 허용 · 되팔기 금지" in s_txt
+                  and "수거·세탁·검수·재배송 없이" in s_txt and page.locator("#view .track-card").count() == 2,
+                  "샘플 탭: 트랙 2 안의 두 유형 안내 카드")
+            check(page.evaluate("() => { var c = getComputedStyle(document.querySelector('#view .track-card')); var g = getComputedStyle(document.querySelector('#view .track-guide')); return c.borderTopWidth === '0px' && g.borderTopWidth === '1px' && g.boxShadow === 'none'; }"),
+                  "샘플 탭: 안내 카드는 헤어라인, 안쪽 두 유형 박스는 무테두리 틴트")
             check(page.locator('[data-act="sample-track"]').count() == 3,
                   "샘플 트랙 필터 칩 3개 (전체 / B급·샘플 나눔 / 신제품 테스트)")
             all_cards = page.locator("article.sample").count()
@@ -960,16 +983,20 @@ def main():
             bp2.goto(B + "/brand?key=test-brand-key&name=%EC%BD%94%EC%BD%94%EB%A6%AC", wait_until="networkidle")
             bp2.wait_for_selector("#photoRuleNote")
             btxt = bp2.inner_text("body")
-            check("B급·촬영 샘플 나눔" in btxt and "신제품 출시 전 테스트베드" in btxt and "입구" in btxt and "본체" in btxt,
-                  "브랜드 포털: 2트랙(입구 B급·촬영 샘플 나눔 → 본체 신제품 테스트베드) 개편")
+            check(all(t in btxt for t in ("트랙 1 · 엄마 → 후배 엄마", "트랙 2 · 기업 → 엄마", "트랙 2 · 유형 A · 기업 샘플 나눔", "트랙 2 · 유형 B · 신제품 테스트베드",
+                                            "B급·촬영 샘플 나눔", "신제품 출시 전 테스트베드", "두 유형 모두")),
+                  "브랜드 포털: 트랙 2 · 기업 → 엄마 안의 두 유형임을 명확히 안내")
+            check(bp2.evaluate("() => { var c = getComputedStyle(document.getElementById('brandInfo')); var t = getComputedStyle(document.querySelector('.trk-card')); return c.borderTopWidth === '1px' && c.boxShadow === 'none' && t.borderTopWidth === '0px' && t.boxShadow === 'none'; }"),
+                  "브랜드 포털: 가벼운 카드 (헤어라인 · 그림자 없음) · 트랙 카드 무테두리 틴트")
             check("KC 인증 완료" in btxt and "라벨 컷 허용" in btxt and "재판매 금지" in btxt
                   and "폐기 줄이기" in btxt and "재고 순환" in btxt and "안전 · 보호 기준 3가지" in btxt,
                   "브랜드 포털: 안전·보호 기준 3가지 카드")
             check("친환경" not in bp2.content() and all(w not in bp2.content() for w in ("파주", "헤이리", "탄현")),
                   "브랜드 포털: '친환경'·지역 단서 없음")
-            check(bp2.locator("#track option").count() == 2 and "B급·촬영 샘플 나눔" in bp2.inner_text("#track")
+            check(bp2.locator("#track option").count() == 2 and "트랙 2 · 유형 A" in bp2.inner_text("#track")
+                  and "B급·촬영 샘플 나눔" in bp2.inner_text("#track")
                   and "신제품 출시 전 테스트베드" in bp2.inner_text("#track"),
-                  "브랜드 캠페인 폼: 트랙 선택 2개")
+                  "브랜드 캠페인 폼: 트랙 2 유형 선택 2개 (b-grade / testbed 값 유지)")
             check(bp2.locator("#safetyConfirm").count() == 1 and "안전 기준을 확인했어요" in btxt,
                   "브랜드 캠페인 폼: 안전 기준 확인 체크박스·문구")
             bp2.fill("#title", "B급 나눔 테스트")
@@ -999,8 +1026,8 @@ def main():
             check("브랜드 스토리" in hstory and BRAND_STORY_SUB in hstory and "전체 이야기 읽기" in hstory and "OUR STORY" in hstory,
                   "홈: 브랜드 스토리 요약 카드 (제목 · 부제 · OUR STORY 스티커 · 버튼)")
             check(all(line in hstory for line in BRAND_STORY_PEEK), "홈: 요약 카드 핵심 2줄")
-            check(page.evaluate("() => { var c = document.querySelector('#storySec .story-card'); var cs = getComputedStyle(c); return cs.backgroundColor === 'rgb(255, 255, 255)' && (cs.borderTopWidth === '1.5px' || cs.borderTopWidth === '1px') && cs.borderTopColor === 'rgb(30, 32, 40)' && cs.boxShadow.indexOf('rgb(30, 32, 40) 4px 4px') !== -1; }"),
-                  "홈: 팝 스티커 카드 (화이트 카드 · 차콜 실선 · 4px 오프셋 그림자)")
+            check(page.evaluate("() => { var cs = getComputedStyle(document.querySelector('#storySec .story-card')); var ts = getComputedStyle(document.querySelector('#storySec .story-tag')); return cs.backgroundColor === 'rgb(255, 255, 255)' && cs.borderTopWidth === '1px' && cs.borderTopColor === 'rgba(30, 32, 40, 0.08)' && cs.boxShadow === 'none' && ts.borderTopColor === 'rgb(30, 32, 40)' && ts.boxShadow.indexOf('1.5px 1.5px') !== -1; }"),
+                  "홈: 가벼운 스토리 카드 (화이트 · 헤어라인 · 그림자 없음) + OUR STORY 스티커는 유지")
             check(page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth && document.body.scrollWidth <= window.innerWidth"),
                   "홈: 390px 가로 스크롤 없음")
             check(bad_words_in(page.content()) == [], "홈: 금지어 0건 ('친환경'·파주·헤이리·탄현·리와인드·그리너오브젝트)")
