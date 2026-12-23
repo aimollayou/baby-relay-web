@@ -477,3 +477,21 @@ python3 migrate.py --from ../mini-apps/baby-relay-idea/data/relay.sqlite3 --to .
 
 - **테스트**: `tests/e2e_api.py` **349개 통과**(339→+10: 홈 피벗 2장·예전 3장 문구 제거·`/story` Identity 미완성 문구 삭제·2트랙 Vision 2장·`/story/en` 동일·브랜드 포털 트랙 2 안 두 유형 안내·`b-grade`/`testbed` 값 유지), `tests/e2e_browser.py` **259개 통과 · 콘솔 오류 0 · 페이지 오류 0**(251→+8: `/story`·`/story/en` Identity·Vision 2장, 미완성 문구 없음, 가벼운 카드·스티커 유지 계산값, 샘플 탭 트랙 2 안 두 유형, 브랜드 포털 카드 톤, 390px 가로 스크롤 없음).
 - **화면 캡처**: `/workspace/downloads/bebe-clean-home.png`(모바일 390×1250 홈 — 가벼워진 카드 + 2트랙) · `/workspace/downloads/bebe-clean-story.png`(390×1250 `/story` 상단) · `/workspace/downloads/bebe-clean-identity.png`(390×1100 `/story` Brand Identity + Vision — 미완성 문구 제거·가벼운 박스 확인).
+
+## 18. 스토리 첫 줄 훅 교체 · 버튼 슬림·라운드 축소 (2026-12-23 · 스키마 v8 유지 · DB·API 변경 없음)
+
+사용자가 캡처(IMG_3693 · IMG_3692)로 짚은 두 가지를 `index.html` · `story.html` · `story-en.html` · `brand.html` 전체에 반영했습니다. `app.py`·DB 스키마(v8)·API 엔드포인트는 손대지 않았습니다.
+
+| 구분 | 내용 | 위치 |
+|---|---|---|
+| 스토리 훅 교체 | 기존 `예전에 본 기사 하나에서 시작했습니다.`가 공감이 약하다는 피드백 → 제목/훅 **`마흔여섯에 만난 귀한 아이, 우리 아이부터 실천하고 싶었어요.`** · 요약 카드 본문 **`아이가 살아갈 세상이 조금 더 깨끗했으면 하는 마음으로, 지금 실제로 할 수 있는 것부터 만들어 보려 했어요.`** · 맺음 `그 마음을 담아, 베베 릴레이를 시작합니다.`(기존 유지) | `index.html` `BRAND_STORY_SUB` · `BRAND_STORY_PEEK` |
+| /story · /story/en 히어로 | 부제를 같은 훅으로 교체. 영문 **`A precious child at forty-six — I wanted to start with what we can actually do.`**. 확정 전문 10문단(`PHILOSOPHY`, 1,112자)과 히어로 2줄 요약은 그대로 | `story.html` · `story-en.html` `#secHero` |
+| 주요 버튼 슬림 | `.btn` 은 `min-height: 42px · padding: 10px 18px · border-radius: 12px`(`.btn.big` 46px), 카드 안 액션 버튼(`.item .actions .btn`·`.me-card .actions .btn`·`.me-row .row-actions .btn`·`.todo .btn`·`.s-foot .btn`·`.camp-foot .btn`·`.set-account-actions .btn`·`.set-goto`)도 40~42px · 12px 라운드 | `index.html` 끝 "버튼 슬림 · 라운드 축소" 블록 |
+| 선택 버튼 슬림 | `.seg button`(남아/여아 등) 40px·`padding: 9px 14px`, `.su-opts button`(가입 성별) 42px, `.opts button` 42px, `.set-radio` 40px, `.rate-opts button` 44px, `.hchip`·`.jchip`·`.pick-chip`·`.preset-chip`·`.feed-reset`·`.set-value-link` 도 12px 라운드로 축소 | 같은 블록 |
+| 작은 태그·칩 | `.sec-meta`·`.dhead-kr`·`.pivot-k`·`.story-tag`·`.stk-tag`·`.size`·`.me-badge`·`.floor-chip`·`.hero-age`·`.rec-n`·`.age-badge`·`.tag-ex`·`.flow span`·역할 배지 → 8px, `.chip` → 10px | 같은 블록 |
+| 헤더·다른 페이지 | `.top-fs`·`.pill-demo`·`.top-gear` 10px, `/story`·`/story/en` `.top-back`·`.lang-switch` 10px + `padding: 8px 12px`, `.btn` 44px · 12px, 스티커 `.sec-kicker`·`.hero-stickers span`·`.phil-tag`·`.flow-k` 10px, `.flow-chips span` 8px, `brand.html` `button` 42px · 12px, `.chip` 10px | `story.html` · `story-en.html` · `brand.html` 끝 블록 |
+| 그대로 둔 것 | 플로팅 `+` FAB·검색 지우기·스테퍼 −/+·`flow-arrow` 같은 원형 아이콘 버튼, 토글 스위치(`.set-toggle`), 하단 캡슐 내비게이션(`.tabbar`·`.tab`), 진행 바, 로고 심볼 박스는 그대로 | 위 파일들 |
+| 금지어 | 한국어 페이지 `친환경`·`파주`·`헤이리`·`탄현`·`리와인드`·`그리너오브젝트` 0건, 영문 `eco-friendly`·`greenwashing`·`Paju`·`Heyri`·`Tanhyeon`·`Rewind`·`Greener Object` 0건 유지 | 테스트로 확인 |
+
+- **테스트**: `tests/e2e_api.py` **351개 통과**(349→+2: 새 훅·본문 카피·맺음 문장 확정 전문 일치, 예전 부제 제거, `/story/en` 새 부제), `tests/e2e_browser.py` **266개 통과 · 콘솔 오류 0 · 페이지 오류 0**(259→+7: 랜딩/홈/가입/`/story` 버튼 계산값 12px 라운드·40~46px 높이, 예전 부제 제거, `/story/en` 새 부제, 390px 가로 스크롤 없음).
+- **화면 캡처**: `/workspace/downloads/bebe-hook-card.png`(홈 브랜드 스토리 요약 카드 + 슬림해진 `전체 이야기 읽기`, 390×1250) · `/workspace/downloads/bebe-buttons-slim.png`(가입 화면 `남아`/`여아` 선택 버튼, 390×844).

@@ -304,6 +304,14 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
   }
+
+  /* ══ 버튼 슬림 · 라운드 축소 (2026-12-23) ══════════════════════════════
+     relay-web 공통: 주요 버튼은 상하 패딩을 줄이고 12px 라운드 사각형으로,
+     헤더 컨트롤·스티커 배지는 10px, 작은 칩은 8px 로 맞춤. 원형 화살표만 그대로. */
+  .top-back, .lang-switch { border-radius: 10px; padding: 8px 12px; }
+  .btn { min-height: 44px; padding: 10px 18px; border-radius: 12px; }
+  .sec-kicker, .hero-stickers span, .phil-tag, .flow-k { border-radius: 10px; }
+  .flow-chips span { border-radius: 8px; }
 </style>
 </head>
 <body>
@@ -328,7 +336,7 @@
   <section class="story-sec hero" id="secHero" data-story-section="hero" aria-labelledby="heroTitle">
     <span class="hero-tag">BRAND STORY</span>
     <h1 class="hero-title" id="heroTitle">버릴 것 없는 <span class="hl">육아</span></h1>
-    <p class="hero-sub"><span class="mark">예전에 본 기사 하나에서 시작했습니다.</span></p>
+    <p class="hero-sub"><span class="mark">마흔여섯에 만난 귀한 아이, 우리 아이부터 실천하고 싶었어요.</span></p>
     <div class="hero-sum" id="heroSummary">
       <span class="hero-sum-badge" aria-hidden="true">왜 시작했나</span>
       <p>아이를 사랑하는 마음으로, 세상에 남길 쓰레기를 조금씩 줄여 가는 흐름.</p>

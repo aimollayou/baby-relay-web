@@ -28,11 +28,14 @@ ADMIN_KEY = "test-admin-key"
 DEV_LOGIN = "1"
 
 # 2026-12-23 확정 브랜드 스토리 (문구 그대로 보존 — 응답과 글자 단위로 비교한다)
-BRAND_STORY_SUB = "예전에 본 기사 하나에서 시작했습니다."
+# 2026-12-23 저녁: 홈·랜딩 요약 카드와 /story·/story/en 히어로 부제를 새 훅 카피로 교체(확정 전문 10문단은 그대로)
+BRAND_STORY_SUB = "마흔여섯에 만난 귀한 아이, 우리 아이부터 실천하고 싶었어요."
 BRAND_STORY_PEEK = [
-    "그렇다면 우리 아이들이 살아갈 세상만큼은, 아이 때문에 쓰레기가 쌓이고 망가지는 흐름을 조금이라도 바꿔 봐야 하지 않을까.",
+    "아이가 살아갈 세상이 조금 더 깨끗했으면 하는 마음으로, 지금 실제로 할 수 있는 것부터 만들어 보려 했어요.",
     "그 마음을 담아, 베베 릴레이를 시작합니다.",
 ]
+BRAND_STORY_EN_SUB = "A precious child at forty-six — I wanted to start with what we can actually do."
+OLD_STORY_SUB = "예전에 본 기사 하나에서 시작했습니다."
 BRAND_STORY_BODY = """예전에 이런 기사를 본 적이 있습니다.
 한 사람이 평생 남기는 가장 큰 환경 부담은 비행기를 타는 것도, 일회용품을 쓰는 것도 아닌, ‘아이를 낳는 일’이라고요.
 
@@ -1002,9 +1005,11 @@ def main():
         home = requests.get(B + "/").text
         check("브랜드 스토리" in home and BRAND_STORY_SUB in home, "홈페이지에 브랜드 스토리 요약 카드 제목·부제")
         check(BRAND_STORY_BODY not in home, "확정 전문은 홈이 아닌 전용 /story 페이지에만 싣는다")
-        check(all(line in home for line in BRAND_STORY_PEEK), "요약 카드 핵심 2줄 — 확정 문구 그대로")
-        check(all(line.replace(" ", "") in BRAND_STORY_BODY.replace("\n", "").replace(" ", "") for line in BRAND_STORY_PEEK),
-              "요약 카드 핵심 2줄은 확정 전문에서 그대로 가져온 문장")
+        check(all(line in home for line in BRAND_STORY_PEEK), "요약 카드 핵심 2줄 — 새 카피 그대로")
+        check(BRAND_STORY_PEEK[1].replace(" ", "") in BRAND_STORY_BODY.replace("\n", "").replace(" ", "")
+              and BRAND_STORY_PEEK[0] not in BRAND_STORY_BODY,
+              "요약 카드 맺음은 확정 전문 그대로 · 본문 문장은 새 요약 카피")
+        check(OLD_STORY_SUB not in home, "홈: 예전 부제('예전에 본 기사 하나에서 시작했습니다.') 제거")
         check('id="storyOpenBtn" data-act="story-open" href="/story"' in home,
               "홈·랜딩 요약 카드 '전체 이야기 읽기' → /story 링크")
         check(home.count('class="pivot-card ') == 2 and all(x in home for x in ("트랙 1 · 엄마 → 후배 엄마", "간편 기부 · 릴레이", "트랙 2 · 기업 → 엄마", "기업 샘플 · 테스트")),
@@ -1022,8 +1027,8 @@ def main():
         sh = st.text
         for sec_id, label in (("secHero", "히어로"), ("secPhilosophy", "Philosophy"), ("secIdentity", "Brand Identity"), ("secVision", "Vision")):
             check(('id="%s"' % sec_id) in sh, "/story 4단 섹션 존재 — %s (#%s)" % (label, sec_id))
-        check('id="heroTitle"' in sh and "버릴 것 없는" in sh and "예전에 본 기사 하나에서 시작했습니다." in sh,
-              "/story 히어로: 슬로건 '버릴 것 없는 육아' · 부제")
+        check('id="heroTitle"' in sh and "버릴 것 없는" in sh and BRAND_STORY_SUB in sh and OLD_STORY_SUB not in sh,
+              "/story 히어로: 슬로건 '버릴 것 없는 육아' · 새 부제 (예전 부제 제거)")
         check("CANDIDATE" not in sh and "가칭" not in sh and "최종 슬로건" not in sh, "/story 히어로: 내부 메모(가칭·후보·최종 슬로건 확정 전) 없음")
         check("아이를 사랑하는 마음으로" in sh and "다음 아이에게 닿는 이어짐" in sh, "/story 히어로: 2줄 요약")
         paras = phil_paragraphs(sh)
@@ -1065,6 +1070,8 @@ def main():
             check(('id="%s"' % sec_id) in eh, "/story/en 4단 섹션 존재 (#%s)" % sec_id)
         check('lang="en"' in eh and "Waste Nothing." in eh and "Pass It On." in eh,
               "/story/en 히어로: 슬로건 'Waste Nothing. Pass It On.'")
+        check(BRAND_STORY_EN_SUB in eh and "It all began with one article" not in eh,
+              "/story/en 히어로: 새 부제 (A precious child at forty-six …) · 예전 문장 제거")
         eparas = phil_paragraphs(eh)
         check(len(eparas) == 10, "/story/en Philosophy: 문단 10개 그대로")
         check(squash_ws("\n\n".join(eparas)) == squash_ws(EN_STORY_BODY.replace("**", "")),

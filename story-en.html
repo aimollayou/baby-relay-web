@@ -301,6 +301,15 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
   }
+
+  /* ══ Buttons slimmer · smaller radius (2026-12-23) ══════════════════
+     Matches relay-web: main buttons get compact vertical padding and a
+     12px rounded rectangle, header controls 10px, small chips 8px.
+     Circular arrow only stays as is. */
+  .top-back, .lang-switch { border-radius: 10px; padding: 8px 12px; }
+  .btn { min-height: 44px; padding: 10px 18px; border-radius: 12px; }
+  .sec-kicker, .hero-stickers span, .phil-tag, .flow-k { border-radius: 10px; }
+  .flow-chips span { border-radius: 8px; }
 </style>
 </head>
 <body>
@@ -325,7 +334,7 @@
   <section class="story-sec hero" id="secHero" data-story-section="hero" aria-labelledby="heroTitle">
     <span class="hero-tag">BRAND STORY</span>
     <h1 class="hero-title" id="heroTitle">Waste Nothing.<br><span class="hl">Pass It On.</span></h1>
-    <p class="hero-sub"><span class="mark">It all began with one article I once read.</span></p>
+    <p class="hero-sub"><span class="mark">A precious child at forty-six — I wanted to start with what we can actually do.</span></p>
     <div class="hero-sum" id="heroSummary">
       <span class="hero-sum-badge" aria-hidden="true">Why we began</span>
       <p>With love for our children, a slow shift to leave a little less waste in the world.</p>

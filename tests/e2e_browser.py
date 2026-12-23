@@ -31,11 +31,14 @@ DOWNLOADS = "/workspace/downloads"
 passed = 0
 
 # 2026-12-23 확정 브랜드 스토리 (문구 그대로 보존 — 화면 문구와 글자 단위로 비교한다)
-BRAND_STORY_SUB = "예전에 본 기사 하나에서 시작했습니다."
+# 2026-12-23 저녁: 홈·랜딩 요약 카드와 /story·/story/en 히어로 부제를 새 훅 카피로 교체(확정 전문 10문단은 그대로)
+BRAND_STORY_SUB = "마흔여섯에 만난 귀한 아이, 우리 아이부터 실천하고 싶었어요."
 BRAND_STORY_PEEK = [
-    "그렇다면 우리 아이들이 살아갈 세상만큼은, 아이 때문에 쓰레기가 쌓이고 망가지는 흐름을 조금이라도 바꿔 봐야 하지 않을까.",
+    "아이가 살아갈 세상이 조금 더 깨끗했으면 하는 마음으로, 지금 실제로 할 수 있는 것부터 만들어 보려 했어요.",
     "그 마음을 담아, 베베 릴레이를 시작합니다.",
 ]
+BRAND_STORY_EN_SUB = "A precious child at forty-six — I wanted to start with what we can actually do."
+OLD_STORY_SUB = "예전에 본 기사 하나에서 시작했습니다."
 BRAND_STORY_BODY = """예전에 이런 기사를 본 적이 있습니다.
 한 사람이 평생 남기는 가장 큰 환경 부담은 비행기를 타는 것도, 일회용품을 쓰는 것도 아닌, ‘아이를 낳는 일’이라고요.
 
@@ -134,6 +137,11 @@ def main():
                   "랜딩: 브랜드 스토리 요약 카드 (제목 · 부제 · 전체 이야기 읽기 버튼)")
             check(all(line in land_story for line in BRAND_STORY_PEEK), "랜딩: 요약 카드 핵심 2줄")
             check(page.locator("#storyOpenBtn").get_attribute("href") == "/story", "랜딩: 전체 이야기 읽기 → /story 링크")
+            check(page.evaluate("() => { var b = document.querySelector('#storyOpenBtn'); var cs = getComputedStyle(b); var r = b.getBoundingClientRect(); return cs.borderTopLeftRadius === '12px' && r.height >= 40 && r.height <= 46; }"),
+                  "랜딩: '전체 이야기 읽기' 버튼 슬림 (상하 패딩 축소 · 12px 라운드)")
+            page.evaluate("() => { var s = document.getElementById('storySec'); s.scrollIntoView({ block: 'start' }); window.scrollBy(0, -24); }")
+            page.wait_for_timeout(250)
+            page.screenshot(path=os.path.join(DOWNLOADS, "bebe-hook-card.png"))
             page.click("#storyOpenBtn")
             page.wait_for_url("**/story")
             page.wait_for_selector("#secHero")
@@ -142,7 +150,10 @@ def main():
                   "/story: 4단 섹션 렌더링 (히어로 · Philosophy · Brand Identity · Vision)")
             check(page.locator("#secHero h1").inner_text().replace("\n", " ").strip() == "버릴 것 없는 육아",
                   "/story 히어로: 슬로건 '버릴 것 없는 육아'")
-            check(BRAND_STORY_SUB in page.inner_text("#secHero"), "/story 히어로: 부제")
+            check(BRAND_STORY_SUB in page.inner_text("#secHero"), "/story 히어로: 새 부제")
+            check(OLD_STORY_SUB not in page.content(), "/story: 예전 부제('예전에 본 기사 하나에서 시작했습니다.') 제거")
+            check(page.evaluate("() => { var b = document.querySelector('#ctaStart'); var cs = getComputedStyle(b); return cs.borderTopLeftRadius === '12px' && b.getBoundingClientRect().height >= 42 && b.getBoundingClientRect().height <= 48; }"),
+                  "/story: CTA 버튼 슬림·12px 라운드")
             check("아이를 사랑하는 마음으로" in page.inner_text("#secHero") and "다음 아이에게 닿는 이어짐" in page.inner_text("#secHero"),
                   "/story 히어로: 2줄 요약")
             phil = page.locator("#secPhilosophy")
@@ -193,6 +204,8 @@ def main():
                   "/story/en: 4단 섹션 렌더링")
             check("Waste Nothing." in page.inner_text("#secHero") and "Pass It On." in page.inner_text("#secHero"),
                   "/story/en 히어로: 'Waste Nothing. Pass It On.'")
+            check(BRAND_STORY_EN_SUB in page.inner_text("#secHero") and "It began with one article" not in page.inner_text("#secHero") and "one article I once read" not in page.inner_text("#secHero"),
+                  "/story/en 히어로: 새 부제 (A precious child at forty-six …) · 예전 문장 제거")
             en_phil = page.evaluate("() => Array.from(document.querySelectorAll('#secPhilosophy p.phil-p')).map(p => p.innerText).join('\\n\\n')")
             check(page.locator("#secPhilosophy p.phil-p").count() == 10 and squash(en_phil) == squash(EN_STORY_BODY.replace("**", "")),
                   "/story/en Philosophy: 확정 10문단 영문 글자 단위 일치")
@@ -236,6 +249,12 @@ def main():
             page.click('[data-act="dev-login"]')
             page.wait_for_selector("#suGuardian")
             check(page.input_value("#suGuardian") == "티애" and page.input_value("#suBaby") == "알콩이", "가입 화면 미리 채우기")
+            page.evaluate("() => { var g = document.querySelector('.su-opts'); if (g) g.scrollIntoView({ block: 'center' }); }")
+            page.wait_for_timeout(250)
+            check(page.evaluate("() => { var b = document.querySelector('.su-opts button'); var cs = getComputedStyle(b); var r = b.getBoundingClientRect(); return cs.borderTopLeftRadius === '12px' && r.height >= 38 && r.height <= 46; }"),
+                  "가입 화면: 남아/여아 선택 버튼 슬림 (상하 패딩 축소 · 12px 라운드)")
+            page.screenshot(path=os.path.join(DOWNLOADS, "bebe-buttons-slim.png"))
+            page.evaluate("() => window.scrollTo(0, 0)")
             check(page.input_value("#suYear") == "2026" and page.input_value("#suMonth") == "10", "생년월 연·월만")
             check(page.locator("input[type=password]").count() == 0, "비밀번호 칸 없음")
             check(page.is_disabled("#suSubmit"), "필수 동의 전에는 시작 버튼 비활성")
@@ -1025,7 +1044,10 @@ def main():
             hstory = page.inner_text("#storySec")
             check("브랜드 스토리" in hstory and BRAND_STORY_SUB in hstory and "전체 이야기 읽기" in hstory and "OUR STORY" in hstory,
                   "홈: 브랜드 스토리 요약 카드 (제목 · 부제 · OUR STORY 스티커 · 버튼)")
-            check(all(line in hstory for line in BRAND_STORY_PEEK), "홈: 요약 카드 핵심 2줄")
+            check(all(line in hstory for line in BRAND_STORY_PEEK), "홈: 요약 카드 핵심 2줄 (새 카피)")
+            check(OLD_STORY_SUB not in hstory, "홈: 예전 부제('예전에 본 기사 하나에서 시작했습니다.') 제거")
+            check(page.locator("#storyOpenBtn").evaluate("b => { var cs = getComputedStyle(b); var r = b.getBoundingClientRect(); return cs.borderTopLeftRadius === '12px' && r.height >= 40 && r.height <= 46; }"),
+                  "홈: '전체 이야기 읽기' 버튼 슬림·12px 라운드")
             check(page.evaluate("() => { var cs = getComputedStyle(document.querySelector('#storySec .story-card')); var ts = getComputedStyle(document.querySelector('#storySec .story-tag')); return cs.backgroundColor === 'rgb(255, 255, 255)' && cs.borderTopWidth === '1px' && cs.borderTopColor === 'rgba(30, 32, 40, 0.08)' && cs.boxShadow === 'none' && ts.borderTopColor === 'rgb(30, 32, 40)' && ts.boxShadow.indexOf('1.5px 1.5px') !== -1; }"),
                   "홈: 가벼운 스토리 카드 (화이트 · 헤어라인 · 그림자 없음) + OUR STORY 스티커는 유지")
             check(page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth && document.body.scrollWidth <= window.innerWidth"),
@@ -1040,6 +1062,7 @@ def main():
             page.evaluate("() => { var s = document.getElementById('storySec'); s.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); }")
             page.wait_for_timeout(300)
             page.screenshot(path=os.path.join(DOWNLOADS, "bebe-story-card.png"))
+            page.screenshot(path=os.path.join(DOWNLOADS, "bebe-hook-card.png"))
             check(page.locator("#storyOpenBtn").get_attribute("href") == "/story", "홈: 전체 이야기 읽기 → /story 링크")
             page.click("#storyOpenBtn")
             page.wait_for_url("**/story")
