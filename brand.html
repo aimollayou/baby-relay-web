@@ -261,6 +261,38 @@
   <h2>내 브랜드 소개 (회원 사이트 브랜드관에 보이는 내용)</h2>
   <div class="card" id="brandInfo"><div class="empty">불러오는 중…</div></div>
 
+  <h2 id="portfolioEdit">내 브랜드관 꾸미기</h2>
+  <div class="card" id="brandPortalEdit">
+    <p class="sub" style="margin:0 0 4px">회원 사이트의 <b>브랜드관 페이지</b>(<code>/brands/슬러그</code>)에 보이는 이름·소개·룩북을 브랜드가 직접 꾸며요. 저장하면 바로 반영돼요.</p>
+    <div class="grid2">
+      <div><label class="f" for="bpName">국문명</label><input id="bpName" type="text" maxlength="30" placeholder="예: 마더스"></div>
+      <div><label class="f" for="bpNameEn">영문명</label><input id="bpNameEn" type="text" maxlength="40" placeholder="예: MOTHERS"></div>
+      <div><label class="f" for="bpSlug">URL 슬러그 (영문 소문자·숫자·하이픈)</label><input id="bpSlug" type="text" maxlength="30" placeholder="예: mothers"></div>
+      <div><label class="f" for="bpHeroColor">히어로 컬러 (#RRGGBB)</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span id="bpHeroSwatch" aria-hidden="true" style="flex:0 0 auto;width:46px;height:46px;border-radius:12px;border:1px solid rgba(30,32,40,.14);background:#3B57D9"></span>
+          <input id="bpHeroColor" type="text" maxlength="7" placeholder="#3B57D9" style="flex:1 1 auto">
+        </div>
+      </div>
+    </div>
+    <label class="f" for="bpTagline">2줄 소개 (히어로에 두 줄로 보여요 — 줄바꿈으로 두 줄)</label>
+    <textarea id="bpTagline" maxlength="140" rows="2" placeholder="예: 이유식 시작부터 손에 쥐여 주는 장난감까지&#10;실리콘과 나무를 단순하게, 오래 쓰도록"></textarea>
+    <label class="f" for="bpStoryTitle">룩북 제목 (예: 2026 WINTER)</label>
+    <input id="bpStoryTitle" type="text" maxlength="60" placeholder="예: 2026 WINTER · 매일 쓰는 이유식과 놀이 도구">
+    <label class="f" for="bpStoryBody">브랜드 스토리 본문 (빈 줄로 문단 구분)</label>
+    <textarea id="bpStoryBody" maxlength="3000" rows="5" placeholder="브랜드 철학 · 소재 · 제작 이야기를 적어 주세요"></textarea>
+    <label class="f" for="bpMaterials">소재 · 인증 키워드 (콤마로 구분)</label>
+    <input id="bpMaterials" type="text" maxlength="200" placeholder="예: 식품용 실리콘, KC 인증 완료, BPA-free">
+    <label class="f" for="bpWebsite">브랜드 웹사이트 (선택)</label>
+    <input id="bpWebsite" type="url" maxlength="300" placeholder="https://...">
+    <div class="bar">
+      <button type="button" id="bpSave">브랜드관 저장</button>
+      <a id="bpPreview" class="sub" href="/brands" target="_blank" rel="noopener">내 브랜드관 미리보기 →</a>
+      <span id="bpInfo" class="sub"></span>
+    </div>
+    <div class="note"><b>저장 대상</b> — 국·영문명 · URL 슬러그 · 2줄 소개 · 히어로 컬러 · 룩북 제목/본문 · 소재·인증 키워드 · 웹사이트. 아래 <b>트랙 2 캠페인 신청 폼</b>과는 별개로 저장돼요.</div>
+  </div>
+
   <h2>① 대상 고르기 — 월령 · 등급</h2>
   <div class="card">
     <div class="grid2">
@@ -365,14 +397,59 @@
   }
   el('preview').addEventListener('click', preview);
   el('send').addEventListener('click', send);
+  function syncHeroSwatch() {
+    var c = String(el('bpHeroColor').value || '').trim();
+    el('bpHeroSwatch').style.background = /^#[0-9a-fA-F]{6}$/.test(c) ? c : '#3B57D9';
+  }
+  function fillPortalForm(b, fallbackName) {
+    if (b) {
+      el('bpName').value = b.name || '';
+      el('bpNameEn').value = b.nameEn || '';
+      el('bpSlug').value = b.slug || '';
+      el('bpTagline').value = b.tagline || '';
+      el('bpStoryTitle').value = b.storyTitle || '';
+      el('bpStoryBody').value = b.storyBody || '';
+      el('bpMaterials').value = (b.materials || []).join(', ');
+      el('bpHeroColor').value = b.heroColor || b.accent || '';
+      el('bpWebsite').value = b.websiteUrl || '';
+      el('bpPreview').href = '/brands/' + encodeURIComponent(b.slug || '');
+    } else {
+      el('bpName').value = fallbackName || '';
+      el('bpSlug').value = '';
+      el('bpPreview').href = '/brands';
+    }
+    syncHeroSwatch();
+  }
+  async function savePortal() {
+    var info = el('bpInfo');
+    info.textContent = '저장 중…';
+    var body = {
+      name: el('bpName').value, nameEn: el('bpNameEn').value, slug: el('bpSlug').value,
+      tagline: el('bpTagline').value, storyTitle: el('bpStoryTitle').value, storyBody: el('bpStoryBody').value,
+      materials: el('bpMaterials').value, heroColor: el('bpHeroColor').value, websiteUrl: el('bpWebsite').value
+    };
+    try {
+      var d = await api('api/brand-portal/profile', { method: 'PUT', body: JSON.stringify(body) });
+      el('bpPreview').href = d.previewUrl || ('/brands/' + encodeURIComponent(d.slug || ''));
+      el('bpSlug').value = d.slug || el('bpSlug').value;
+      el('bpName').value = d.brand.name || el('bpName').value;
+      info.textContent = '저장했어요 — 내 브랜드관에 바로 반영돼요.';
+      el('brandName').textContent = d.name || el('brandName').textContent;
+      loadProfile(); loadCampaigns();
+    } catch (e) { info.textContent = e.message; }
+  }
+  el('bpSave').addEventListener('click', savePortal);
+  el('bpHeroColor').addEventListener('input', syncHeroSwatch);
   async function loadProfile() {
     try {
       var d = await api('api/brand/profile');
       var box = el('brandInfo');
       if (!d.brand) {
-        box.innerHTML = '<div class="empty">아직 브랜드관에 등록된 소개가 없어요. 운영자가 관리자 화면에서 브랜드 정보를 등록하면 여기에 보여요.</div>';
+        box.innerHTML = '<div class="empty">아직 브랜드관에 등록된 소개가 없어요. 운영자가 관리자 화면에서 브랜드 정보를 등록하면 여기에 보여요. 아래 「내 브랜드관 꾸미기」에서 직접 이름과 소개를 채워 브랜드관을 만들 수 있어요.</div>';
+        fillPortalForm(null, d.name);
         return;
       }
+      fillPortalForm(d.brand);
       var b = d.brand, st = (d.brand && d.brand.stats) || d.stats || {};
       var items = (b.items || []).map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join(' ');
       var g = st.gender || {};
@@ -380,7 +457,7 @@
         '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">' +
           '<span style="flex:0 0 auto;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:700;font-size: calc(20px * var(--fs));background:' + esc(b.accent || '#B4522A') + '">' + esc(b.initial || '?') + '</span>' +
           '<div><b style="font-size: calc(16px * var(--fs))">' + esc(b.name) + '</b>' + (b.example ? ' <span class="chip warn">예시</span>' : '') + '<div class="sub">' + esc(b.tagline || '') + '</div></div>' +
-          (b.slug ? '<a style="margin-left:auto" href="/?brand=' + encodeURIComponent(b.slug) + '" target="_blank">회원 브랜드관에서 보기 →</a>' : '') +
+          (b.slug ? '<a style="margin-left:auto" href="/brands/' + encodeURIComponent(b.slug) + '" target="_blank">브랜드관 페이지 보기 →</a>' : '') +
         '</div>' +
         '<p class="sub" style="margin-top:10px;white-space:pre-line">' + esc(b.intro || '') + '</p>' +
         (items ? '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px">' + items + '</div>' : '') +

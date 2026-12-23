@@ -34,7 +34,8 @@ DB_PATH = os.environ.get("RELAY_DB_PATH") or os.path.join(DATA_DIR, "relay-web.s
 UPLOAD_DIR = os.environ.get("RELAY_UPLOAD_DIR") or os.path.join(DATA_DIR, "uploads")
 
 KST = timezone(timedelta(hours=9))
-SCHEMA_VERSION = 8
+# v9: 브랜드관 쇼케이스(영문명·히어로 컬러/이미지·룩북 제목/본문·소재 키워드·찜) + brand_likes
+SCHEMA_VERSION = 9
 BRAND_KEY = os.environ.get("RELAY_BRAND_KEY", "").strip()
 
 KAKAO_REST_API_KEY = os.environ.get("KAKAO_REST_API_KEY", "").strip()
@@ -348,9 +349,15 @@ SEED = {
     # records: 이 브랜드 옷을 받은 가정의 인증·넘김·후기 기록. 데이터 지표는 이 기록에서 매번 집계한다.
     "brands": [
         {
-            "slug": "cocori", "name": "코코리", "accent": "#3F6B3A", "tagline": "피부가 예민한 아기부터 입는 유기농 면 옷",
+            "slug": "cocori", "name": "코코리", "accent": "#3F6B3A", "nameEn": "COCORI",
+            "tagline": "피부가 예민한 아기부터 입는 유기농 면 옷\n봉제선은 바깥으로, 목둘레는 넉넉하게",
             "intro": "코코리는 유기농 면 원단으로 아기 옷을 만드는 작은 브랜드예요. 봉제선을 바깥으로 돌리고 목둘레를 넉넉하게 잡아 옷을 갈아입히기 좋아요. 계절마다 같은 디자인을 사이즈만 바꿔 이어 만들어서, 형제·자매 옷으로 물려 입기 좋아요.",
             "items": ["아동복", "속싸개", "배냇저고리", "기모 우주복"], "link": "", "example": True,
+            "heroColor": "#3F6B3A", "heroImage": "",
+            "storyTitle": "2026 WINTER · 배냇저고리에서 기모 우주복까지",
+            "storyBody": "코코리는 유기농 면 원단으로 아기 옷을 만드는 작은 브랜드예요.\n봉제선을 바깥으로 돌리고 목둘레를 넉넉하게 잡아, 아기가 옷을 갈아입을 때 덜 부딪히게 했어요.\n\n계절마다 같은 디자인을 사이즈만 바꿔 이어 만들어요.\n그래서 형제·자매가 같은 옷을 물려 입거나, 다음 아기에게 그대로 넘기기에 좋아요.\n\n원단은 깨끗한 물로 여러 번 빤 뒤 기계로 말려 보풀과 수축을 확인하고,\n재봉 단계마다 실밥과 단추 고정을 두 번씩 살펴요.\n\n한 벌이 여러 집을 지날수록 우리가 만든 옷의 이야기도 길어집니다.",
+            "materials": ["오가닉 코튼 100%", "KC 인증 완료", "바깥 봉제선", "세탁 후 수축 점검"],
+            "likesBase": 128,
             "records": [
                 {"guardian": "복숭아 엄마", "baby": "복숭아", "sex": "남아", "birthYm": "2025-10", "certAt": "2026-08-14",
                  "conditionGrade": "최상", "itemStatusType": "중고", "boxTagStatus": "있음", "usageCountBand": "4~10회", "laundryStatus": "세탁 완료", "months": 6, "condition": "깨끗", "rating": 5, "comment": "기모 우주복, 목이 넉넉해서 입히기 편했어요. 세탁해도 보풀지 않았어요.", "photo": True},
@@ -367,9 +374,14 @@ SEED = {
             ],
         },
         {
-            "slug": "mothers", "name": "마더스", "accent": "#845000", "tagline": "이유식 시작부터 손에 쥐어 주는 장난감까지",
+            "slug": "mothers", "name": "마더스", "accent": "#845000", "tagline": "이유식 시작부터 손에 쥐어 주는 장난감까지\n실리콘과 나무를 단순하게, 오래 쓰도록",
             "intro": "마더스는 아기가 입에 대는 용품을 실리콘과 나무로 만드는 브랜드예요. 이유식 스푼, 치발기, 터미타임 거울처럼 매일 쓰는 물건을 오래 쓸 수 있게 단순하게 만들었어요. 세척이 쉬워 다음 아기에게 넘기기 좋아요.",
             "items": ["이유식 용품", "실리콘 식기", "치발기", "놀이 용품"], "link": "", "example": True,
+            "nameEn": "MOTHERS", "heroColor": "#845000", "heroImage": "",
+            "storyTitle": "2026 WINTER · 매일 쓰는 이유식과 놀이 도구",
+            "storyBody": "마더스는 아기가 입에 대는 용품을 실리콘과 나무로 만드는 브랜드예요.\n이유식 스푼, 치발기, 터미타임 거울처럼 매일 쓰는 물건을 오래 쓸 수 있게 단순하게 만들었어요.\n\n실리콘은 식품용으로 쓰는 재질만 골라 색을 적게 들였고,\n모서리는 둥글게, 따로 떨어지는 작은 부품은 없게 설계했어요.\n세척이 쉬워 물로 헹군 뒤 식기세척기에 넣어도 모양이 그대로예요.\n\n같은 이유식 스푼을 둘째가 다시 쓰고, 다 쓰면 다음 아기에게 넘기는 일이 자연스럽도록.\n오래 보여 줄 수 있는 도구를 만드는 게 마더스의 기준이에요.",
+            "materials": ["식품용 실리콘", "KC 인증 완료", "BPA-free", "식기세척기 사용 가능"],
+            "likesBase": 96,
             "records": [
                 {"guardian": "보리 엄마", "baby": "보리", "sex": "남아", "birthYm": "2026-07", "certAt": "2026-11-20",
                  "conditionGrade": "최상", "itemStatusType": "중고", "boxTagStatus": "있음", "usageCountBand": "1~3회", "laundryStatus": "세탁 완료", "months": 2, "condition": "깨끗", "rating": 5, "comment": "실리콘 손목 딸랑이, 손에 끼우면 계속 흔들어요.", "photo": True},
@@ -386,9 +398,15 @@ SEED = {
             ],
         },
         {
-            "slug": "atelier-bom", "name": "아뜰리에 봄", "accent": "#B4522A", "tagline": "한 켤레씩 손으로 만드는 아기 신발과 모자",
+            "slug": "atelier-bom", "name": "아뜰리에 봄", "accent": "#B4522A", "nameEn": "ATELIER BOM",
+            "tagline": "한 켤레씩 손으로 만드는 아기 신발과 모자\n발을 조이지 않는 넉넉한 코, 부드러운 면 안감",
             "intro": "아뜰리에 봄은 아기 신발과 모자, 턱받이를 한 땀씩 손으로 만드는 공방이에요. 발을 조이지 않는 넉넉한 코와 부드러운 면 안감으로 돌 전후 아기들이 편하게 신을 수 있어요. 소량으로 만들어 사이즈가 나올 때마다 천천히 풀려요.",
             "items": ["아기 신발", "모자", "턱받이", "손싸개"], "link": "", "example": True,
+            "heroColor": "#B4522A", "heroImage": "",
+            "storyTitle": "2026 WINTER · 한 땀씩 손으로 엮은 겨울",
+            "storyBody": "아뜰리에 봄은 아기 신발과 모자, 턱받이를 한 땀씩 손으로 만드는 공방이에요.\n발을 조이지 않는 넉넉한 코와 부드러운 면 안감으로, 돌 전후 아기가 편하게 신을 수 있게 했어요.\n\n소량으로 만들어 사이즈가 나올 때마다 천천히 풀려요.\n같은 사이즈라도 한 명의 손끝이 끝까지 만지기 때문에, 봉제선마다 조금씩 다른 결이 남아요.\n\n턱받이는 침이 많은 시기에 두 장을 돌려 쓸 수 있게 했고,\n손싸개는 두 겹 면으로 만들어 밤에 손이 시리지 않게 했어요.",
+            "materials": ["핸드메이드", "KC 인증 완료", "오가닉 코튼 안감", "소량 생산"],
+            "likesBase": 74,
             "records": [
                 {"guardian": "단감 엄마", "baby": "단감", "sex": "여아", "birthYm": "2026-04", "certAt": "2026-11-22",
                  "conditionGrade": "최상", "itemStatusType": "중고", "boxTagStatus": "있음", "usageCountBand": "1~3회", "laundryStatus": "세탁 완료", "months": 3, "condition": "깨끗", "rating": 5, "comment": "오가닉 턱받이, 침 많은 시기에 두 장 돌려 썼어요.", "photo": True},
@@ -405,9 +423,15 @@ SEED = {
             ],
         },
         {
-            "slug": "haru-baby", "name": "하루베이비", "accent": "#4C6A8A", "tagline": "매일 저녁 목욕 시간을 위한 순한 씻김",
+            "slug": "haru-baby", "name": "하루베이비", "accent": "#4C6A8A", "nameEn": "HARU BABY",
+            "tagline": "매일 저녁 목욕 시간을 위한 순한 씻김\n향료와 색소를 뺀 성분만 담았어요",
             "intro": "하루베이비는 아기 목욕과 세탁에 쓰는 제품을 만드는 브랜드예요. 향료와 색소를 빼고 순한 성분만 담았어요. 한 번 쓰면 사라지는 소모품이라, 가정마다 한 통씩 나눠 전하고 어떤 월령에 많이 쓰는지 기록으로 남겨요.",
             "items": ["보습 워시", "로션", "세탁세제", "목욕 용품"], "link": "", "example": True,
+            "heroColor": "#4C6A8A", "heroImage": "",
+            "storyTitle": "2026 WINTER · 목욕과 세탁의 매일",
+            "storyBody": "하루베이비는 아기 목욕과 세탁에 쓰는 제품을 만드는 브랜드예요.\n향료와 색소를 빼고, 아기 피부에 남는 성분을 적게 담았어요.\n\n거품은 적게, 헹굼은 쉽게.\n목욕 뒤에 남는 미끌거림이 없도록 성분표를 매번 다시 확인해요.\n\n한 번 쓰면 사라지는 소모품이라, 가정마다 한 통씩 나눠 전하고\n어떤 월령에 가장 많이 쓰는지 기록으로 남겨요.\n그 기록이 다음 제품을 만드는 근거가 됩니다.",
+            "materials": ["무향료", "무색소", "피부 자극 테스트 완료", "KC 인증 완료"],
+            "likesBase": 61,
             "records": [
                 {"guardian": "토리 엄마", "baby": "토리", "sex": "여아", "birthYm": "2026-11", "certAt": "2026-11-25",
                  "conditionGrade": "최상", "itemStatusType": "중고", "boxTagStatus": "있음", "usageCountBand": "1~3회", "laundryStatus": "세탁 완료", "months": 1, "condition": "깨끗", "rating": 5, "comment": "신생아 보습 워시 자극 없이 순해요.", "photo": True},
@@ -500,15 +524,29 @@ CREATE TABLE IF NOT EXISTS brands (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     slug TEXT NOT NULL UNIQUE,            -- 주소용 영문 키 (/api/brands/<slug>)
     name TEXT NOT NULL,
-    tagline TEXT NOT NULL DEFAULT '',     -- 한 줄 소개
+    tagline TEXT NOT NULL DEFAULT '',     -- 2줄 철학 소개 (줄바꿈으로 두 줄)
     intro TEXT NOT NULL DEFAULT '',       -- 소개 문단
     items_json TEXT NOT NULL DEFAULT '[]', -- 취급 품목 태그
-    link TEXT NOT NULL DEFAULT '',        -- 공식 링크(선택)
+    link TEXT NOT NULL DEFAULT '',        -- 공식 링크(선택) — 브랜드관 website_url 로도 노출
     logo TEXT NOT NULL DEFAULT '',        -- data:image/... 또는 ''(이니셜 원형)
     accent TEXT NOT NULL DEFAULT '',      -- 이니셜 원형 배경색(선택)
     is_seed INTEGER NOT NULL DEFAULT 0,   -- 1 = 예시 브랜드(RELAY_SEED_EXAMPLES=0 이면 숨김)
+    -- 스키마 v9: 브랜드관 쇼케이스(29CM 스타일 룩북)
+    name_en TEXT NOT NULL DEFAULT '',     -- 영문명 (히어로 상단)
+    hero_color TEXT NOT NULL DEFAULT '',  -- 히어로 배경 컬러 #RRGGBB
+    hero_image TEXT NOT NULL DEFAULT '',  -- 선택: data:image/… 또는 https URL
+    story_title TEXT NOT NULL DEFAULT '', -- 룩북/스토리 제목 (예: 2026 WINTER)
+    story_body TEXT NOT NULL DEFAULT '',  -- 브랜드 철학·소재·제작 이야기 본문
+    materials_json TEXT NOT NULL DEFAULT '[]', -- 소재/인증 키워드 태그
+    likes_base INTEGER NOT NULL DEFAULT 0,     -- 예시용 기본 찜 수 (실제 토글은 brand_likes 에 쌓인다)
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS brand_likes (
+    brand_id INTEGER NOT NULL,
+    liker_key TEXT NOT NULL,              -- 로그인 u:<user_key> 또는 기기(세션) a:<토큰>
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (brand_id, liker_key)
 );
 CREATE TABLE IF NOT EXISTS sample_requests (
     user_key TEXT NOT NULL,
@@ -646,6 +684,7 @@ CREATE INDEX IF NOT EXISTS idx_items_brand ON user_items(brand_id);
 CREATE INDEX IF NOT EXISTS idx_reviews_brand ON reviews(brand_id);
 CREATE INDEX IF NOT EXISTS idx_campaigns_brand ON brand_campaigns(brand_id);
 CREATE INDEX IF NOT EXISTS idx_notifs_user ON notifications(user_key, id);
+CREATE INDEX IF NOT EXISTS idx_brand_likes_brand ON brand_likes(brand_id);
 CREATE INDEX IF NOT EXISTS idx_matches_to ON matches(to_key);
 CREATE INDEX IF NOT EXISTS idx_matches_from ON matches(from_key);
 """
@@ -693,24 +732,44 @@ def _migrate(con):
     _ensure_column(con, "reviews", "rating", "INTEGER")
     _ensure_column(con, "brand_campaigns", "brand_id", "INTEGER")
     _ensure_column(con, "brands", "is_seed", "INTEGER NOT NULL DEFAULT 0")
+    # 스키마 v9: 브랜드관 쇼케이스 컬럼 (영문명·히어로·룩북·소재 키워드·기본 찜 수)
+    _ensure_column(con, "brands", "name_en", "TEXT NOT NULL DEFAULT ''")
+    _ensure_column(con, "brands", "hero_color", "TEXT NOT NULL DEFAULT ''")
+    _ensure_column(con, "brands", "hero_image", "TEXT NOT NULL DEFAULT ''")
+    _ensure_column(con, "brands", "story_title", "TEXT NOT NULL DEFAULT ''")
+    _ensure_column(con, "brands", "story_body", "TEXT NOT NULL DEFAULT ''")
+    _ensure_column(con, "brands", "materials_json", "TEXT NOT NULL DEFAULT '[]'")
+    _ensure_column(con, "brands", "likes_base", "INTEGER NOT NULL DEFAULT 0")
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS brand_likes (brand_id INTEGER NOT NULL, liker_key TEXT NOT NULL, "
+        "created_at TEXT NOT NULL, PRIMARY KEY (brand_id, liker_key))"
+    )
+    con.execute("CREATE INDEX IF NOT EXISTS idx_brand_likes_brand ON brand_likes(brand_id)")
     # 예시 브랜드 4곳을 brands 테이블에 넣어 둔다(is_seed=1). RELAY_SEED_EXAMPLES=0 이면 화면·API 에서 빠진다.
     stamp = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
     for b in SEED["brands"]:
         old = con.execute("SELECT id, is_seed FROM brands WHERE slug=?", (b["slug"],)).fetchone()
         if old and not old["is_seed"]:
             continue  # 운영자가 같은 slug 로 만든 진짜 브랜드가 있으면 건드리지 않는다
+        mats_json = json.dumps(b.get("materials") or [], ensure_ascii=False)
         if old:
             con.execute(
-                "UPDATE brands SET name=?, tagline=?, intro=?, items_json=?, link=?, accent=?, updated_at=? WHERE id=?",
+                "UPDATE brands SET name=?, tagline=?, intro=?, items_json=?, link=?, accent=?, name_en=?, hero_color=?, "
+                "hero_image=?, story_title=?, story_body=?, materials_json=?, likes_base=?, updated_at=? WHERE id=?",
                 (b["name"], b.get("tagline", ""), b.get("intro", ""),
-                 json.dumps(b.get("items") or [], ensure_ascii=False), b.get("link", ""), b.get("accent", ""), stamp, old["id"]),
+                 json.dumps(b.get("items") or [], ensure_ascii=False), b.get("link", ""), b.get("accent", ""),
+                 b.get("nameEn", ""), b.get("heroColor", b.get("accent", "")), b.get("heroImage", ""),
+                 b.get("storyTitle", ""), b.get("storyBody", ""), mats_json, int(b.get("likesBase") or 0), stamp, old["id"]),
             )
         else:
             con.execute(
-                "INSERT INTO brands (slug, name, tagline, intro, items_json, link, logo, accent, is_seed, created_at, updated_at) "
-                "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                "INSERT INTO brands (slug, name, tagline, intro, items_json, link, logo, accent, is_seed, "
+                "name_en, hero_color, hero_image, story_title, story_body, materials_json, likes_base, created_at, updated_at) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (b["slug"], b["name"], b.get("tagline", ""), b.get("intro", ""),
-                 json.dumps(b.get("items") or [], ensure_ascii=False), b.get("link", ""), "", b.get("accent", ""), 1, stamp, stamp),
+                 json.dumps(b.get("items") or [], ensure_ascii=False), b.get("link", ""), "", b.get("accent", ""), 1,
+                 b.get("nameEn", ""), b.get("heroColor", b.get("accent", "")), b.get("heroImage", ""),
+                 b.get("storyTitle", ""), b.get("storyBody", ""), mats_json, int(b.get("likesBase") or 0), stamp, stamp),
             )
     # 스키마 v6: 10초 등록(사진 AI 인식·원터치 칩) + 다음 사이즈 자동 알림
     for col, ddl in (
@@ -1357,6 +1416,28 @@ def story_page():
 def story_en_page():
     """전용 브랜드 스토리 영문 페이지 — 한국어 /story 와 같은 디자인·구성."""
     return send_from_directory(BASE_DIR, "story-en.html")
+
+
+@app.get("/brands")
+def brands_directory_page():
+    """입점 브랜드 디렉터리 — 브랜드관 목록 뷰(로그인 없이 열람)."""
+    return send_from_directory(BASE_DIR, "brand-page.html")
+
+
+@app.get("/brands/<slug>")
+def brand_showcase_page(slug):
+    """입점 브랜드 전용 브랜드관 — 29CM 브랜드 페이지 스타일 4단 구조(히어로·캠페인·룩북·샘플/릴레이)."""
+    with db() as con:
+        brand = find_brand(con, slug)
+    if not brand:
+        return ("<!DOCTYPE html><html lang=\"ko\"><head><meta charset=\"utf-8\">"
+                "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+                "<title>없는 브랜드 · 베베 릴레이</title></head>"
+                "<body style=\"background:#FAF7EE;color:#1E2028;font-family:sans-serif;padding:40px 20px\">"
+                "<h1 style=\"font-size:22px;margin:0 0 12px\">없는 브랜드예요</h1>"
+                "<p><a href=\"/brands\" style=\"color:#3B57D9;font-weight:700\">브랜드 목록으로 →</a></p>"
+                "</body></html>"), 404
+    return send_from_directory(BASE_DIR, "brand-page.html")
 
 
 @app.get("/favicon.ico")
@@ -3129,20 +3210,75 @@ def _age_band(months):
     return "18개월+"
 
 
-def _brand_db_row(row):
+def _json_list(raw):
     try:
-        items = json.loads(row["items_json"] or "[]")
+        val = json.loads(raw or "[]")
     except Exception:
-        items = []
-    if not isinstance(items, list):
-        items = []
+        return []
+    return [str(x) for x in val] if isinstance(val, list) else []
+
+
+def _brand_db_row(row):
+    items = _json_list(row["items_json"])
+    keys = set(row.keys())
+    accent = row["accent"] or ""
     return {
         "id": row["id"], "slug": row["slug"], "name": row["name"],
+        "nameEn": (row["name_en"] if "name_en" in keys else "") or "",
         "tagline": row["tagline"] or "", "intro": row["intro"] or "",
-        "items": [str(x) for x in items], "link": row["link"] or "",
-        "logo": row["logo"] or "", "accent": row["accent"] or "",
+        "items": items, "link": row["link"] or "",
+        "logo": row["logo"] or "", "accent": accent,
+        # 스키마 v9 — 브랜드관 쇼케이스
+        "heroColor": ((row["hero_color"] if "hero_color" in keys else "") or accent or ""),
+        "heroImage": (row["hero_image"] if "hero_image" in keys else "") or "",
+        "storyTitle": (row["story_title"] if "story_title" in keys else "") or "",
+        "storyBody": (row["story_body"] if "story_body" in keys else "") or "",
+        "materials": _json_list(row["materials_json"] if "materials_json" in keys else "[]"),
+        "likesBase": int((row["likes_base"] if "likes_base" in keys else 0) or 0),
+        "websiteUrl": row["link"] or "",
         "example": bool(row["is_seed"]), "source": "seed" if row["is_seed"] else "db",
     }
+
+
+def _brand_likes_count(con, brand):
+    """찜 수 = 기본(예시) 수 + brand_likes 에 쌓인 실제 토글 수."""
+    got = con.execute("SELECT COUNT(*) FROM brand_likes WHERE brand_id=?", (brand["id"],)).fetchone()[0]
+    return int(brand.get("likesBase") or 0) + int(got)
+
+
+def liker_key(create=False):
+    """찜 토글 주체 — 로그인 사용자(u:<user_key>) 또는 기기별 익명 토큰(a:<세션 토큰>).
+    익명 토큰은 서명된 세션 쿠키에만 두고 DB·화면에 개인 정보를 남기지 않는다."""
+    key = current_user_key()
+    if key:
+        return "u:" + key
+    tok = session.get("liker")
+    if not tok and create:
+        tok = secrets.token_hex(8)
+        session["liker"] = tok
+    return ("a:" + tok) if tok else None
+
+
+def brand_liked(con, brand):
+    lk = liker_key(create=False)
+    if not lk:
+        return False
+    return con.execute("SELECT 1 FROM brand_likes WHERE brand_id=? AND liker_key=?", (brand["id"], lk)).fetchone() is not None
+
+
+SAMPLE_TRACK_LABELS = {"b-grade": "B급·촬영 샘플 나눔", "testbed": "신제품 테스트베드"}
+
+
+def _dday(close_at, today=None):
+    """마감일까지 남은 날(정수). 이미 지났으면 음수, 날짜가 없으면 None."""
+    if not close_at:
+        return None
+    try:
+        d = datetime.strptime(str(close_at)[:10], "%Y-%m-%d").date()
+        t = datetime.strptime((today or today_str())[:10], "%Y-%m-%d").date()
+        return (d - t).days
+    except Exception:
+        return None
 
 
 def list_brands(con):
@@ -3179,6 +3315,9 @@ def _brand_campaigns(con, brand):
                 "closeAt": close or None, "open": (not close) or close >= today,
                 "grade": "any", "questions": [], "sent": 0,
                 "typeLabel": s.get("typeLabel", ""), "example": True,
+                "track": s.get("track") or "testbed",
+                "trackLabel": SAMPLE_TRACK_LABELS.get(s.get("track") or "testbed", "트랙 2"),
+                "note": s.get("note", ""), "type": s.get("type", ""),
             })
     for r in con.execute(
         "SELECT c.*, (SELECT COUNT(*) FROM brand_campaign_targets t WHERE t.campaign_id=c.id) AS sent "
@@ -3194,8 +3333,41 @@ def _brand_campaigns(con, brand):
             "targetCount": r["target_count"], "closeAt": close or None,
             "open": (not close) or close >= today, "grade": r["grade"], "questions": qs,
             "sent": r["sent"], "typeLabel": "", "example": False,
+            # brand_campaigns 는 모두 트랙 2 · 기업 샘플/테스트 공간이다
+            "track": "testbed", "trackLabel": SAMPLE_TRACK_LABELS["testbed"],
+            "note": "", "type": "",
         })
     return out
+
+
+def _brand_samples(con, brand):
+    """브랜드관 '샘플 · 릴레이 제품 그리드'용 — 이 브랜드의 트랙 2 샘플 목록(마감 임박 순)."""
+    today = today_str()
+    out = []
+    for c in _brand_campaigns(con, brand):
+        dday = _dday(c.get("closeAt"), today)
+        out.append({
+            "id": c["id"], "sampleId": c.get("sampleId"), "title": c["title"],
+            "band": c.get("band", ""), "track": c.get("track", "testbed"),
+            "trackLabel": c.get("trackLabel", SAMPLE_TRACK_LABELS["testbed"]),
+            "typeLabel": c.get("typeLabel", ""), "targetCount": c.get("targetCount", 0),
+            "closeAt": c.get("closeAt"), "open": c.get("open", True), "dday": dday,
+            "note": c.get("note", ""), "example": c.get("example", False),
+        })
+    out.sort(key=lambda s: (0 if s["open"] else 1, s.get("closeAt") or "9999-12-31"))
+    return out
+
+
+def _brand_relay_items(con, brand):
+    """릴레이에서 만나는 이 브랜드 아이템 — 예시 시드 아이템 + 실제 등록 건수(집계만)."""
+    items = []
+    if SEED_EXAMPLES:
+        for it in SEED["items"]:
+            if it.get("brandSlug") == brand["slug"]:
+                items.append({"name": it.get("name", ""), "kindLabel": it.get("kindLabel", ""),
+                              "size": it.get("size", ""), "example": True})
+    live = con.execute("SELECT COUNT(*) FROM user_items WHERE brand_id=?", (brand["id"],)).fetchone()[0]
+    return {"relayItems": items, "relayItemCount": len(items) + int(live), "relayLiveCount": int(live)}
 
 
 def _seed_photo_for(brand, i):
@@ -3397,16 +3569,30 @@ def brand_stats(con, brand):
 
 
 def brand_public(con, brand):
-    """목록 카드·상세 머리말에 쓰는 공개 모양(개인 식별 정보 없음)."""
+    """목록 카드·상세 머리말·브랜드관 페이지에 쓰는 공개 모양(개인 식별 정보 없음)."""
     camps = _brand_campaigns(con, brand)
     recs = _brand_records(con, brand)
+    open_camps = [c for c in camps if c["open"]]
+    close_dates = sorted([c["closeAt"] for c in open_camps if c.get("closeAt")])
+    next_close = close_dates[0] if close_dates else None
     out = {
         "id": brand["id"], "slug": brand["slug"], "name": brand["name"],
+        "nameEn": brand.get("nameEn", ""),
         "tagline": brand["tagline"], "intro": brand["intro"], "items": brand["items"],
         "link": brand["link"], "logo": brand["logo"], "accent": brand["accent"],
         "initial": (brand["name"] or "?")[:1], "example": brand["example"],
-        "campaignCount": len(camps), "openCampaignCount": sum(1 for c in camps if c["open"]),
+        "campaignCount": len(camps), "openCampaignCount": len(open_camps),
         "reviewCount": sum(1 for r in recs if r["comment"]), "recordCount": len(recs),
+        # 스키마 v9 — 브랜드관 쇼케이스 (29CM 스타일 룩북)
+        "heroColor": brand.get("heroColor") or brand.get("accent") or "",
+        "heroImage": brand.get("heroImage") or "",
+        "storyTitle": brand.get("storyTitle") or "",
+        "storyBody": brand.get("storyBody") or "",
+        "materials": brand.get("materials") or [],
+        "websiteUrl": brand.get("websiteUrl") or brand.get("link") or "",
+        "likesCount": _brand_likes_count(con, brand), "liked": brand_liked(con, brand),
+        "sampleCount": len(camps), "openSampleCount": len(open_camps),
+        "nextCloseAt": next_close, "nextCloseDday": _dday(next_close) if next_close else None,
     }
     return out
 
@@ -3450,10 +3636,36 @@ def api_brand_detail(slug):
             return err("없는 브랜드예요.", 404)
         pub = brand_public(con, brand)
         pub["campaigns"] = _brand_campaigns(con, brand)
+        pub["samples"] = _brand_samples(con, brand)
         pub["reviews"] = brand_reviews(con, brand)
         pub["stats"] = brand_stats(con, brand)
-    return jsonify({"ok": True, "brand": pub, "campaigns": pub["campaigns"],
-                    "reviews": pub["reviews"], "stats": pub["stats"]})
+        relay = _brand_relay_items(con, brand)
+        pub["relayItems"] = relay["relayItems"]
+        pub["relayItemCount"] = relay["relayItemCount"]
+        pub["relayLiveCount"] = relay["relayLiveCount"]
+    return jsonify({"ok": True, "brand": pub, "campaigns": pub["campaigns"], "samples": pub["samples"],
+                    "relayItems": pub["relayItems"], "reviews": pub["reviews"], "stats": pub["stats"]})
+
+
+@app.post("/api/brands/<slug>/like")
+def api_brand_like(slug):
+    """찜(하트) 토글 — 로그인 사용자 또는 기기(세션)별 1회. 서버 카운트에 바로 반영."""
+    with db() as con:
+        brand = find_brand(con, slug)
+        if not brand:
+            return err("없는 브랜드예요.", 404)
+        lk = liker_key(create=True)
+        old = con.execute("SELECT 1 FROM brand_likes WHERE brand_id=? AND liker_key=?", (brand["id"], lk)).fetchone()
+        if old:
+            con.execute("DELETE FROM brand_likes WHERE brand_id=? AND liker_key=?", (brand["id"], lk))
+            liked = False
+        else:
+            con.execute("INSERT INTO brand_likes (brand_id, liker_key, created_at) VALUES (?,?,?)",
+                        (brand["id"], lk, now_str()))
+            liked = True
+        con.commit()
+        count = _brand_likes_count(con, brand)
+    return jsonify({"ok": True, "slug": slug, "liked": liked, "likesCount": count})
 
 
 @app.get("/api/brands/<slug>/stats")
@@ -3828,8 +4040,107 @@ def api_brand_profile():
             return jsonify({"ok": True, "brand": None, "name": name})
         pub = brand_public(con, brand)
         pub["campaigns"] = _brand_campaigns(con, brand)
+        pub["samples"] = _brand_samples(con, brand)
         pub["stats"] = brand_stats(con, brand)
     return jsonify({"ok": True, "brand": pub, "name": name})
+
+
+def _clean_materials(val):
+    """소재/인증 키워드 태그 — 콤마·줄바꿈·가운뎃점으로 나눈 목록, 최대 10개·16자."""
+    if isinstance(val, str):
+        raw = re.split(r"[,\n/·]+", val)
+    elif isinstance(val, list):
+        raw = val
+    else:
+        raw = []
+    out = []
+    for x in raw:
+        s = str(x).strip()[:16]
+        if s and s not in out:
+            out.append(s)
+    return out[:10]
+
+
+@app.put("/api/brand-portal/profile")
+def api_brand_portal_profile():
+    """브랜드 포털 「내 브랜드관 꾸미기」 저장 — 국/영문명·슬러그·2줄 소개·룩북 제목/본문·소재 키워드·히어로 컬러/이미지·웹사이트.
+    아직 brands 행이 없는 브랜드명이면 새 브랜드관(운영 브랜드)을 만든다."""
+    if not session.get("brand"):
+        return err("브랜드 인증이 필요해요.", 403)
+    body = request.get_json(silent=True) or {}
+    who = session.get("brand")
+    stamp = now_str()
+    with db() as con:
+        row = con.execute("SELECT * FROM brands WHERE name=? ORDER BY is_seed ASC, id ASC LIMIT 1", (who,)).fetchone()
+        if row and row["is_seed"] and not SEED_EXAMPLES:
+            row = None
+        bid = row["id"] if row else None
+
+        def pick(key, cur):
+            return body[key] if key in body else cur
+
+        name = str(pick("name", row["name"] if row else who)).strip()[:30]
+        name_en = str(pick("nameEn", (row["name_en"] if row else "") or "")).strip()[:40]
+        tag_raw = str(pick("tagline", row["tagline"] if row else "")).replace("\r\n", "\n").replace("\r", "\n")
+        tagline = "\n".join([ln.strip() for ln in tag_raw.split("\n") if ln.strip()][:2])[:140]
+        intro = str(pick("intro", row["intro"] if row else "")).strip()[:800]
+        story_title = str(pick("storyTitle", (row["story_title"] if row else "") or "")).strip()[:60]
+        story_body = str(pick("storyBody", (row["story_body"] if row else "") or "")) \
+            .replace("\r\n", "\n").replace("\r", "\n").strip()[:3000]
+        hero_color = str(pick("heroColor", (row["hero_color"] if row else "") or "")).strip()[:7]
+        hero_image = str(pick("heroImage", (row["hero_image"] if row else "") or "")).strip()
+        website = str(pick("websiteUrl", row["link"] if row else "")).strip()[:300]
+        old_mats = _json_list(row["materials_json"] if row else "[]")
+        materials = _clean_materials(pick("materials", old_mats))
+        slug_in = str(pick("slug", row["slug"] if row else "")).strip().lower()[:30]
+        old_items = row["items_json"] if row else "[]"
+        items = _clean_items(body["items"]) if "items" in body else old_items
+
+        if not name:
+            return err("브랜드 이름을 적어 주세요.")
+        if hero_color and not re.fullmatch(r"#[0-9a-fA-F]{6}", hero_color):
+            return err("히어로 컬러는 #RRGGBB 형식으로 적어 주세요.")
+        if website and not re.match(r"^https?://", website):
+            return err("웹사이트 주소는 http:// 또는 https:// 로 시작해 주세요.")
+        if hero_image and not (hero_image.startswith("data:image/") or re.match(r"^https?://", hero_image)):
+            return err("히어로 이미지는 data:image/… 또는 https 주소만 넣을 수 있어요.")
+        if len(hero_image) > 300000:
+            return err("히어로 이미지가 너무 커요.")
+        if slug_in and not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,29}", slug_in):
+            return err("주소(slug)는 영문 소문자·숫자·하이픈 2~30자로 적어 주세요.")
+        if row and row["is_seed"] and slug_in and slug_in != row["slug"]:
+            return err("예시 브랜드는 주소(slug)를 바꿀 수 없어요.")
+        slug = slug_in or (row["slug"] if row else "brand-" + secrets.token_hex(3))
+        if con.execute("SELECT id FROM brands WHERE slug=? AND id!=?", (slug, bid or 0)).fetchone():
+            return err("이미 쓰고 있는 주소(slug)에요.")
+        mats_json = json.dumps(materials, ensure_ascii=False)
+        if row:
+            accent = row["accent"] or hero_color or "#3B57D9"
+            con.execute(
+                "UPDATE brands SET slug=?, name=?, name_en=?, tagline=?, intro=?, items_json=?, link=?, accent=?, "
+                "hero_color=?, hero_image=?, story_title=?, story_body=?, materials_json=?, updated_at=? WHERE id=?",
+                (slug, name, name_en, tagline, intro, items, website, accent,
+                 hero_color, hero_image, story_title, story_body, mats_json, stamp, bid),
+            )
+            con.execute("UPDATE brand_campaigns SET brand_name=? WHERE brand_id=?", (name, bid))
+        else:
+            cur = con.execute(
+                "INSERT INTO brands (slug, name, name_en, tagline, intro, items_json, link, logo, accent, is_seed, "
+                "hero_color, hero_image, story_title, story_body, materials_json, likes_base, created_at, updated_at) "
+                "VALUES (?,?,?,?,?,?,?,?,?,0,?,?,?,?,?,0,?,?)",
+                (slug, name, name_en, tagline, intro, items, website, "", hero_color or "#3B57D9",
+                 hero_color, hero_image, story_title, story_body, mats_json, stamp, stamp),
+            )
+            bid = cur.lastrowid
+        con.commit()
+        session["brand"] = name
+        dbrow = _brand_db_row(con.execute("SELECT * FROM brands WHERE id=?", (bid,)).fetchone())
+        out = brand_public(con, dbrow)
+        out["campaigns"] = _brand_campaigns(con, dbrow)
+        out["samples"] = _brand_samples(con, dbrow)
+        out["stats"] = brand_stats(con, dbrow)
+    return jsonify({"ok": True, "brand": out, "previewUrl": "/brands/" + slug,
+                    "slug": slug, "name": name})
 
 
 def _senior_grade(passed_clothes):

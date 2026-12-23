@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FAF7EE">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script>try{var f=localStorage.getItem('relay.font');if(f==='sm'||f==='lg'||f==='xl')document.documentElement.setAttribute('data-font',f);}catch(e){}</script>
+<title>브랜드관 · 베베 릴레이</title>
+<style>
+  /* ════════════════════════════════════════════════════════════════════
+     베베 릴레이 — 입점 브랜드 전용 브랜드관 (/brands · /brands/<slug>)
+     29CM 브랜드 페이지 4단 구조: 히어로 → 진행 중 캠페인 배너 → 룩북/스토리 → 샘플·릴레이 그리드
+     디자인 언어(2026-12-23 가벼운 카드 리듬 · 버튼 슬림 12px):
+       크림 #FAF7EE · 차콜 #1E2028 · 코발트 #3B57D9 · Pretendard Variable
+       일반 카드 순백 + 1px solid rgba(30,32,40,.08) 헤어라인 · 18~22px 라운드 · 그림자 없음
+       버튼·토글 min-height 40~44px · border-radius 12px (알약 999px 금지)
+       팝 스티커 배지 2곳만: 영문명 스티커 · LOOKBOOK 스티커 (8~10px, 1.5px 실선 + 오프셋 그림자)
+     ════════════════════════════════════════════════════════════════════ */
+  :root {
+    --fs: 1;
+    --bg: #FAF7EE;
+    --card: #FFFFFF;
+    --fill: #F3EEE2;
+    --ink: #1E2028;
+    --sub: #5E626F;
+    --faint: #8C8F9B;
+    --hair: rgba(30, 32, 40, .08);
+    --hair-strong: rgba(30, 32, 40, .16);
+    --cobalt: #3B57D9;
+    --coral: #F4715E;
+    --stk-yellow: #F5E453;
+    --stk-mint: #9BE0D3;
+    --stk-lav: #C3BCF7;
+    --tint-mint: #E4F6F0;
+    --tint-lav: #EFECFD;
+    --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "AppleSDGothicNeo", "Apple SD Gothic Neo", "Apple SD 산돌고딕 Neo", "맑은 고딕", "Malgun Gothic", sans-serif;
+  }
+  html[data-font="sm"] { --fs: 0.9; }
+  html[data-font="lg"] { --fs: 1.14; }
+  html[data-font="xl"] { --fs: 1.3; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); }
+  body {
+    color: var(--ink); font-family: var(--font); font-weight: 500;
+    font-size: calc(15px * var(--fs)); line-height: 1.6; letter-spacing: -0.035em;
+    word-break: keep-all; overflow-wrap: anywhere; overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, p { margin: 0; }
+  a { color: inherit; }
+  button { font-family: inherit; letter-spacing: inherit; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ── 상단 헤더 ────────────────────────────────────────── */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(250, 247, 238, .95);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--hair);
+  }
+  .topbar-in {
+    max-width: 1040px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: calc(10px + env(safe-area-inset-top)) 18px 10px;
+  }
+  .top-back, .top-link {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 38px; padding: 0 12px; border-radius: 12px;
+    border: 1px solid var(--hair-strong); background: #FFFFFF; color: var(--ink);
+    text-decoration: none; white-space: nowrap;
+    font-size: calc(12.5px * var(--fs)); font-weight: 800; letter-spacing: -0.03em;
+  }
+  .top-back:active, .top-link:active { background: var(--fill); }
+  .top-brand { display: inline-flex; align-items: center; gap: 7px; min-width: 0; text-decoration: none; color: var(--ink); }
+  .brand-mark {
+    width: 30px; height: 30px; flex: 0 0 auto; border-radius: 10px;
+    background: var(--coral); color: #FFFFFF; border: 1.5px solid #1E2028;
+    box-shadow: 1.5px 1.5px 0 rgba(30, 32, 40, .92); display: grid; place-items: center;
+  }
+  .brand-mark svg { width: 17px; height: 17px; }
+  .brand-name { font-size: calc(15.5px * var(--fs)); font-weight: 800; letter-spacing: -0.045em; white-space: nowrap; }
+  .top-back:focus-visible, .top-link:focus-visible, .top-brand:focus-visible,
+  .btn:focus-visible, .ltab:focus-visible, .like-btn:focus-visible, .bsample:focus-visible,
+  .bdir-card:focus-visible, .portal-card:focus-visible, .foot a:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+
+  /* ── 히어로 (풀와이드) ─────────────────────────────────── */
+  .hero {
+    position: relative; overflow: hidden; color: #FFFFFF;
+    background: linear-gradient(150deg, #3B57D9 0%, #22306F 100%);
+    background-size: cover; background-position: center;
+    min-height: 300px;
+  }
+  .hero-in {
+    position: relative; z-index: 2;
+    max-width: 1040px; margin: 0 auto;
+    padding: 12px 20px 16px;
+  }
+  .hero-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .nav-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 40px; padding: 0 13px; border-radius: 12px;
+    background: rgba(255, 255, 255, .14); color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, .36); text-decoration: none;
+    font-size: calc(12.5px * var(--fs)); font-weight: 800; letter-spacing: -0.03em; white-space: nowrap;
+  }
+  .nav-btn:active { background: rgba(255, 255, 255, .24); }
+  /* 팝 스티커 ① 영문명 */
+  .hero-en {
+    display: inline-block; margin-top: 10px; padding: 4px 11px;
+    border-radius: 8px; background: var(--stk-yellow); color: #1E2028;
+    border: 1.5px solid #1E2028; box-shadow: 2px 2px 0 rgba(20, 22, 30, .55);
+    font-size: calc(11.5px * var(--fs)); font-weight: 800; letter-spacing: .14em;
+    line-height: 1.45; text-transform: uppercase; transform: rotate(-2deg);
+  }
+  .hero-name {
+    margin-top: 10px; font-size: clamp(30px, 9.8vw, 66px); font-weight: 800;
+    line-height: 1.05; letter-spacing: -0.055em; word-break: keep-all;
+  }
+  .hero-tagline {
+    margin-top: 8px; max-width: 34em; white-space: pre-line;
+    font-size: calc(14.5px * var(--fs)); font-weight: 600; line-height: 1.58;
+    color: rgba(255, 255, 255, .94);
+  }
+  .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .like-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    min-height: 44px; padding: 0 16px; border-radius: 12px;
+    background: #FFFFFF; color: #1E2028; border: 1.5px solid #1E2028;
+    box-shadow: 2px 2px 0 rgba(20, 22, 30, .5);
+    font-size: calc(13.5px * var(--fs)); font-weight: 800; letter-spacing: -0.03em; cursor: pointer;
+    transition: transform .08s ease-out, box-shadow .08s ease-out, background-color .15s;
+  }
+  .like-btn svg { width: 18px; height: 18px; }
+  .like-btn .like-n { font-variant-numeric: tabular-nums; }
+  .like-btn[aria-pressed="true"] { background: var(--coral); color: #FFFFFF; }
+  .like-btn[aria-pressed="true"] svg path { fill: currentColor; }
+  .like-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(20, 22, 30, .5); }
+  .like-btn[disabled] { opacity: .6; cursor: default; }
+  .hero-ex {
+    display: inline-flex; align-items: center; min-height: 30px; padding: 0 10px;
+    border-radius: 10px; background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .4);
+    font-size: calc(11.5px * var(--fs)); font-weight: 800; letter-spacing: -0.02em;
+  }
+  .hero-motif { position: absolute; right: -40px; bottom: -60px; width: 320px; height: 320px; z-index: 1; opacity: .22; pointer-events: none; }
+  .hero-motif svg { width: 100%; height: 100%; display: block; }
+
+  /* ── 본문 ─────────────────────────────────────────────── */
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px 72px; }
+  .sec { margin-top: 22px; }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .sec-head h2 { font-size: calc(19px * var(--fs)); font-weight: 800; letter-spacing: -0.04em; }
+  .sec-meta { font-size: calc(12px * var(--fs)); font-weight: 700; color: var(--faint); }
+  .hint { margin-top: 6px; font-size: calc(12.5px * var(--fs)); color: var(--sub); line-height: 1.65; }
+  .tag-ex {
+    display: inline-block; padding: 1px 7px; border-radius: 8px; background: var(--fill);
+    color: var(--sub); font-size: calc(10.5px * var(--fs)); font-weight: 800; letter-spacing: -0.02em;
+    vertical-align: 1px;
+  }
+
+  /* 카드 공통 — 순백 · 헤어라인 · 18~22px 라운드 · 그림자 없음 */
+  .card { background: var(--card); border: 1px solid var(--hair); border-radius: 20px; }
+
+  /* 2. 진행 중 캠페인 배너 */
+  .camp-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-top: 12px; padding: 13px 16px;
+  }
+  .camp-left { min-width: 0; flex: 1 1 140px; }
+  .camp-chip {
+    display: inline-block; padding: 3px 10px; border-radius: 10px;
+    background: var(--tint-mint); color: #1F5B4E;
+    font-size: calc(11.5px * var(--fs)); font-weight: 800; letter-spacing: -0.02em;
+  }
+  .camp-title { margin-top: 6px; font-size: calc(16px * var(--fs)); font-weight: 800; letter-spacing: -0.04em; line-height: 1.35; }
+  .camp-sub { margin-top: 3px; font-size: calc(12.5px * var(--fs)); color: var(--sub); font-weight: 600; }
+  .camp-sub b { color: var(--ink); }
+  .dday-chip {
+    display: inline-block; padding: 2px 8px; border-radius: 10px; margin-left: 4px;
+    background: var(--tint-lav); color: #4B3E9B; font-size: calc(11.5px * var(--fs)); font-weight: 800;
+  }
+
+  /* 버튼 공통 — 40~44px · 12px 라운드 */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 42px; padding: 9px 18px; border-radius: 12px;
+    border: 1.5px solid #1E2028; background: var(--cobalt); color: #FFFFFF;
+    font-size: calc(13.5px * var(--fs)); font-weight: 800; letter-spacing: -0.03em;
+    text-decoration: none; cursor: pointer; text-align: center;
+    box-shadow: 2px 2px 0 rgba(30, 32, 40, .55);
+    transition: transform .08s ease-out, box-shadow .08s ease-out, background-color .15s;
+  }
+  .btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(30, 32, 40, .55); }
+  .btn.ghost { background: #FFFFFF; color: #1E2028; border: 1px solid var(--hair-strong); box-shadow: none; }
+  .btn.dark { background: #1E2028; color: #FFFFFF; }
+  .btn.wide { width: 100%; }
+
+  /* 3. 룩북 커버 + 스토리 */
+  /* 팝 스티커 ② LOOKBOOK */
+  .lb-kicker {
+    display: inline-block; align-self: flex-start; padding: 3px 10px; border-radius: 8px;
+    background: var(--stk-yellow); color: #1E2028; border: 1.5px solid #1E2028;
+    box-shadow: 1.5px 1.5px 0 rgba(20, 22, 30, .85);
+    font-size: calc(11px * var(--fs)); font-weight: 800; letter-spacing: .12em; line-height: 1.45;
+    text-transform: uppercase; transform: rotate(-2deg);
+  }
+  .lb-cover {
+    position: relative; overflow: hidden; margin-top: 10px; min-height: 114px;
+    padding: 14px 18px 14px; border-radius: 22px; color: #FFFFFF;
+    background: linear-gradient(150deg, #3B57D9 0%, #22306F 100%);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  }
+  .lb-cover-motif { position: absolute; right: -30px; top: -40px; width: 220px; height: 220px; opacity: .18; pointer-events: none; }
+  .lb-cover-motif svg { width: 100%; height: 100%; display: block; }
+  .lb-cover h3 {
+    position: relative; z-index: 2; margin-top: 12px; font-size: calc(23px * var(--fs));
+    font-weight: 800; line-height: 1.28; letter-spacing: -0.045em;
+  }
+  .lb-cover p { position: relative; z-index: 2; font-size: calc(12.5px * var(--fs)); font-weight: 600; color: rgba(255, 255, 255, .88); }
+  .lb-tabs { display: flex; gap: 8px; margin-top: 12px; }
+  .ltab {
+    flex: 1 1 0; min-height: 42px; padding: 8px 12px; border-radius: 12px;
+    border: 1px solid var(--hair-strong); background: #FFFFFF; color: var(--ink);
+    font-size: calc(13px * var(--fs)); font-weight: 800; letter-spacing: -0.03em; cursor: pointer;
+  }
+  .ltab[aria-pressed="true"] { background: #1E2028; color: #FFFFFF; border-color: #1E2028; }
+  .lb-panel { margin-top: 8px; padding: 12px 18px; }
+  .lb-panel[hidden] { display: none; }
+  .lb-p { font-size: calc(13.5px * var(--fs)); line-height: 1.65; color: var(--ink); }
+  .lb-p + .lb-p { margin-top: 8px; }
+  .lb-p.lb-extra { margin-top: 8px; }
+  .story-more {
+    display: inline-flex; align-items: center; justify-content: center; width: 100%;
+    min-height: 38px; margin-top: 8px; padding: 7px 14px; border-radius: 12px;
+    border: 1px solid var(--hair-strong); background: #FFFFFF; color: var(--ink);
+    font-size: calc(13px * var(--fs)); font-weight: 800; letter-spacing: -0.03em; cursor: pointer;
+  }
+  .mat-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mat-chip {
+    display: inline-flex; align-items: center; min-height: 34px; padding: 4px 12px;
+    border-radius: 10px; background: var(--fill); color: var(--ink);
+    font-size: calc(12.5px * var(--fs)); font-weight: 800; letter-spacing: -0.02em;
+  }
+  .mat-chip.item { background: #FFFFFF; border: 1px solid var(--hair-strong); color: var(--sub); font-weight: 700; }
+  .mat-label { margin: 14px 0 8px; font-size: calc(12px * var(--fs)); font-weight: 800; color: var(--faint); letter-spacing: -0.02em; }
+  .mat-label:first-child { margin-top: 0; }
+  .lb-site { margin-top: 14px; }
+
+  /* 4. 샘플 그리드 */
+  .bsample-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+  .bsample {
+    display: flex; flex-direction: column; gap: 8px;
+    background: var(--card); border: 1px solid var(--hair); border-radius: 20px;
+    padding: 18px 18px 16px; text-decoration: none; color: inherit;
+    transition: border-color .15s;
+  }
+  .bsample:active { border-color: var(--hair-strong); }
+  .bsample-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .bsample-track {
+    display: inline-block; padding: 3px 9px; border-radius: 10px;
+    background: var(--tint-lav); color: #4B3E9B; font-size: calc(11.5px * var(--fs)); font-weight: 800;
+  }
+  .bsample-track.b-grade { background: var(--tint-mint); color: #1F5B4E; }
+  .bsample-dday { font-size: calc(12px * var(--fs)); font-weight: 800; color: var(--cobalt); white-space: nowrap; }
+  .bsample h3 { font-size: calc(16.5px * var(--fs)); font-weight: 800; line-height: 1.35; letter-spacing: -0.04em; }
+  .bsample-meta { font-size: calc(12.5px * var(--fs)); color: var(--sub); font-weight: 600; line-height: 1.5; }
+  .bsample-note { font-size: calc(12.5px * var(--fs)); color: var(--sub); line-height: 1.6; }
+  .bsample-foot { margin-top: auto; padding-top: 4px; display: flex; justify-content: flex-end; }
+  .bsample-go {
+    display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 12px;
+    border: 1px solid var(--hair-strong); background: #FFFFFF; color: var(--ink);
+    font-size: calc(12.5px * var(--fs)); font-weight: 800;
+  }
+  .bsample:hover .bsample-go { background: #1E2028; color: #FFFFFF; border-color: #1E2028; }
+
+  .sub-h { margin-top: 24px; font-size: calc(15.5px * var(--fs)); font-weight: 800; letter-spacing: -0.035em; }
+  .relay-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .relay-row {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 12px;
+    background: #FFFFFF; border: 1px solid var(--hair); border-radius: 14px;
+    font-size: calc(13px * var(--fs)); font-weight: 700; color: var(--ink);
+  }
+  .relay-row .kind { font-size: calc(11.5px * var(--fs)); font-weight: 800; color: var(--sub); }
+  .relay-row .size { color: var(--faint); font-weight: 700; }
+  .relay-empty { margin-top: 8px; padding: 14px 16px; border-radius: 14px; background: var(--fill); color: var(--sub); font-size: calc(12.5px * var(--fs)); }
+  .relay-cta { margin-top: 14px; }
+
+  /* 후기 */
+  .brev { background: var(--card); border: 1px solid var(--hair); border-radius: 18px; padding: 14px 16px; margin-top: 10px; }
+  .brev-top { display: flex; gap: 11px; align-items: flex-start; }
+  .brev-photo, .brev-ph { flex: 0 0 72px; width: 72px; height: 72px; border-radius: 12px; object-fit: cover; background: var(--fill); }
+  .brev-ph { display: grid; place-items: center; color: var(--faint); font-size: calc(11.5px * var(--fs)); font-weight: 700; text-align: center; padding: 4px; line-height: 1.3; }
+  .brev-main { min-width: 0; flex: 1 1 auto; }
+  .brev-meta { font-size: calc(12px * var(--fs)); color: var(--sub); line-height: 1.5; }
+  .brev-meta b { color: var(--ink); font-size: calc(13px * var(--fs)); }
+  .brev-stars { color: #8A6A12; letter-spacing: 1px; font-size: calc(12.5px * var(--fs)); font-weight: 700; }
+  .brev-comment { margin-top: 8px; font-size: calc(13.5px * var(--fs)); line-height: 1.65; }
+
+  /* 푸터 */
+  .foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--hair); }
+  .foot a {
+    display: inline-flex; align-items: center; min-height: 40px; padding: 0 13px; border-radius: 12px;
+    border: 1px solid var(--hair); background: #FFFFFF; color: var(--ink);
+    font-size: calc(12.5px * var(--fs)); font-weight: 700; text-decoration: none;
+  }
+  .example-note { margin-top: 14px; font-size: calc(12px * var(--fs)); color: var(--faint); line-height: 1.6; }
+
+  /* ── 디렉터리 (/brands) ────────────────────────────────── */
+  .dir-head { padding: 30px 0 4px; }
+  .dir-kicker {
+    display: inline-block; padding: 3px 10px; border-radius: 8px;
+    background: var(--stk-mint); color: #1E2028; border: 1.5px solid #1E2028;
+    box-shadow: 1.5px 1.5px 0 rgba(30, 32, 40, .9);
+    font-size: calc(11px * var(--fs)); font-weight: 800; letter-spacing: .1em; transform: rotate(-2deg);
+  }
+  .dir-head h1 { margin-top: 14px; font-size: clamp(28px, 8.5vw, 44px); font-weight: 800; letter-spacing: -0.05em; line-height: 1.12; }
+  .dir-head p { margin-top: 8px; font-size: calc(13.5px * var(--fs)); color: var(--sub); font-weight: 600; line-height: 1.65; }
+  .bdir-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 18px; }
+  .bdir-card {
+    display: block; text-decoration: none; color: inherit;
+    background: var(--card); border: 1px solid var(--hair); border-radius: 22px; padding: 18px;
+  }
+  .bdir-top { display: flex; align-items: center; gap: 12px; }
+  .bdir-logo {
+    flex: 0 0 auto; width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center;
+    color: #FFFFFF; font-size: calc(21px * var(--fs)); font-weight: 800; overflow: hidden;
+  }
+  .bdir-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .bdir-n { min-width: 0; flex: 1 1 auto; }
+  .bdir-en { font-size: calc(10.5px * var(--fs)); font-weight: 800; letter-spacing: .12em; color: var(--faint); }
+  .bdir-name { font-size: calc(18px * var(--fs)); font-weight: 800; letter-spacing: -0.04em; line-height: 1.25; }
+  .bdir-arrow { flex: 0 0 auto; color: var(--faint); font-size: calc(20px * var(--fs)); font-weight: 700; }
+  .bdir-tag { margin-top: 10px; white-space: pre-line; font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--sub); line-height: 1.6; }
+  .bdir-mats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .bdir-mats span { padding: 3px 9px; border-radius: 10px; background: var(--fill); color: var(--sub); font-size: calc(11.5px * var(--fs)); font-weight: 700; }
+  .bdir-counts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; font-size: calc(12px * var(--fs)); font-weight: 700; color: var(--sub); }
+  .bdir-counts span { padding: 3px 9px; border-radius: 10px; background: #FFFFFF; border: 1px solid var(--hair); }
+  .portal-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-top: 16px; padding: 18px; border-radius: 20px; text-decoration: none;
+    background: #1E2028; color: #FFFFFF; border: 1px solid #1E2028;
+  }
+  .portal-card b { font-size: calc(15px * var(--fs)); font-weight: 800; letter-spacing: -0.035em; }
+  .portal-card small { display: block; margin-top: 3px; font-size: calc(12px * var(--fs)); color: rgba(255, 255, 255, .72); font-weight: 600; }
+  .portal-card .go { flex: 0 0 auto; min-height: 40px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 12px; background: #FFFFFF; color: #1E2028; font-size: calc(12.5px * var(--fs)); font-weight: 800; }
+
+  .state-box { margin-top: 24px; padding: 24px 18px; text-align: center; }
+  .state-box b { display: block; font-size: calc(16px * var(--fs)); font-weight: 800; }
+  .state-box p { margin-top: 6px; font-size: calc(13px * var(--fs)); color: var(--sub); }
+
+  /* ── 반응형 ──────────────────────────────────────────── */
+  @media (min-width: 700px) {
+    .bsample-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bdir-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero-in { padding: 34px 28px 46px; }
+    .wrap { padding: 0 28px 88px; }
+    .hero-name { font-size: clamp(48px, 7vw, 76px); }
+    .lb-cover { min-height: 200px; padding: 26px 26px; }
+  }
+  @media (min-width: 1024px) {
+    .bsample-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .hero-motif { width: 420px; height: 420px; right: 2%; bottom: -90px; }
+  }
+  @media (max-width: 440px) {
+    .brand-name { display: none; }
+  }
+  @media (max-width: 380px) {
+    .hero-in { padding: 20px 16px 28px; }
+    .wrap { padding: 0 16px 64px; }
+    .camp-card { padding: 16px; }
+    .lb-panel { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="top-back" href="/">← 베베 릴레이</a>
+    <a class="top-brand" href="/" aria-label="베베 릴레이 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 21V10" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12 11C12 7 8.5 4.5 5 5c0 3.8 3 6 7 6z" fill="#fff"/><path d="M12 9c0-3 2.8-5.2 6-5 0 3.2-2.4 5-6 5z" fill="#fff" opacity=".85"/></svg>
+      </span>
+      <span class="brand-name">베베 릴레이</span>
+    </a>
+    <a class="top-link" href="/brands">브랜드 목록</a>
+  </div>
+</header>
+
+<main id="brandPage" data-slug="" hidden>
+  <section class="hero" id="bHero" aria-labelledby="bName">
+    <div class="hero-in">
+      <nav class="hero-nav" aria-label="브랜드관 이동">
+        <a class="nav-btn" href="/">← 베베 릴레이</a>
+        <a class="nav-btn" href="/brands">브랜드 목록</a>
+      </nav>
+      <span class="hero-en" id="bNameEn"></span>
+      <h1 class="hero-name" id="bName"></h1>
+      <p class="hero-tagline" id="bTagline"></p>
+      <div class="hero-actions">
+        <button type="button" class="like-btn" id="bpLike" aria-pressed="false" aria-label="이 브랜드 찜하기">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4c-.3 0-.6-.1-.8-.3C6.4 15.9 3 12.9 3 9.2 3 6.3 5.2 4 8 4c1.6 0 3.1.8 4 2 .9-1.2 2.4-2 4-2 2.8 0 5 2.3 5 5.2 0 3.7-3.4 6.7-8.2 10.9-.2.2-.5.3-.8.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span>찜</span><span class="like-n" id="bpLikeCount">0</span>
+        </button>
+        <span class="hero-ex" id="bExample" hidden>예시 브랜드</span>
+      </div>
+    </div>
+    <span class="hero-motif" aria-hidden="true">
+      <svg viewBox="0 0 320 320" fill="none">
+        <circle cx="190" cy="170" r="130" stroke="#fff" stroke-width="2.5"/>
+        <circle cx="190" cy="170" r="96" stroke="#fff" stroke-width="2" stroke-dasharray="4 10"/>
+        <circle cx="190" cy="170" r="60" fill="#fff" opacity=".22"/>
+        <path d="M190 240V150" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+        <path d="M190 160c0-34-30-52-60-48 0 32 26 50 60 48z" fill="#fff" opacity=".7"/>
+        <path d="M190 146c0-26 24-44 52-42 0 27-21 42-52 42z" fill="#fff" opacity=".55"/>
+      </svg>
+    </span>
+  </section>
+
+  <div class="wrap">
+    <!-- 2. 진행 중 캠페인 배너 -->
+    <section id="bCampaign" aria-label="진행 중인 샘플 캠페인">
+      <div class="card camp-card">
+        <div class="camp-left">
+          <span class="camp-chip" id="bCampChip">진행 중 샘플</span>
+          <div class="camp-title" id="bCampTitle">진행 중인 샘플을 불러오는 중…</div>
+          <div class="camp-sub" id="bCampSub"></div>
+        </div>
+        <a class="btn" id="bCampGo" href="#bSamples">샘플 보러가기</a>
+      </div>
+    </section>
+
+    <!-- 3. 브랜드 스토리 · 룩북 -->
+    <section class="sec" id="bLookbook" aria-labelledby="bLookbookH">
+      <div class="sec-head"><h2 id="bLookbookH">브랜드 스토리 · 룩북</h2><span class="sec-meta" id="bLookbookMeta"></span></div>
+      <article class="lb-cover" id="bLbCover">
+        <span class="lb-kicker">LOOKBOOK</span>
+        <h3 id="bStoryTitle"></h3>
+        <p id="bCoverLine">브랜드의 철학 · 소재 · 제작 이야기</p>
+        <span class="lb-cover-motif" aria-hidden="true">
+          <svg viewBox="0 0 220 220" fill="none"><circle cx="110" cy="110" r="92" stroke="#fff" stroke-width="2.5"/><circle cx="110" cy="110" r="62" fill="#fff" opacity=".25"/><path d="M110 160V90" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M110 100c0-26-22-40-46-37 0 25 20 39 46 37z" fill="#fff" opacity=".7"/><path d="M110 90c0-20 18-34 40-32 0 20-16 32-40 32z" fill="#fff" opacity=".5"/></svg>
+        </span>
+      </article>
+      <div class="lb-tabs" role="tablist" aria-label="브랜드 스토리 보기">
+        <button type="button" class="ltab" role="tab" id="tabStory" data-ltab="story" aria-pressed="true">스토리</button>
+        <button type="button" class="ltab" role="tab" id="tabMaterial" data-ltab="material" aria-pressed="false">소재 · 인증</button>
+      </div>
+      <div class="card lb-panel" id="bStoryPanel" role="tabpanel" aria-labelledby="tabStory">
+        <div id="bStoryBody"></div>
+        <button type="button" class="story-more" id="bStoryMore" aria-expanded="false" hidden>스토리 더 읽기 ↓</button>
+      </div>
+      <div class="card lb-panel" id="bMaterialPanel" role="tabpanel" aria-labelledby="tabMaterial" hidden>
+        <p class="mat-label">소재 · 인증 키워드</p>
+        <div class="mat-wrap" id="bMaterials"></div>
+        <p class="mat-label">취급 품목</p>
+        <div class="mat-wrap" id="bItems"></div>
+        <div class="lb-site" id="bSite"></div>
+      </div>
+    </section>
+
+    <!-- 4. 샘플 & 릴레이 제품 그리드 -->
+    <section class="sec" id="bSamples" aria-labelledby="bSamplesH">
+      <div class="sec-head"><h2 id="bSamplesH">샘플 · 릴레이 아이템</h2><span class="sec-meta" id="bSamplesMeta"></span></div>
+      <p class="hint">이 브랜드의 트랙 2 샘플이에요. 카드를 누르면 샘플 화면에서 신청으로 이어져요.</p>
+      <div class="bsample-grid" id="bSampleGrid"></div>
+      <h3 class="sub-h">릴레이에서 만나는 이 브랜드 아이템</h3>
+      <div class="relay-list" id="bRelayItems"></div>
+      <div class="relay-cta">
+        <a class="btn dark wide" id="bAddItem" data-act="brand-item-new" href="#">이 브랜드 옷 릴레이에 올리기</a>
+      </div>
+    </section>
+
+    <!-- 후기 -->
+    <section class="sec" id="bReviews" aria-labelledby="bReviewsH">
+      <div class="sec-head"><h2 id="bReviewsH">이 브랜드 옷 후기</h2><span class="sec-meta" id="bReviewMeta"></span></div>
+      <p class="hint">사진은 보호자가 동의했거나 얼굴이 가려진 사진만 보여요. 얼굴이 나온 사진은 기본적으로 앱 안에서만 보이고, 협찬 브랜드가 쓰려면 별도 동의가 필요해요.</p>
+      <div id="bReviewList"></div>
+    </section>
+
+    <footer class="foot">
+      <a href="/">베베 릴레이 홈 →</a>
+      <a href="/brands">브랜드 목록 →</a>
+      <a href="/brand">브랜드 포털 →</a>
+      <a href="/story">브랜드 스토리 →</a>
+    </footer>
+    <p class="example-note" id="bExampleNote" hidden></p>
+  </div>
+</main>
+
+<main id="brandDir" hidden>
+  <div class="wrap">
+    <section class="dir-head">
+      <span class="dir-kicker">BRAND DIRECTORY</span>
+      <h1>입점 브랜드</h1>
+      <p>베베 릴레이와 함께한 브랜드를 소개해요. 브랜드를 누르면 브랜드관에서 슬로건 · 룩북 스토리 · 진행 중인 샘플과 릴레이 아이템을 볼 수 있어요.</p>
+    </section>
+    <div class="bdir-grid" id="bDirGrid"></div>
+    <a class="portal-card" href="/brand">
+      <span><b>브랜드 입점·관리 포털</b><small>입점 브랜드가 브랜드관을 꾸미고 샘플 캠페인을 보내는 곳</small></span>
+      <span class="go">포털 열기 →</span>
+    </a>
+    <p class="hint" id="bDirSeedNote" hidden>‘예시 브랜드’라고 적힌 브랜드는 화면을 보여 드리기 위한 가상의 브랜드예요.</p>
+    <footer class="foot">
+      <a href="/">베베 릴레이 홈 →</a>
+      <a href="/story">브랜드 스토리 →</a>
+    </footer>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function el(id) { return document.getElementById(id); }
+  function nl2br(v) { return esc(v).replace(/\n/g, '<br>'); }
+  function shade(hex, amt) {
+    var h = String(hex || '#3B57D9').replace('#', '');
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) h = '3B57D9';
+    var n = parseInt(h, 16);
+    var r = Math.min(255, Math.max(0, (n >> 16) + amt));
+    var g = Math.min(255, Math.max(0, ((n >> 8) & 255) + amt));
+    var b = Math.min(255, Math.max(0, (n & 255) + amt));
+    return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+  function ddayLabel(dd, open) {
+    if (dd === null || dd === undefined) return '마감일 미정';
+    if (open === false || dd < 0) return '마감';
+    if (dd === 0) return '오늘 마감';
+    return 'D-' + dd;
+  }
+  function fmtDate(s) {
+    var t = String(s || '').slice(0, 10);
+    return t ? t.replace(/-/g, '.') : '';
+  }
+  function starTxt(n) {
+    var k = Math.max(0, Math.min(5, Math.round(Number(n) || 0)));
+    var s = '';
+    for (var i = 0; i < 5; i++) s += i < k ? '★' : '☆';
+    return s;
+  }
+  function api(path, opts) {
+    return fetch(path, Object.assign({ credentials: 'same-origin', headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' } }, opts || {}))
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (data) { if (!res.ok || data.ok === false) throw new Error(data.error || ('HTTP ' + res.status)); return data; }); });
+  }
+  function applyTheme(cover, imgUrl, color) {
+    var base = color || '#3B57D9';
+    if (imgUrl) {
+      cover.style.backgroundImage = 'linear-gradient(160deg, rgba(20,22,30,.5) 0%, rgba(20,22,30,.78) 100%), url(' + JSON.stringify(imgUrl) + ')';
+      cover.style.backgroundColor = shade(base, -40);
+    } else {
+      cover.style.backgroundImage = 'linear-gradient(150deg, ' + base + ' 0%, ' + shade(base, -42) + ' 100%)';
+    }
+  }
+
+  /* ── 브랜드관 ─────────────────────────────── */
+  function renderBrand(data) {
+    var b = data.brand || {};
+    var samples = data.samples || b.samples || [];
+    var reviews = data.reviews || b.reviews || [];
+    var relayItems = data.relayItems || b.relayItems || [];
+    var page = el('brandPage');
+    page.hidden = false;
+    page.setAttribute('data-slug', b.slug || '');
+    document.title = (b.name || '브랜드관') + ' · 베베 릴레이';
+
+    applyTheme(el('bHero'), b.heroImage || '', b.heroColor || b.accent || '#3B57D9');
+    el('bNameEn').textContent = b.nameEn || b.name || '';
+    el('bName').textContent = b.name || '';
+    el('bTagline').textContent = b.tagline || b.intro || '';
+    el('bExample').hidden = !b.example;
+    el('bpLikeCount').textContent = String(b.likesCount || 0);
+    var likeBtn = el('bpLike');
+    likeBtn.setAttribute('aria-pressed', b.liked ? 'true' : 'false');
+    likeBtn.setAttribute('data-slug', b.slug || '');
+    likeBtn.disabled = false;
+
+    // 2. 캠페인 배너
+    var openN = b.openSampleCount || 0;
+    if (openN > 0) {
+      el('bCampChip').textContent = '진행 중 샘플 ' + openN + '건';
+      el('bCampTitle').textContent = '이 브랜드의 열린 샘플 ' + openN + '건';
+      var nearest = samples.filter(function (s) { return s.open && s.closeAt; })[0];
+      var ddTxt = nearest ? ddayLabel(nearest.dday, nearest.open) : (b.nextCloseDday != null ? ddayLabel(b.nextCloseDday, true) : '마감일 미정');
+      el('bCampSub').innerHTML = '가장 가까운 마감 <b>' + esc(fmtDate(nearest ? nearest.closeAt : b.nextCloseAt)) + '</b>' +
+        ' <span class="dday-chip">' + esc(ddTxt) + '</span>';
+      el('bCampGo').setAttribute('href', '#bSamples');
+      el('bCampGo').textContent = '샘플 보러가기';
+    } else {
+      el('bCampChip').textContent = '진행 중 샘플 0건';
+      el('bCampTitle').textContent = '지금은 열린 샘플 캠페인이 없어요';
+      el('bCampSub').textContent = '새 샘플 캠페인이 열리면 홈 샘플 탭에서 볼 수 있어요.';
+      el('bCampGo').setAttribute('href', '/?tab=samples');
+      el('bCampGo').textContent = '샘플 탭 가기';
+    }
+
+    // 3. 룩북 · 스토리
+    applyTheme(el('bLbCover'), b.heroImage || '', b.heroColor || b.accent || '#3B57D9');
+    el('bStoryTitle').textContent = b.storyTitle || (b.name + ' 룩북');
+    el('bCoverLine').textContent = (b.nameEn ? b.nameEn + ' · ' : '') + '브랜드의 철학 · 소재 · 제작 이야기';
+    el('bLookbookMeta').textContent = b.example ? '예시 브랜드 룩북' : '브랜드가 직접 등록한 룩북';
+    var body = String(b.storyBody || b.intro || '').trim();
+    var paras = body ? body.split(/\n{2,}/).map(function (p) { return p.trim(); }).filter(Boolean) : [];
+    el('bStoryBody').innerHTML = paras.length ? paras.map(function (p, i) {
+      return '<p class="lb-p' + (i >= 2 ? ' lb-extra' : '') + '"' + (i >= 2 ? ' hidden' : '') + '>' + nl2br(p) + '</p>';
+    }).join('') : '<p class="lb-p">아직 등록된 브랜드 스토리가 없어요. 브랜드 포털에서 스토리를 채우면 여기에 보여요.</p>';
+    var moreBtn = el('bStoryMore');
+    moreBtn.hidden = paras.length <= 2;
+    moreBtn.setAttribute('aria-expanded', 'false');
+    moreBtn.textContent = '스토리 더 읽기 ↓';
+    var mats = b.materials || [];
+    el('bMaterials').innerHTML = mats.length ? mats.map(function (m) { return '<span class="mat-chip">' + esc(m) + '</span>'; }).join('')
+      : '<span class="mat-chip">등록된 소재 키워드 없음</span>';
+    var items = b.items || [];
+    el('bItems').innerHTML = items.length ? items.map(function (m) { return '<span class="mat-chip item">' + esc(m) + '</span>'; }).join('')
+      : '<span class="mat-chip item">등록된 품목 없음</span>';
+    el('bSite').innerHTML = b.websiteUrl ? '<a class="btn ghost" href="' + esc(b.websiteUrl) + '" target="_blank" rel="noopener nofollow">브랜드 공식 페이지 ↗</a>' : '';
+
+    // 4. 샘플 그리드
+    el('bSamplesMeta').textContent = '트랙 2 샘플 ' + samples.length + '건 · 릴레이 아이템 ' + (b.relayItemCount || relayItems.length) + '건';
+    el('bSampleGrid').innerHTML = samples.length ? samples.map(function (s) {
+      var href = '/?tab=samples&track=' + encodeURIComponent(s.track || 'testbed') + (s.sampleId ? '&sample=' + encodeURIComponent(s.sampleId) : '');
+      var dd = ddayLabel(s.dday, s.open);
+      return '<a class="bsample" href="' + href + '" data-sample="' + esc(s.sampleId || s.id) + '">' +
+        '<div class="bsample-top">' +
+          '<span class="bsample-track' + (s.track === 'b-grade' ? ' b-grade' : '') + '">' + esc(s.trackLabel || '트랙 2 샘플') + '</span>' +
+          '<span class="bsample-dday">' + esc(dd) + '</span>' +
+        '</div>' +
+        '<h3>' + esc(s.title || '') + '</h3>' +
+        '<div class="bsample-meta">' + esc(s.band || '') + (s.typeLabel ? ' · ' + esc(s.typeLabel) : '') + ' · 모집 ' + (s.targetCount || 0) + '명' +
+          (s.closeAt ? ' · ' + esc(fmtDate(s.closeAt)) + ' 마감' : '') + '</div>' +
+        (s.note ? '<p class="bsample-note">' + esc(s.note) + '</p>' : '') +
+        '<div class="bsample-foot"><span class="bsample-go">샘플 신청하기 →</span></div>' +
+      '</a>';
+    }).join('') : '<div class="card state-box" style="grid-column:1/-1"><b>아직 이 브랜드의 샘플 캠페인이 없어요</b><p>새 샘플 캠페인이 열리면 여기에 보여요.</p></div>';
+
+    el('bRelayItems').innerHTML = relayItems.length ? relayItems.map(function (it) {
+      return '<span class="relay-row"><span class="kind">' + esc(it.kindLabel || '아이템') + '</span>' + esc(it.name || '') +
+        (it.size ? ' <span class="size">' + esc(it.size) + '</span>' : '') +
+        (it.example ? ' <span class="tag-ex">예시</span>' : '') + '</span>';
+    }).join('') : '<div class="relay-empty">아직 릴레이에 올라온 이 브랜드 아이템이 없어요. 이 브랜드 옷을 릴레이에 올려 보세요.</div>';
+    var addBtn = el('bAddItem');
+    addBtn.setAttribute('href', '/?brand=' + encodeURIComponent(b.slug || '') + '&newItem=1');
+    addBtn.setAttribute('data-slug', b.slug || '');
+
+    // 후기
+    var revWithComment = reviews.filter(function (r) { return r.comment; }).length;
+    el('bReviewMeta').textContent = '후기 ' + revWithComment + '개 · 기록 ' + reviews.length + '건';
+    el('bReviewList').innerHTML = reviews.length ? reviews.slice(0, 20).map(function (r) {
+      var blocked = r.photoStatus === 'blocked' || r.photoStatus === 'revoked';
+      var photo = r.photo
+        ? '<img class="brev-photo" src="' + esc(r.photo) + '" alt="인증 사진">'
+        : '<span class="brev-ph" aria-hidden="true">' + (blocked ? '사진 비공개' : '사진 없음') + '</span>';
+      var meta = [];
+      if (r.ageMonths != null) meta.push('만 ' + r.ageMonths + '개월 때');
+      if (r.months != null) meta.push(r.months + '개월 사용');
+      if (r.condition) meta.push(esc(r.condition));
+      return '<article class="brev"><div class="brev-top">' + photo +
+        '<div class="brev-main">' +
+          '<div class="brev-meta"><b>' + esc(r.baby || '아기') + '</b> · ' + esc(r.author || '') + (r.example ? ' <span class="tag-ex">예시</span>' : '') + '</div>' +
+          '<div class="brev-meta">' + meta.join(' · ') + '</div>' +
+          (r.rating ? '<div class="brev-stars">' + starTxt(r.rating) + ' ' + r.rating + '점</div>' : '') +
+          '<div class="brev-meta">' + esc(fmtDate(r.createdAt)) + '</div>' +
+        '</div>' +
+      '</div>' +
+      (r.comment ? '<p class="brev-comment">“' + esc(r.comment) + '”</p>' : '') +
+      '</article>';
+    }).join('') : '<div class="relay-empty">아직 이 브랜드 옷 후기가 없어요.</div>';
+
+    var note = el('bExampleNote');
+    if (b.example) {
+      note.hidden = false;
+      note.textContent = '‘예시 브랜드’ — 이 브랜드관은 화면을 보여 드리기 위한 가상의 예시 브랜드예요. 실제 제휴·입점 브랜드가 아닙니다.';
+    } else {
+      note.hidden = true;
+    }
+  }
+
+  function showMissing() {
+    var page = el('brandPage');
+    page.hidden = false;
+    page.innerHTML = '<div class="wrap"><div class="card state-box" style="margin-top:32px"><b>브랜드를 찾지 못했어요</b><p>주소가 바뀌었거나 없는 브랜드예요.</p><div style="margin-top:14px"><a class="btn ghost" href="/brands">브랜드 목록 보기</a></div></div></div>';
+  }
+
+  function bindBrandEvents(slug) {
+    var page = el('brandPage');
+    page.addEventListener('click', function (ev) {
+      var tab = ev.target.closest ? ev.target.closest('.ltab') : null;
+      if (tab) {
+        var which = tab.getAttribute('data-ltab');
+        [].forEach.call(page.querySelectorAll('.ltab'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-ltab') === which ? 'true' : 'false'); });
+        el('bStoryPanel').hidden = which !== 'story';
+        el('bMaterialPanel').hidden = which !== 'material';
+        return;
+      }
+      var more = ev.target.closest ? ev.target.closest('#bStoryMore') : null;
+      if (more) {
+        var open = more.getAttribute('aria-expanded') === 'true';
+        [].forEach.call(page.querySelectorAll('#bStoryBody .lb-extra'), function (p) { p.hidden = open; });
+        more.setAttribute('aria-expanded', open ? 'false' : 'true');
+        more.textContent = open ? '스토리 더 읽기 ↓' : '접기 ↑';
+        return;
+      }
+      var like = ev.target.closest ? ev.target.closest('#bpLike') : null;
+      if (like) {
+        if (like.disabled || !slug) return;
+        like.disabled = true;
+        api('/api/brands/' + encodeURIComponent(slug) + '/like', { method: 'POST', body: '{}' }).then(function (d) {
+          like.setAttribute('aria-pressed', d.liked ? 'true' : 'false');
+          el('bpLikeCount').textContent = String(d.likesCount);
+          like.disabled = false;
+        }).catch(function () { like.disabled = false; });
+      }
+    });
+  }
+
+  function loadBrand(slug) {
+    bindBrandEvents(slug);
+    api('/api/brands/' + encodeURIComponent(slug)).then(function (d) { renderBrand(d); }).catch(function () { showMissing(); });
+  }
+
+  /* ── 디렉터리 ─────────────────────────────── */
+  function renderDirectory(data) {
+    var list = data.brands || [];
+    el('brandDir').hidden = false;
+    document.title = '입점 브랜드 · 베베 릴레이';
+    el('bDirGrid').innerHTML = list.length ? list.map(function (b) {
+      var logo = b.logo
+        ? '<span class="bdir-logo" style="background:' + esc(b.heroColor || b.accent || '#1E2028') + '"><img src="' + esc(b.logo) + '" alt="' + esc(b.name) + ' 로고"></span>'
+        : '<span class="bdir-logo" style="background:' + esc(b.heroColor || b.accent || '#1E2028') + '" aria-hidden="true">' + esc(b.initial || String(b.name || '?').slice(0, 1)) + '</span>';
+      var mats = (b.materials || []).slice(0, 3).map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('');
+      return '<a class="bdir-card" href="/brands/' + encodeURIComponent(b.slug) + '" data-slug="' + esc(b.slug) + '">' +
+        '<div class="bdir-top">' + logo +
+          '<div class="bdir-n">' +
+            '<div class="bdir-en">' + esc(b.nameEn || '') + '</div>' +
+            '<div class="bdir-name">' + esc(b.name) + (b.example ? ' <span class="tag-ex">예시 브랜드</span>' : '') + '</div>' +
+          '</div>' +
+          '<span class="bdir-arrow" aria-hidden="true">›</span>' +
+        '</div>' +
+        '<div class="bdir-tag">' + esc(b.tagline || b.intro || '') + '</div>' +
+        (mats ? '<div class="bdir-mats">' + mats + '</div>' : '') +
+        '<div class="bdir-counts">' +
+          '<span>진행 중 샘플 ' + (b.openSampleCount || 0) + '건</span>' +
+          '<span>찜 ' + (b.likesCount || 0) + '</span>' +
+          '<span>옷 후기 ' + (b.reviewCount || 0) + '개</span>' +
+        '</div>' +
+      '</a>';
+    }).join('') : '<div class="card state-box" style="grid-column:1/-1"><b>아직 소개된 입점 브랜드가 없어요</b><p>샘플 캠페인을 함께하는 브랜드가 생기면 여기에 보여요.</p></div>';
+    el('bDirSeedNote').hidden = !list.some(function (b) { return b.example; });
+  }
+
+  function boot() {
+    var path = window.location.pathname.replace(/\/+$/, '');
+    var parts = path.split('/');
+    var slug = (parts[1] === 'brands' && parts[2]) ? decodeURIComponent(parts[2]) : '';
+    if (slug) loadBrand(slug);
+    else api('/api/brands').then(renderDirectory).catch(function () {
+      el('brandDir').hidden = false;
+      el('bDirGrid').innerHTML = '<div class="card state-box" style="grid-column:1/-1"><b>브랜드 목록을 불러오지 못했어요</b><p>잠시 뒤에 다시 열어 주세요.</p></div>';
+    });
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

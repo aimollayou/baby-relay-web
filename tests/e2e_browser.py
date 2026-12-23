@@ -17,6 +17,7 @@ import os
 import re
 import sys
 import tempfile
+from urllib.parse import quote
 
 import requests
 
@@ -905,7 +906,7 @@ def main():
             page.screenshot(path=os.path.join(SHOTS, "25-brand-detail-photo-blocked.png"))
 
             print("─ 7-7. 2트랙 재정리 — 엄마→후배 엄마 · 기업→엄마 + 가벼운 카드")
-            page.click('[data-tab="home"]')
+            page.goto(B + "/?tab=home")
             page.wait_for_selector("#homeSearch")
             hero_txt = page.inner_text(".home-hero")
             check("간편 기부" in hero_txt and "B급" in hero_txt and "샘플" in hero_txt and "테스트" in hero_txt,
@@ -1088,6 +1089,181 @@ def main():
             check(page.locator("#secHero").count() == 1, "설정 › 안내 → /story 전용 페이지 열림")
             page.go_back()
             page.wait_for_selector("#settingGuide")
+            page.click('[data-tab="home"]')
+            page.wait_for_selector("#homeSearch")
+
+            print("─ 7-9. 29CM 스타일 브랜드관 — 브랜드 탭 쇼케이스 · /brands/<slug> 4단 · 찜 토글 · 포털 꾸미기")
+            page.click('[data-tab="brands"]')
+            page.wait_for_selector('.bcard[data-slug="cocori"]')
+            check(page.locator('.bcard.brand-show').count() == 4, "브랜드 탭: 입점 브랜드 쇼케이스 카드 4곳")
+            check(page.locator('.bcard.brand-show[data-slug="cocori"]').get_attribute("href") == "/brands/cocori",
+                  "브랜드 카드 → /brands/<slug> 브랜드관 링크")
+            btxt = page.inner_text("#view")
+            check("COCORI" in btxt and "피부가 예민한 아기부터 입는 유기농 면 옷" in btxt and "봉제선은 바깥으로" in btxt,
+                  "브랜드 탭 카드: 영문명 + 2줄 철학 소개")
+            check(page.locator('a.portal-card[href="/brand"]').count() == 1 and "브랜드 입점·관리 포털" in page.inner_text('a.portal-card'),
+                  "브랜드 탭 하단: 브랜드 입점·관리 포털(/brand) 링크")
+            check("예시 브랜드" in btxt, "브랜드 탭: 예시 브랜드 표시")
+            check(bad_words_in(page.content()) == [], "브랜드 탭: 금지어 0건")
+            check(page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth"), "브랜드 탭: 390px 가로 스크롤 없음")
+            page.set_viewport_size({"width": 390, "height": 900})
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.wait_for_timeout(250)
+            page.screenshot(path=os.path.join(DOWNLOADS, "bebe-brands-tab.png"))
+            check(os.path.getsize(os.path.join(DOWNLOADS, "bebe-brands-tab.png")) > 10000, "브랜드 탭 스크린샷 저장 (390×900)")
+            page.set_viewport_size({"width": 390, "height": 1250})
+            page.click('.bcard.brand-show[data-slug="cocori"]')
+            page.wait_for_url("**/brands/cocori")
+            page.wait_for_function("() => { var n = document.getElementById('bName'); return n && n.innerText === '코코리'; }")
+            htxt = page.inner_text("#bHero")
+            check("COCORI" in htxt and "코코리" in htxt and "피부가 예민한 아기부터 입는 유기농 면 옷" in htxt
+                  and "봉제선은 바깥으로, 목둘레는 넉넉하게" in htxt, "브랜드관 히어로: 영문명·국문명·2줄 철학 소개")
+            check("예시 브랜드" in htxt and page.locator('#bHero a[href="/"]').count() >= 1
+                  and page.locator('#bHero a[href="/brands"]').count() >= 1,
+                  "브랜드관 히어로: 예시 브랜드 표시 · ← 베베 릴레이 · 브랜드 목록 네비")
+            hero_css = page.evaluate("() => { var h = document.getElementById('bHero'); var cs = getComputedStyle(h); return {bg: cs.backgroundImage, w: h.getBoundingClientRect().width}; }")
+            check("linear-gradient" in hero_css["bg"] and hero_css["w"] >= 389, "브랜드관 히어로: 풀와이드 컬러 그라데이션 배너")
+            ct = page.inner_text("#bCampaign")
+            check("진행 중 샘플 " in ct and "건" in ct and "2027.01.18" in ct and "D-" in ct and "샘플 보러가기" in ct
+                  and page.get_attribute("#bCampGo", "href") == "#bSamples",
+                  "브랜드관 캠페인 배너: 진행 샘플 건수 · 가장 가까운 마감 D-day · 샘플 보러가기")
+            check(page.locator("#bLookbook .lb-kicker").inner_text() == "LOOKBOOK" and "2026 WINTER" in page.inner_text("#bStoryTitle"),
+                  "브랜드관 룩북: LOOKBOOK 스티커 · 룩북 제목(2026 WINTER)")
+            vis = page.evaluate("() => Array.from(document.querySelectorAll('#bStoryBody p.lb-p')).filter(function (p) { return !p.hidden; }).length")
+            tot_paras = page.locator("#bStoryBody p.lb-p").count()
+            check(vis == 2 and tot_paras >= 3 and page.locator("#bMaterialPanel").is_hidden()
+                  and page.locator("#bStoryMore").is_visible(),
+                  "브랜드관 룩북: 스토리 앞 2문단 + 더 읽기 버튼 (스토리 탭 기본)")
+            page.click("#bStoryMore")
+            check(page.evaluate("() => Array.from(document.querySelectorAll('#bStoryBody p.lb-p')).every(function (p) { return !p.hidden; })")
+                  and "접기" in page.inner_text("#bStoryMore"), "브랜드관 룩북: '스토리 더 읽기' → 전문 펼침")
+            page.click("#bStoryMore")
+            check(page.evaluate("() => Array.from(document.querySelectorAll('#bStoryBody p.lb-p')).filter(function (p) { return !p.hidden; }).length") == 2,
+                  "브랜드관 룩북: 다시 누르면 접기 (스크린샷용 접힌 상태)")
+            page.click('#tabMaterial')
+            check(page.locator("#bStoryPanel").is_hidden() and not page.locator("#bMaterialPanel").is_hidden()
+                  and "오가닉 코튼 100%" in page.inner_text("#bMaterialPanel") and "KC 인증 완료" in page.inner_text("#bMaterialPanel"),
+                  "브랜드관 룩북 탭: 소재·인증 탭 → 소재 키워드 표시")
+            page.click('#tabStory')
+            check(not page.locator("#bStoryPanel").is_hidden(), "브랜드관 룩북 탭: 스토리 탭 복귀")
+            sc = page.locator("#bSampleGrid .bsample")
+            check(sc.count() >= 3 and "순면 배냇저고리 세트" in sc.first.inner_text(),
+                  "브랜드관 샘플 그리드: 이 브랜드 트랙 2 샘플 (마감 임박 순)")
+            check(sc.first.get_attribute("href").startswith("/?tab=samples&track=testbed&sample=") and "샘플 신청하기" in sc.first.inner_text(),
+                  "샘플 카드 → 베베 릴레이 샘플 화면 연동 링크")
+            rtxt = page.inner_text("#bRelayItems")
+            check("기모 우주복" in rtxt and "누빔 패딩 점퍼" in rtxt and page.get_attribute("#bAddItem", "href") == "/?brand=cocori&newItem=1",
+                  "브랜드관 릴레이 아이템: 이 브랜드 아이템 모아보기 · 릴레이 올리기 링크")
+            check("이 브랜드 옷 후기" in page.inner_text("#bReviews") and page.locator("#bReviews .brev").count() >= 2, "브랜드관 후기 섹션")
+            tok = page.evaluate("""() => {
+                var card = document.querySelector('#bCampaign .camp-card');
+                var cs = getComputedStyle(card);
+                var btn = document.getElementById('bCampGo');
+                var bcs = getComputedStyle(btn);
+                var like = document.getElementById('bpLike');
+                var lcs = getComputedStyle(like);
+                var sticker = document.querySelector('.hero-en');
+                var scs = getComputedStyle(sticker);
+                var sample = document.querySelector('#bSampleGrid .bsample');
+                var scs2 = getComputedStyle(sample);
+                return {cardBorder: cs.borderTopWidth, cardShadow: cs.boxShadow, cardRadius: cs.borderTopLeftRadius,
+                        btnH: btn.getBoundingClientRect().height, btnR: bcs.borderTopLeftRadius,
+                        likeH: like.getBoundingClientRect().height, likeR: lcs.borderTopLeftRadius,
+                        stkB: scs.borderTopWidth, stkC: scs.borderTopColor, stkS: scs.boxShadow, stkR: scs.borderTopLeftRadius,
+                        sBorder: scs2.borderTopWidth, sShadow: scs2.boxShadow};
+            }""")
+            check(tok["cardBorder"] == "1px" and tok["cardShadow"] == "none" and tok["cardRadius"] == "20px"
+                  and 40 <= tok["btnH"] <= 44 and tok["btnR"] == "12px"
+                  and 40 <= tok["likeH"] <= 48 and tok["likeR"] == "12px"
+                  and tok["stkB"] in ("1px", "1.5px") and tok["stkC"] == "rgb(30, 32, 40)"
+                  and "2px 2px" in tok["stkS"] and tok["stkR"] == "8px"
+                  and tok["sBorder"] == "1px" and tok["sShadow"] == "none",
+                  "브랜드관 디자인: 순백 헤어라인 카드·그림자 없음 · 버튼 40~44px·12px 라운드 · 팝 스티커")
+            check(page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth && document.body.scrollWidth <= window.innerWidth"),
+                  "브랜드관: 390px 가로 스크롤 없음")
+            check(bad_words_in(page.content()) == [], "브랜드관: 금지어 0건")
+            base_like = int(page.inner_text("#bpLikeCount"))
+            page.click("#bpLike")
+            page.wait_for_function("(n) => Number(document.getElementById('bpLikeCount').innerText) === n + 1", arg=base_like)
+            check(page.get_attribute("#bpLike", "aria-pressed") == "true", "브랜드관 찜: 누르면 liked true · 카운트 +1")
+            page.reload(wait_until="networkidle")
+            page.wait_for_function("() => { var n = document.getElementById('bName'); return n && n.innerText === '코코리'; }")
+            check(int(page.inner_text("#bpLikeCount")) == base_like + 1 and page.get_attribute("#bpLike", "aria-pressed") == "true",
+                  "브랜드관 찜: 새로고침해도 기기(세션) 기준 유지")
+            page.click("#bpLike")
+            page.wait_for_function("(n) => Number(document.getElementById('bpLikeCount').innerText) === n", arg=base_like)
+            check(page.get_attribute("#bpLike", "aria-pressed") == "false", "브랜드관 찜: 다시 누르면 취소·원복")
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.wait_for_timeout(300)
+            page.screenshot(path=os.path.join(DOWNLOADS, "bebe-brand-page.png"))
+            check(os.path.getsize(os.path.join(DOWNLOADS, "bebe-brand-page.png")) > 20000, "브랜드관 스크린샷 저장 (390×1250)")
+            page.set_viewport_size({"width": 1280, "height": 900})
+            page.wait_for_timeout(250)
+            dcols = page.evaluate("() => getComputedStyle(document.getElementById('bSampleGrid')).gridTemplateColumns.split(' ').length")
+            check(dcols >= 2 and page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth"),
+                  "브랜드관: 1280px 데스크톱 그리드 다단·가로 스크롤 없음")
+            page.set_viewport_size({"width": 390, "height": 844})
+            page.wait_for_timeout(150)
+            page.goto(B + "/brands", wait_until="networkidle")
+            page.wait_for_selector("#bDirGrid .bdir-card")
+            check(page.locator("#bDirGrid .bdir-card").count() == 4 and page.locator('a.portal-card[href="/brand"]').count() == 1
+                  and "브랜드 입점·관리 포털" in page.inner_text(".portal-card"),
+                  "브랜드 디렉터리(/brands): 입점 브랜드 4곳 + 포털 링크")
+            check("예시 브랜드" in page.inner_text("#brandDir")
+                  and page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth")
+                  and bad_words_in(page.content()) == [], "브랜드 디렉터리: 예시 브랜드 표시·가로 스크롤 없음·금지어 0건")
+            page.click('#bDirGrid .bdir-card[data-slug="mothers"]')
+            page.wait_for_url("**/brands/mothers")
+            page.wait_for_function("() => { var n = document.getElementById('bName'); return n && n.innerText === '마더스'; }")
+            check("MOTHERS" in page.inner_text("#bHero") and "실리콘과 나무를 단순하게" in page.inner_text("#bHero"),
+                  "디렉터리 → 마더스 브랜드관 이동")
+            page.click('#bSampleGrid .bsample >> nth=0')
+            page.wait_for_function("() => window.location.search.indexOf('tab=samples') !== -1")
+            page.wait_for_selector("#sheet #sampleSubmit")
+            check("샘플" in page.inner_text("#sheet") and page.locator("article.sample").count() >= 1,
+                  "브랜드관 샘플 카드 → 홈 샘플 탭·신청 시트 열림")
+            page.keyboard.press("Escape")
+            page.wait_for_function("() => document.getElementById('sheetWrap').hidden")
+
+            bp_edit = ctx.new_page()
+            bp_edit.on("console", lambda m: console_errors.append("portal:" + m.text) if m.type == "error" else None)
+            bp_edit.on("pageerror", lambda e: page_errors.append("portal:" + str(e)))
+            bp_edit.set_viewport_size({"width": 390, "height": 1100})
+            bp_edit.goto(B + "/brand?key=test-brand-key&name=" + quote("포털 테스트 브랜드"), wait_until="networkidle")
+            bp_edit.wait_for_selector("#bpName")
+            check(bp_edit.locator("#brandPortalEdit #bpSave").count() == 1 and "내 브랜드관 꾸미기" in bp_edit.inner_text("body"),
+                  "브랜드 포털: 「내 브랜드관 꾸미기」 폼 표시")
+            bp_edit.fill("#bpName", "포털 테스트 브랜드")
+            bp_edit.fill("#bpNameEn", "PORTAL TEST")
+            bp_edit.fill("#bpSlug", "portal-test")
+            bp_edit.fill("#bpTagline", "포털에서 만든 첫째 줄\n둘째 줄 소개")
+            bp_edit.fill("#bpStoryTitle", "2026 WINTER — 포털에서 만든 룩북")
+            bp_edit.fill("#bpStoryBody", "포털에서 쓴 첫 문단이에요.\n\n소재와 제작 이야기를 두 번째 문단으로 적었어요.")
+            bp_edit.fill("#bpMaterials", "오가닉 코튼, KC 인증 완료, 핸드메이드")
+            bp_edit.fill("#bpHeroColor", "#3B57D9")
+            bp_edit.fill("#bpWebsite", "https://example.com/portal-test")
+            bp_edit.click("#bpSave")
+            bp_edit.wait_for_function("() => document.getElementById('bpInfo').innerText.indexOf('저장했어요') !== -1")
+            check(bp_edit.get_attribute("#bpPreview", "href") == "/brands/portal-test" and bp_edit.input_value("#bpSlug") == "portal-test",
+                  "포털 꾸미기 저장 → PUT /api/brand-portal/profile 성공 · 미리보기 /brands/portal-test")
+            bp_edit.evaluate("() => { var h = document.getElementById('portfolioEdit'); if (h) h.scrollIntoView({block: 'start'}); window.scrollBy(0, -12); }")
+            bp_edit.wait_for_timeout(250)
+            bp_edit.screenshot(path=os.path.join(DOWNLOADS, "bebe-brand-portal-edit.png"))
+            check(os.path.getsize(os.path.join(DOWNLOADS, "bebe-brand-portal-edit.png")) > 15000, "브랜드 포털 꾸미기 폼 스크린샷 저장 (390×1100)")
+            check(bp_edit.locator("#track option").count() == 2
+                  and bp_edit.locator("#track option[value='b-grade']").count() == 1
+                  and bp_edit.locator("#track option[value='testbed']").count() == 1,
+                  "브랜드 포털: 기존 #track(b-grade/testbed) 캠페인 폼 그대로 유지")
+            bp_edit.goto(B + "/brands/portal-test", wait_until="networkidle")
+            bp_edit.wait_for_function("() => { var n = document.getElementById('bName'); return n && n.innerText === '포털 테스트 브랜드'; }")
+            ptxt = bp_edit.inner_text("#brandPage")
+            check("PORTAL TEST" in ptxt and "포털에서 만든 첫째 줄" in ptxt and "2026 WINTER — 포털에서 만든 룩북" in ptxt
+                  and "포털에서 쓴 첫 문단이에요." in ptxt, "포털에서 꾸민 브랜드관에 국/영문명·2줄 소개·룩북 반영")
+            bp_edit.click("#tabMaterial")
+            check("오가닉 코튼" in bp_edit.inner_text("#bMaterialPanel") and "KC 인증 완료" in bp_edit.inner_text("#bMaterialPanel"),
+                  "포털에서 저장한 소재 키워드가 소재·인증 탭에 표시")
+            check(bp_edit.locator("#bExample").is_hidden(), "포털에서 만든 운영 브랜드관은 예시 브랜드 표시 없음")
+            bp_edit.close()
             page.click('[data-tab="home"]')
             page.wait_for_selector("#homeSearch")
 

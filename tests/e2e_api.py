@@ -246,7 +246,7 @@ def main():
         check(cfg["kakaoEnabled"] is False, "카카오 키 없음 → kakaoEnabled false (준비 중 화면)")
         check(cfg["devLogin"] is True, "로컬 개발 로그인 허용")
         check(cfg["seedEnabled"] is True, "예시 데이터 기본 켜짐")
-        check(cfg["schemaVersion"] == 8, "스키마 버전 8")
+        check(cfg["schemaVersion"] == 9, "스키마 버전 9")
         check(cfg["prefill"]["baby"] == "알콩이", "로컬 시연용 미리 채우기 제공")
         html = requests.get(B + "/").text
         check("베베 릴레이" in html and 'id="view"' in html and 'src="http' not in html, "첫 화면 HTML 제공 (외부 리소스 없음)")
@@ -1113,6 +1113,115 @@ def main():
               "브랜드 포털 하단: 브랜드 스토리 링크 → /story")
         check('href="/story/en"' in brand_html, "브랜드 포털 하단: English story 링크 → /story/en")
 
+        print("─ 10-12. 29CM 스타일 브랜드관 — 쇼케이스 데이터·찜 토글·포털 꾸미기·금지어")
+        bl = requests.get(B + "/api/brands").json()["brands"]
+        coc = [b for b in bl if b["slug"] == "cocori"][0]
+        check(coc["nameEn"] == "COCORI" and "\n" in coc["tagline"] and len(coc["tagline"].split("\n")) == 2,
+              "브랜드 목록: 영문명·2줄 철학 소개")
+        check(coc["heroColor"].startswith("#") and len(coc["heroColor"]) == 7 and isinstance(coc["heroImage"], str)
+              and bool(coc["storyTitle"]) and bool(coc["storyBody"]) and len(coc["materials"]) >= 3,
+              "브랜드 목록: 히어로 컬러·룩북 제목/본문·소재 키워드")
+        check(isinstance(coc["likesCount"], int) and coc["likesCount"] >= 1 and coc["liked"] is False
+              and coc["sampleCount"] == 3 and coc["openSampleCount"] == 3 and bool(coc["nextCloseAt"]),
+              "브랜드 목록: 찜 수·진행 샘플 수·가장 가까운 마감일")
+        det2 = requests.get(B + "/api/brands/cocori").json()
+        sm = det2["samples"]
+        check(len(sm) == 3 and all(s["track"] == "testbed" and s["trackLabel"] == "신제품 테스트베드" for s in sm)
+              and sm[0]["closeAt"] == "2027-01-18" and sm[0]["dday"] >= 0 and sm[0]["sampleId"] == "s5",
+              "브랜드 상세: 트랙 2 샘플 목록 — 마감 임박 순·D-day")
+        check(any(i["name"] == "기모 우주복" for i in det2["relayItems"]) and det2["brand"]["relayItemCount"] >= 2,
+              "브랜드 상세: 관련 릴레이 아이템 모아보기")
+        check(det2["brand"]["storyTitle"].startswith("2026 WINTER") and len(det2["brand"]["storyBody"]) > 100
+              and det2["brand"]["materials"] and "websiteUrl" in det2["brand"],
+              "브랜드 상세: 룩북 제목·스토리 본문·소재 키워드·웹사이트 필드")
+
+        anon = requests.Session()
+        base_likes = coc["likesCount"]
+        r = anon.post(B + "/api/brands/cocori/like")
+        check(r.status_code == 200 and r.json()["liked"] is True and r.json()["likesCount"] == base_likes + 1,
+              "찜 토글: 익명 세션 → liked true · 카운트 +1")
+        check(requests.get(B + "/api/brands/cocori").json()["brand"]["likesCount"] == base_likes + 1
+              and requests.Session().get(B + "/api/brands/cocori").json()["brand"]["liked"] is False,
+              "찜 카운트는 모두에게 반영 · 다른 기기는 liked false")
+        r = anon.post(B + "/api/brands/cocori/like")
+        check(r.json()["liked"] is False and r.json()["likesCount"] == base_likes, "찜 토글 다시 누르면 취소·원복")
+        check(requests.post(B + "/api/brands/nope/like").status_code == 404, "없는 브랜드 찜 → 404")
+        r = a.post(B + "/api/brands/cocori/like")
+        check(r.status_code == 200 and r.json()["liked"] is True and r.json()["likesCount"] == base_likes + 1,
+              "찜 토글: 로그인 사용자 → 사용자 키로 따로 반영")
+        a.post(B + "/api/brands/cocori/like")
+
+        pg = requests.get(B + "/brands/cocori")
+        check(pg.status_code == 200 and 'id="brandPage"' in pg.text and 'id="bHero"' in pg.text
+              and 'id="bCampaign"' in pg.text and 'id="bLookbook"' in pg.text and 'id="bSamples"' in pg.text,
+              "GET /brands/cocori → 브랜드관 페이지 200 (히어로·캠페인·룩북·샘플 4단)")
+        check("#FAF7EE" in pg.text and "#1E2028" in pg.text and "#3B57D9" in pg.text
+              and "Pretendard Variable" in pg.text and "min-height: 42px" in pg.text,
+              "브랜드관: 디자인 토큰 (크림·차콜·코발트·Pretendard·버튼 42px)")
+        check('class="hero-en"' in pg.text and 'class="lb-kicker"' in pg.text
+              and 'id="bNameEn"' in pg.text and 'id="bpLike"' in pg.text and 'id="bRelayItems"' in pg.text,
+              "브랜드관: 히어로 영문명·찜 버튼·LOOKBOOK·릴레이 아이템 마크업")
+        check(requests.get(B + "/brands/nope").status_code == 404, "없는 브랜드관 → 404")
+        dr = requests.get(B + "/brands")
+        check(dr.status_code == 200 and 'id="brandDir"' in dr.text and "입점 브랜드" in dr.text
+              and 'class="portal-card" href="/brand"' in dr.text,
+              "GET /brands → 입점 브랜드 디렉터리 200 + 브랜드 포털 링크")
+        for label, html in (("브랜드관", pg.text), ("브랜드 디렉터리", dr.text)):
+            bad = [w for w in FORBIDDEN_WORDS if w in html]
+            check(not bad, "%s HTML: 금지어 0건 (%s)" % (label, ", ".join(FORBIDDEN_WORDS)))
+        api_txt = requests.get(B + "/api/brands/cocori").text + requests.get(B + "/api/brands").text
+        bad = [w for w in FORBIDDEN_WORDS if w in api_txt]
+        check(not bad, "브랜드관 API 응답: 금지어 0건")
+
+        check(requests.put(B + "/api/brand-portal/profile", json={"name": "x"}).status_code == 403,
+              "브랜드 인증 없이 꾸미기 저장 → 403")
+        seedp = requests.Session()
+        seedp.get(B + "/brand?key=test-brand-key&name=" + quote("코코리"))
+        sp = seedp.get(B + "/api/brand/profile").json()["brand"]
+        check(sp["slug"] == "cocori" and sp["nameEn"] == "COCORI" and sp["storyTitle"].startswith("2026 WINTER")
+              and len(sp["materials"]) >= 3 and sp["likesCount"] >= 1 and len(sp["samples"]) >= 3,
+              "브랜드 포털 프로필: 브랜드관 쇼케이스 필드(영문명·룩북·소재·찜·샘플) 내려줌")
+        ps = requests.Session()
+        r = ps.get(B + "/brand?key=test-brand-key&name=" + quote("포털 신규 브랜드"))
+        check(r.status_code == 200 and 'id="brandPortalEdit"' in r.text and 'id="bpSave"' in r.text
+              and 'id="bpPreview"' in r.text and "api/brand-portal/profile" in r.text and "method: 'PUT'" in r.text,
+              "브랜드 포털: 「내 브랜드관 꾸미기」 폼 (#brandPortalEdit · 저장 · 미리보기 · PUT 호출)")
+        body = {"name": "포털 신규 브랜드", "nameEn": "PORTAL NEW", "slug": "portal-new",
+                "tagline": "첫째 줄 소개\n둘째 줄 소개\n셋째 줄은 잘려요", "storyTitle": "2026 WINTER — 포털 룩북",
+                "storyBody": "첫 문단이에요.\n\n둘째 문단이에요. 소재와 제작 이야기.",
+                "materials": "오가닉 코튼, KC 인증 완료 , 오가닉 코튼", "heroColor": "#3B57D9",
+                "websiteUrl": "https://example.com/portal-new"}
+        r = ps.put(B + "/api/brand-portal/profile", json=body)
+        pb = r.json().get("brand", {}) if r.status_code == 200 else {}
+        check(r.status_code == 200 and pb.get("slug") == "portal-new" and pb.get("nameEn") == "PORTAL NEW"
+              and pb.get("tagline") == "첫째 줄 소개\n둘째 줄 소개" and pb.get("storyTitle") == "2026 WINTER — 포털 룩북"
+              and pb.get("materials") == ["오가닉 코튼", "KC 인증 완료"] and pb.get("heroColor") == "#3B57D9"
+              and pb.get("websiteUrl") == "https://example.com/portal-new" and pb.get("example") is False
+              and r.json().get("previewUrl") == "/brands/portal-new",
+              "포털 꾸미기 저장 → 새 브랜드관 생성 · 2줄 소개(셋째 줄 잘림)·소재 중복 제거·미리보기 URL")
+        check(requests.get(B + "/brands/portal-new").status_code == 200 and any(
+              b["slug"] == "portal-new" for b in requests.get(B + "/api/brands").json()["brands"]),
+              "저장한 브랜드관 페이지·목록에 바로 반영")
+        r = ps.put(B + "/api/brand-portal/profile", json={"storyTitle": "2026 WINTER — 고친 룩북"})
+        check(r.status_code == 200 and r.json()["brand"]["storyTitle"] == "2026 WINTER — 고친 룩북"
+              and r.json()["brand"]["name"] == "포털 신규 브랜드" and r.json()["brand"]["heroColor"] == "#3B57D9",
+              "부분 저장: 보낸 필드만 바꾸고 나머지는 유지")
+        check(ps.put(B + "/api/brand-portal/profile", json={"heroColor": "red"}).status_code == 400,
+              "히어로 컬러 형식 검사")
+        check(ps.put(B + "/api/brand-portal/profile", json={"slug": "cocori"}).status_code == 400,
+              "이미 쓰는 슬러그 → 400")
+        check(ps.put(B + "/api/brand-portal/profile", json={"slug": "BAD SLUG"}).status_code == 400, "슬러그 형식 검사")
+        check(ps.put(B + "/api/brand-portal/profile", json={"websiteUrl": "javascript:alert(1)"}).status_code == 400,
+              "웹사이트 링크 형식 검사")
+        check(ps.put(B + "/api/brand-portal/profile", json={"name": ""}).status_code == 400, "국문명 없으면 400")
+        r = ps.post(B + "/api/brand/campaign", json={"title": "포털 브랜드 테스트 캠페인", "band": "0~3개월", "grade": "any",
+                                                      "count": 3, "track": "testbed", "safetyConfirmed": True})
+        check(r.status_code == 200 and r.json().get("track") == "testbed", "포털: 기존 캠페인 API 계약 유지 (track=testbed)")
+        pdet = requests.get(B + "/api/brands/portal-new").json()
+        check(len(pdet["samples"]) == 1 and pdet["samples"][0]["title"] == "포털 브랜드 테스트 캠페인"
+              and pdet["samples"][0]["track"] == "testbed",
+              "브랜드관 샘플 목록에 포털에서 보낸 트랙 2 캠페인도 표시")
+
         print("─ 11. 예시 데이터 끄기 (RELAY_SEED_EXAMPLES=0)")
         srv2_dir = os.path.join(tmp, "data2")
         srv2 = Server(srv2_dir, {"RELAY_SEED_EXAMPLES": "0", "RELAY_PREFILL": "0"})
@@ -1123,6 +1232,9 @@ def main():
             check(len(load["floors"]) == 6 and len(load["grades"]) == 3, "층·등급 구조는 남음")
             check(requests.get(B2 + "/api/brands").json()["brands"] == [], "예시 데이터 꺼짐: 브랜드 목록 빔")
             check(requests.get(B2 + "/api/brands/cocori").status_code == 404, "예시 데이터 꺼짐: 예시 브랜드 상세 404")
+            check(requests.get(B2 + "/brands/cocori").status_code == 404, "예시 데이터 꺼짐: 예시 브랜드관 페이지 404")
+            check(requests.get(B2 + "/brands").status_code == 200, "예시 데이터 꺼짐: 빈 브랜드 디렉터리는 200")
+            check(requests.post(B2 + "/api/brands/cocori/like").status_code == 404, "예시 데이터 꺼짐: 예시 브랜드 찜 404")
             d = requests.Session()
             d.post(B2 + "/api/auth/dev", json={})
             check(d.post(B2 + "/api/samples/s1/apply", json={"brandConsent": True}).status_code == 404, "예시 샘플 신청 404")
@@ -1163,8 +1275,13 @@ def main():
     check(con.execute("SELECT COUNT(*) FROM sample_requests").fetchone()[0] == 1, "샘플 신청 이전")
     cols = [r["name"] for r in con.execute("PRAGMA table_info(profiles)")]
     check(not any(c in cols for c in ("real_name", "email", "phone", "address", "birth_day", "password")), "프로필에 금지 컬럼 없음")
-    check(con.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone()[0] == "8", "마이그레이션 DB 스키마 버전 8")
+    check(con.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone()[0] == "9", "마이그레이션 DB 스키마 버전 9")
     check(con.execute("SELECT COUNT(*) FROM brands").fetchone()[0] == 4, "마이그레이션 DB 에 예시 브랜드 4곳")
+    bcols = [r["name"] for r in con.execute("PRAGMA table_info(brands)")]
+    check(all(c in bcols for c in ("name_en", "hero_color", "hero_image", "story_title", "story_body", "materials_json", "likes_base")),
+          "마이그레이션 DB brands v9 쇼케이스 컬럼 7종")
+    check(con.execute("SELECT COUNT(*) FROM brand_likes").fetchone()[0] == 0, "마이그레이션 DB brand_likes 테이블")
+    check(con.execute("SELECT name_en FROM brands WHERE slug='cocori'").fetchone()[0] == "COCORI", "예시 브랜드 쇼케이스 시드 채움")
     mig_cols = [r["name"] for r in con.execute("PRAGMA table_info(user_items)")]
     check("brand_id" in mig_cols, "마이그레이션 DB user_items.brand_id 컬럼")
     check(all(c in mig_cols for c in ("item_status_type", "condition_grade", "box_tag_status", "usage_count_band",
@@ -1204,7 +1321,11 @@ def main():
     check({"size_alerts", "size_alert_matches", "item_interests", "points_ledger", "item_applications", "photo_fingerprints"} <= otables, "v5 → v7: 사이즈 알림·포인트 테이블 생성")
     check("verified_at" in [r[1] for r in oc.execute("PRAGMA table_info(profiles)")], "v5 → v7: profiles.verified_at 컬럼 추가")
     check("birth_date" in [r[1] for r in oc.execute("PRAGMA table_info(profiles)")], "v5 → v8: profiles.birth_date 컬럼 추가")
-    check(oc.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone()[0] == "8", "v5 → v8: 스키마 버전 8")
+    check(oc.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone()[0] == "9", "v5 → v9: 스키마 버전 9")
+    check({"brand_likes"} <= otables, "v5 → v9: brand_likes 테이블 생성")
+    check(all(c in [r[1] for r in oc.execute("PRAGMA table_info(brands)")]
+              for c in ("name_en", "hero_color", "hero_image", "story_title", "story_body", "materials_json", "likes_base")),
+          "v5 → v9: brands 쇼케이스 컬럼 7종 자동 추가")
     oc.close()
     # 마이그레이션 DB 로 서버가 그대로 뜨는지
     srv3 = Server(os.path.join(tmp, "data3"), {"RELAY_DB_PATH": migrated})

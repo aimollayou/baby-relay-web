@@ -59,8 +59,10 @@ relay-web/
 ├── app.py                 Flask 백엔드 + 스키마(SCHEMA) + 예시 카탈로그(SEED, 예시 브랜드·기록 포함)
 ├── index.html             화면 전체(표준 HTML/CSS/JS, 외부 리소스 0) — 로그인·가입·홈·옷장·층 지도·옷 여정·선배 등급·샘플·브랜드관(/브랜드 상세·데이터 지표)·알림·탈퇴·옷 추가 등록
 ├── admin.html             운영 관리자 화면(집계·이용자 목록·알림 발송함·브랜드관 추가/수정)
-├── brand.html             브랜드 캠페인 화면(내 브랜드 소개·지표, 월령·등급으로 대상 고르기, 추가 질문, 보낸 캠페인)
-├── migrate.py             구 미니앱 SQLite → relay-web DB 마이그레이션(스키마 v6)
+├── brand.html             브랜드 캠페인 화면(내 브랜드 소개·지표, 내 브랜드관 꾸미기, 월령·등급으로 대상 고르기, 추가 질문, 보낸 캠페인)
+├── brand-page.html        입점 브랜드 전용 브랜드관(/brands/<slug> 4단 룩북) · 입점 브랜드 디렉터리(/brands) — 로그인 없이 열람
+├── story.html / story-en.html   전용 브랜드 스토리(/story · /story/en)
+├── migrate.py             구 미니앱 SQLite → relay-web DB 마이그레이션(스키마 v9)
 ├── requirements.txt       Flask / gunicorn / requests
 └── tests/
     ├── e2e_api.py         API 통합 테스트(실제 서버 기동, 180개 확인)
@@ -76,7 +78,8 @@ relay-web/
 | `profiles` | 보호자 닉네임, 아이 태명·닉네임, 출생 연·월, 성별, 필수 동의 2개(수집·이용 / 보호자), 선택 동의 여부·시각 |
 | `user_items` | 이용자가 추가 등록한 옷·용품(종류·이름·사이즈·상태·받은 곳·받은 날·메모·사진 경로). 선배가 넘긴 복사본이면 `giver_item_id`·`giver_key`로 원본 연결, 브랜드 옷이면 `brand_id`로 brands 연결(넘김 복사본에도 그대로 이어짐). **v6**: `brand_name`(브랜드 이름), `item_status_type`(새상품/중고), `condition_grade`(최상/상/중), `box_tag_status`(있음/택만 있음/없음), `usage_count_band`(미사용/1~3회/4~10회/10회 이상), `laundry_status`(세탁 완료/세탁 미완료/사용 전 세탁 권장), `care_label_photo`(케어라벨·사이즈 택 사진 경로), `ai_recognized`(AI 자동 인식 사용 여부) |
 | `item_records` | 받음 인증(`cert_json`: 시각·사진), 넘김 후기(`pass_json`: 몇 달·상태·한마디·사진 동의) |
-| `brands` | 브랜드관 — `slug`(주소 키, UNIQUE), 이름·한 줄 소개·소개 문단·취급 품목(`items_json`)·링크·로고(data-URI, 없으면 이니셜 원형)·대표 색·`is_seed`(1=예시 브랜드, `RELAY_SEED_EXAMPLES=0` 이면 숨김) |
+| `brands` | 브랜드관 — `slug`(주소 키, UNIQUE), 이름·한 줄/2줄 소개·소개 문단·취급 품목(`items_json`)·링크(브랜드관 `websiteUrl`)·로고(data-URI, 없으면 이니셜 원형)·대표 색·`is_seed`(1=예시 브랜드, `RELAY_SEED_EXAMPLES=0` 이면 숨김). **v9 쇼케이스**: `name_en`(영문명), `hero_color`(히어로 #RRGGBB), `hero_image`(선택), `story_title`(룩북 제목), `story_body`(스토리 본문), `materials_json`(소재/인증 키워드), `likes_base`(예시 기본 찜 수) |
+| `brand_likes` | 브랜드 찜 토글 — `brand_id`, `liker_key`(로그인 `u:<user_key>` 또는 기기별 익명 세션 토큰 `a:<토큰>`), `created_at`, PK(brand_id, liker_key) — v9 |
 | `sample_requests` | 샘플 신청·수령 시각, `brand_id`(해당 브랜드) |
 | `matches` | 자동 매칭 제안(선배 `from_key` → 후배 `to_key`, 옷=같은 달 12개월 터울 / 장난감=개월 수 차이, 상태 suggested→certified→passed) |
 | `notifications` | 웹 알림(매칭·인증 받음·릴레이·샘플·옷 등록·사이즈 알림·관심). `ref_item_id`(v6)는 사이즈 알림·관심 알림에서 연결된 옷·용품 id |
@@ -93,9 +96,9 @@ relay-web/
 
 ### API 요약
 
-- 화면: `GET /` · `GET /admin` · `GET /brand` · `GET /media/<경로>`(본인 사진만, 관리자는 전체)
+- 화면: `GET /` · `GET /admin` · `GET /brand` · **`GET /brands`**(입점 브랜드 디렉터리) · **`GET /brands/<slug>`**(브랜드관 페이지, 없으면 404) · `GET /story` · `GET /story/en` · `GET /media/<경로>`(본인 사진만, 관리자는 전체)
 - 설정·카탈로그: `GET /api/config` · `GET /api/load`(예시 데이터는 플래그에 따라 빔)
-- 브랜드관(공개): `GET /api/brands`(목록 카드 — 로고·이니셜, 이름·한 줄 소개·품목, 참여 캠페인 수·옷 후기 수) · `GET /api/brands/<slug>`(상세 — 소개·품목·진행 캠페인·옷 후기·지표) · `GET /api/brands/<slug>/stats`(데이터 지표 단독)
+- 브랜드관(공개): `GET /api/brands`(목록 카드 — 로고·이니셜, 이름·영문명·2줄 소개·품목, 히어로 컬러·룩북·소재 키워드, 진행 샘플 수·찜 수·옷 후기 수) · `GET /api/brands/<slug>`(상세 — 소개·품목·진행 캠페인·`samples`(트랙 2 샘플 목록·D-day)·`relayItems`·옷 후기·지표) · `GET /api/brands/<slug>/stats`(데이터 지표 단독) · **`POST /api/brands/<slug>/like`**(찜 토글 — 로그인 또는 기기(세션)별 1회) · **`PUT /api/brand-portal/profile`**(브랜드 포털 「내 브랜드관 꾸미기」 저장 — 국/영문명·슬러그·2줄 소개·룩북 제목/본문·소재 키워드·히어로 컬러/이미지·웹사이트)
 - 로그인: `POST /api/auth/dev` · `GET /api/auth/kakao/start` · `GET /api/auth/kakao/callback` · `POST /api/auth/logout` · `POST /api/account/withdraw`(즉시 파기)
 - 내 정보: `GET /api/me` · `POST /api/profile`(저장 시 자동 매칭 제안 + 알림)
 - 옷·사진: `POST /api/items`(선택 `brandSlug` — 브랜드관에서 옷을 올리면 브랜드에 연결 · v6 원터치 옵션 5종·`brand`·`careLabelPhoto`·`aiRecognized`) · `POST /api/photos`(multipart, 2MB·JPG/PNG/WebP) · **`POST /api/items/analyze-photo`**(사진·케어라벨 AI 인식: multipart `photo`/`carePhoto` 또는 JSON `{preset}` / `{photoUrl, carePhotoUrl}`) · **`GET /api/items/analyze-presets`** · `POST /api/items/<id>/cert` · `POST /api/items/<id>/pass` · **`GET /api/items/<id>/preview`** · **`GET /api/items/<id>/photo?which=care`** · **`POST /api/items/<id>/interest`**
@@ -495,3 +498,26 @@ python3 migrate.py --from ../mini-apps/baby-relay-idea/data/relay.sqlite3 --to .
 
 - **테스트**: `tests/e2e_api.py` **351개 통과**(349→+2: 새 훅·본문 카피·맺음 문장 확정 전문 일치, 예전 부제 제거, `/story/en` 새 부제), `tests/e2e_browser.py` **266개 통과 · 콘솔 오류 0 · 페이지 오류 0**(259→+7: 랜딩/홈/가입/`/story` 버튼 계산값 12px 라운드·40~46px 높이, 예전 부제 제거, `/story/en` 새 부제, 390px 가로 스크롤 없음).
 - **화면 캡처**: `/workspace/downloads/bebe-hook-card.png`(홈 브랜드 스토리 요약 카드 + 슬림해진 `전체 이야기 읽기`, 390×1250) · `/workspace/downloads/bebe-buttons-slim.png`(가입 화면 `남아`/`여아` 선택 버튼, 390×844).
+
+
+## 19. 29CM 스타일 브랜드관 — 입점 브랜드 페이지 · 디렉터리 · 브랜드 포털 꾸미기 (2026-12-23 · 스키마 v9)
+
+29CM의 브랜드 페이지(버드베베)를 벤치마킹해, 입점 브랜드마다 **전용 브랜드관 페이지(`/brands/<slug>`)** 와 **입점 브랜드 디렉터리(`/brands`)** 를 만들고, 브랜드 포털(`/brand`)에 **「내 브랜드관 꾸미기」** 폼을 붙였습니다. 홈·샘플·브랜드 탭의 브랜드 카드는 모두 `/brands/<slug>` 브랜드관으로 이동합니다. 디자인은 18편의 가벼운 카드 리듬(크림 `#FAF7EE` · 차콜 `#1E2028` · 코발트 `#3B57D9` · `Pretendard Variable` · 순백 카드 + `1px solid rgba(30,32,40,.08)` 헤어라인 · 18~22px 라운드 · 그림자 없음 · 버튼 40~44px·`12px` 라운드 · 팝 스티커는 영문명 스티커·`LOOKBOOK` 스티커 2곳만)을 그대로 따랐습니다.
+
+| 구분 | 내용 | 위치 |
+|---|---|---|
+| 브랜드관 페이지 `GET /brands/<slug>` | `brand-page.html` — 로그인 없이 열람. 없는 슬러그는 404(안내 HTML) · `RELAY_SEED_EXAMPLES=0`이면 예시 브랜드관 404. 4단 구조 ① **풀와이드 히어로**(영문명 팝 스티커 · 큰 국문명 · 2줄 철학 소개 · 찜 하트 버튼+카운트 · `← 베베 릴레이` / `브랜드 목록` 네비 · `hero_color` 그라데이션 + 인라인 SVG 모티프, 선택 `hero_image`) ② **진행 중 캠페인 배너**(진행 샘플 N건 · 가장 가까운 마감일 · `D-day` 칩 · `샘플 보러가기` → `#bSamples`) ③ **브랜드 스토리 · 룩북**(LOOKBOOK 커버 카드 `story_title` + 탭 `스토리` / `소재 · 인증` · 앞 2문단 + `스토리 더 읽기` 펼침 · `materials` 키워드·취급 품목·웹사이트) ④ **샘플 & 릴레이 그리드**(이 브랜드 트랙 2 샘플 카드 — 클릭 시 `/?tab=samples&track=testbed&sample=<id>`로 샘플 신청 시트 자동 열림 · `relayItems` 모아보기 · `이 브랜드 옷 릴레이에 올리기` → `/?brand=<slug>&newItem=1`) + **이 브랜드 옷 후기**(`.brev`, 사진은 동의·얼굴 가려짐만, 비공개는 `사진 비공개`) + 푸터 | `brand-page.html` · `app.py` |
+| 브랜드 디렉터리 `GET /brands` | 같은 `brand-page.html`의 목록 뷰(`#brandDir`) — 입점 브랜드 쇼케이스 카드(영문명·국문명·2줄 소개·소재 키워드·진행 샘플/찜/후기 수·`예시 브랜드` 표시) + 하단 `브랜드 입점·관리 포털`(`/brand`) 링크 | `brand-page.html` |
+| 스키마 v9 (`brands` 확장) | `name_en`(영문명) · `hero_color`(#RRGGBB, 비면 accent) · `hero_image`(data:image/… 또는 https, 선택) · `story_title`(룩북 제목) · `story_body`(스토리 본문) · `materials_json`(소재/인증 키워드 목록) · `likes_base`(예시 기본 찜 수). `website_url`은 기존 `link` 컬럼을 그대로 쓰고 API에는 `websiteUrl` 로도 노출. `_migrate()`의 ALTER TABLE + 예시 브랜드 4곳 upsert로 자동 채움 | `app.py` · `migrate.py` |
+| 스키마 v9 (`brand_likes`) | `brand_id`, `liker_key`(로그인 `u:<user_key>` / 기기별 익명 세션 토큰 `a:<토큰>`), `created_at`, PK(brand_id, liker_key). 카운트 = `likes_base` + 실제 토글 수 | `app.py` |
+| API `GET /api/brands` | 기존 필드 유지 + `nameEn` · `heroColor` · `heroImage` · `storyTitle` · `storyBody` · `materials` · `websiteUrl` · `likesCount` · `liked` · `sampleCount` · `openSampleCount` · `nextCloseAt` · `nextCloseDday` (2줄 `tagline`은 `\n` 포함) | `app.py` |
+| API `GET /api/brands/<slug>` | 기존(소개·캠페인·후기·지표) + `samples`(트랙 2 샘플 — `track`·`trackLabel`·`dday`·`open`·`sampleId`·`closeAt`, 마감 임박 순) · `relayItems`(예시 시드 아이템) · `relayItemCount`/`relayLiveCount` · 브랜드 쇼케이스 필드 | `app.py` |
+| API `POST /api/brands/<slug>/like` | 찜 토글 → `{ok, slug, liked, likesCount}`. 비로그인은 서명 세션 쿠키의 익명 기기 토큰으로 안전하게 1회만 — 개인 정보를 저장하지 않음. 없는 브랜드 404 | `app.py` |
+| API `PUT /api/brand-portal/profile` | 브랜드 키 세션(`session["brand"]`) 필수(없으면 403). 국문명·영문명·슬러그·2줄 소개(최대 2줄, 셋째 줄 이하 잘림)·룩북 제목/본문·소재 키워드(콤마 분리·중복 제거·최대 10개)·히어로 컬러(#RRGGBB)·히어로 이미지·웹사이트(http/https). 아직 brands 행이 없으면 새 운영 브랜드(is_seed=0)를 만들고 `previewUrl: "/brands/<slug>"` 를 돌려준다. 예시 브랜드의 슬러그 변경·중복 슬러그·형식 오류는 400 | `app.py` |
+| `brand.html` 「내 브랜드관 꾸미기」 | `#brandPortalEdit` 폼(국문명·영문명·URL 슬러그·히어로 컬러+스와치·2줄 소개·룩북 제목·스토리 본문·소재 키워드·웹사이트) → `#bpSave` → `PUT /api/brand-portal/profile` → `#bpPreview`(`/brands/<slug>`) 갱신. 기존 `#track`(`b-grade`/`testbed`) 캠페인 폼·`POST /api/brand/campaign` 계약은 그대로 | `brand.html` |
+| `index.html` 연결 | **브랜드 탭**을 입점 브랜드 쇼케이스 카드(`a.bcard.brand-show[href="/brands/<slug>"]` — 영문명·국문명·2줄 소개·소재 키워드·진행 샘플/찜/후기 수·`예시 브랜드`)로 교체하고 하단에 `브랜드 입점·관리 포털`(`a.portal-card[href="/brand"]`) 유지 · **홈 '함께하는 브랜드' `.hbrand`** 도 `/brands/<slug>` 앵커로 변경 · **샘플 탭** 카드의 브랜드명(`.s-brand-link`)을 `/brands/<slug>` 링크로 · `/?tab=&track=&sample=&brand=&newItem=` 쿼리 지원(브랜드관→샘플 신청 시트·릴레이 등록 시트·홈 탭 연동) · 기존 `/?brand=<slug>` 인앱 상세(지표·사진 동의 후기)는 유지하고 `브랜드관 페이지 보기 →` 링크 추가 | `index.html` |
+| 예시 브랜드 표시 | 시드 4곳(코코리 `cocori` · 마더스 `mothers` · 아뜰리에 봄 `atelier-bom` · 하루베이비 `haru-baby`)에만 영문명·2줄 소개·룩북 제목/본문·소재 키워드·기본 찜 수를 시드. 히어로 `예시 브랜드` 배지 + 페이지 하단·디렉터리·브랜드 탭에 `예시 브랜드` 표기(운영 브랜드는 표시 없음) | `app.py` SEED · `brand-page.html` |
+| 금지어 | `/brands/<slug>` HTML · `/brands` HTML · 브랜드관 API 응답 모두 `친환경`·`파주`·`헤이리`·`탄현`·`리와인드`·`그리너오브젝트` 0건 | 테스트로 확인 |
+
+- **테스트**: `tests/e2e_api.py` **391개 통과**(351→+40: 10-12 — 목록/상세 쇼케이스 필드·트랙 2 샘플·D-day·릴레이 아이템·찜 토글 익명/로그인/원복/404·`/brands/cocori` 200 4단 마크업·디자인 토큰·`/brands` 디렉터리·없는 브랜드 404·금지어 0건·포털 꾸미기 생성/부분 저장/검증 400·기존 캠페인 API 계약·시드 꺼짐 404/200·v9 마이그레이션 컬럼 7종·`brand_likes`), `tests/e2e_browser.py` **307개 통과 · 콘솔 오류 0 · 페이지 오류 0**(266→+41: 7-9 — 브랜드 탭 쇼케이스 카드·포털 링크·예시 표시·가로 스크롤 없음, 브랜드관 히어로·캠페인 배너·룩북 탭/더 읽기·샘플 그리드·릴레이 아이템·후기·디자인 계산값(헤어라인·그림자 없음·42px·12px·스티커)·찜 토글+새로고침 유지·스크린샷·1280px 다단·디렉터리·샘플 카드→샘플 시트·포털 꾸미기 저장→`/brands/portal-test` 반영·`#track` 폼 유지).
+- **화면 캡처**: `/workspace/downloads/bebe-brand-page.png`(390×1250, `/brands/cocori` — 히어로 + 캠페인 배너 + LOOKBOOK 룩북 + 제품 그리드 시작) · `/workspace/downloads/bebe-brands-tab.png`(390×900, `index.html` 브랜드 탭 쇼케이스 목록) · `/workspace/downloads/bebe-brand-portal-edit.png`(390×1100, `brand.html` 내 브랜드관 꾸미기 폼 · 저장 완료).
